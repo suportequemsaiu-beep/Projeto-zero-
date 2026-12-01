@@ -226,3 +226,15 @@ Os testes 002 e 003 **não foram executados**, para não criar contas nem operar
 4. A lista de 80 FKs e 54 índices não usados deve virar um trabalho de otimização separado, não uma alteração automática.
 5. O próximo teste funcional requer duas contas Auth descartáveis. Até elas existirem, não há outra consulta read-only capaz de provar isolamento A/B em runtime.
 6. Depois dos testes, a próxima etapa será corrigir pendências da camada de aplicação. A especificação do módulo 01 continua ausente e deve ser obtida antes de implementar esse módulo.
+
+
+### Defeito encontrado no teste 002
+
+A leitura cruzada do script `tests/002_notes_rpc_flow.sql` com a função real `public.purge_note_with_version` encontrou uma inconsistência:
+
+1. O teste envia a nota para a lixeira.
+2. Em seguida, restaura a nota (o que deixa `deleted_at = NULL`).
+3. Logo depois, chama `purge_note_with_version`.
+4. A função exige `deleted_at IS NOT NULL`, portanto rejeita a chamada com SQLSTATE `40001`.
+
+**O teste 002 falhará nessa última chamada como está escrito.** A correção do roteiro é enviar a nota novamente à lixeira, usando a versão mais recente retornada pela restauração, antes de chamar a purga definitiva. A função no banco não foi alterada; o defeito identificado está no script de teste. O teste 002 deve ser corrigido antes da execução.
