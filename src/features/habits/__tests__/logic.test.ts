@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { currentStreak, doneInWeek, frequencyText, isScheduledOn, isValueDone, pendingToday } from "../logic";
+import type { Habit } from "../types";
+import { WEEKDAYS_SHORT } from "@/lib/dates";
+
+function habit(p: Partial<Habit> = {}): Habit {
+  return {
+    id: "h",
+    title: "Ler",
+    description: null,
+    categoryId: null,
+    frequency: "daily",
+    weekdays: [],
+    timesPerWeek: null,
+    tracking: "check",
+    target: null,
+    unit: null,
+    pausedAt: null,
+    archivedAt: null,
+    createdAt: "2026-01-01T12:00:00Z",
+    entries: {},
+    ...p,
+  };
+}
+
+// 2026-12-01 é terça-feira.
+const TODAY = "2026-12-01";
+
+describe("hábitos", () => {
+  it("previsão por dia da semana", () => {
+    const h = habit({ frequency: "custom", weekdays: [1, 3, 5] });
+    expect(isScheduledOn(h, "2026-11-30")).toBe(true); // seg
+    expect(isScheduledOn(h, TODAY)).toBe(false); // ter
+    expect(isScheduledOn(habit(), TODAY)).toBe(true);
+  });
+
+  it("quantidade só conta ao atingir a meta", () => {
+    const h = habit({ tracking: "quantity", target: 8 });
+    expect(isValueDone(h, 7)).toBe(false);
+    expect(isValueDone(h, 8)).toBe(true);
+    expect(isValueDone(habit(), 1)).toBe(true);
+    expect(isValueDone(habit(), 0)).toBe(false);
+  });
+
+  it("sequência diária não quebra se hoje ainda não foi feito", () => {
+    const h = habit({ entries: { "2026-11-30": 1, "2026-11-29": 1, "2026-11-28": 1 } });
+    expect(currentStreak(h, TODAY)).toEqual({ count: 3, unit: "dias" });
+    expect(currentStreak({ ...h, entries: { ...h.entries, [TODAY]: 1 } }, TODAY).count).toBe(4);
+    expect(currentStreak({ ...h, entries: { [TODAY]: 1, "2026-11-29": 1 } }, TODAY).count).toBe(1);
+  });
+
+  it("sequência em dias específicos ignora dias não previstos", () => {
+    const h = habit({ frequency: "custom", weekdays: [1, 3, 5], entries: { "2026-11-30": 1, "2026-11-27": 1, "2026-11-25": 1 } });
+    expect(currentStreak(h, TODAY).count).toBe(3);
+  });
+
+  it("sequência não conta antes da criação", () => {
+    const h = habit({ createdAt: "2026-11-29T15:00:00Z", entries: { "2026-11-30": 1, "2026-11-29": 1, "2026-11-28": 1 } });
+    expect(currentStreak(h, TODAY).count).toBe(2);
+  });
+
+  it("semanal conta semanas que bateram a meta", () => {
+    const h = habit({
+      frequency: "weekly",
+      timesPerWeek: 2,
+      entries: { "2026-11-23": 1, "2026-11-25": 1, "2026-11-16": 1, "2026-11-17": 1, "2026-12-01": 1 },
+    });
+    expect(doneInWeek(h, TODAY)).toBe(1);
+    expect(currentStreak(h, TODAY)).toEqual({ count: 2, unit: "semanas" });
+  });
+
+  it("texto de frequência e pendentes de hoje", () => {
+    expect(frequencyText(habit({ frequency: "custom", weekdays: [5, 1] }), WEEKDAYS_SHORT)).toBe("seg, sex");
+    expect(frequencyText(habit({ frequency: "weekly", timesPerWeek: 3 }), WEEKDAYS_SHORT)).toBe("3× por semana");
+    const list = [habit({ id: "a" }), habit({ id: "b", entries: { [TODAY]: 1 } }), habit({ id: "c", pausedAt: "x" })];
+    expect(pendingToday(list, TODAY).map((h) => h.id)).toEqual(["a"]);
+  });
+});
