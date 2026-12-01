@@ -3,6 +3,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { requireUser } from "@/lib/auth/session";
 import { signOutAction } from "@/lib/auth/actions";
 import { IconLogout } from "@/components/icons";
+import { RefreshOnFocus } from "@/components/data/refresh-on-focus";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -26,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </main>
         <BottomNav />
+        <RefreshOnFocus />
       </div>
     </ToastProvider>
   );

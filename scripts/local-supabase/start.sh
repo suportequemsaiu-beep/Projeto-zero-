@@ -82,6 +82,16 @@ if compgen -G "$ROOT/supabase/migrations/*.sql" >/dev/null; then
   docker restart pz-postgrest >/dev/null
 fi
 
+# Sem migrations reais disponíveis: aplica o schema PROVISÓRIO local (ver
+# scripts/local-supabase/provisional/README.md). Nunca vai para o banco real.
+if ! compgen -G "$ROOT/supabase/migrations/*.sql" >/dev/null && [[ "${PZ_PROVISIONAL:-1}" == "1" ]]; then
+  if [[ -z "$(psql "$DBURL" -tAc "select 1 from pg_tables where schemaname='public' and tablename='tasks'")" ]]; then
+    psql "$DBURL" -v ON_ERROR_STOP=1 -q -f "$HERE/provisional/schema.sql"
+    docker restart pz-postgrest >/dev/null
+    echo "schema PROVISÓRIO aplicado (somente local)"
+  fi
+fi
+
 cat > "$ROOT/.env.test.local" <<ENV
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$LOCAL_ANON_KEY

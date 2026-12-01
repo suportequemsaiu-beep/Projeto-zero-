@@ -21,7 +21,7 @@ function assertCents(c: number): void {
  * tipo do lançamento (receita/despesa), não do campo.
  */
 export function parseBRL(input: string): Cents | null {
-  let s = input.trim().replace(/^R\$\s*/i, "").replace(/\s/g, "");
+  const s = input.trim().replace(/^R\$\s*/i, "").replace(/\s/g, "");
   if (!s) return null;
   if (/[^0-9.,]/.test(s)) return null;
 

@@ -55,3 +55,28 @@ export async function latestEmailLink(to: string): Promise<string> {
   }
   throw new Error(`Nenhum e-mail para ${to}`);
 }
+
+/** Token de acesso real do usuário (GoTrue LOCAL), para testar RLS direto na API. */
+export async function accessToken(email: string, password: string): Promise<string> {
+  const res = await fetch(`${SUPABASE_URL()}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, "content-type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw new Error(`Falha no login de teste: ${res.status}`);
+  return ((await res.json()) as { access_token: string }).access_token;
+}
+
+/** Chamada PostgREST LOCAL como o usuário dono do token (anon key + JWT do usuário). */
+export async function rest(token: string, path: string, init: RequestInit = {}) {
+  return fetch(`${SUPABASE_URL()}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+      prefer: "return=representation",
+      ...(init.headers ?? {}),
+    },
+  });
+}
