@@ -153,3 +153,76 @@ Eles permanecem pendentes até existir um conjunto de contas de teste dedicado. 
 ## Limites desta revisão
 
 Esta revisão confirma o histórico de migrations, estrutura catalogada, RLS habilitada, privilégios consultados e verificações read-only descritas acima. Ela não certifica todos os fluxos PL/pgSQL em runtime, não substitui testes com usuários reais, não valida a camada de aplicação e não constitui auditoria de segurança independente.
+
+
+## 9. Revisão complementar de segurança e RLS
+
+A inspeção direta das 69 políticas atuais encontrou **zero políticas de usuário autenticado sem predicado de propriedade**: nas políticas aplicáveis, `USING` e/ou `WITH CHECK` incluem `auth.uid()`. As duas políticas públicas de catálogo limitam leitura a itens com status `published`. A política de `purchase_items` deriva a propriedade do pedido relacionado.
+
+As sete tabelas com RLS sem política também não concedem privilégios diretos de leitura/escrita a `anon` ou `authenticated`. São tabelas de infraestrutura interna, compatíveis com acesso exclusivo do servidor/worker.
+
+### RPCs SECURITY DEFINER acessíveis a authenticated
+
+As quatro funções avisadas pelo linter foram lidas no banco, incluindo suas definições completas:
+
+- `advance_sync_cursor`: exige `auth.uid()`, dispositivo ativo pertencente ao usuário, escopo permitido e limite máximo de change_id. O cursor só avança (`greatest`).
+- `update_note_with_version`: filtra por nota, usuário, versão esperada e nota não excluída.
+- `set_note_deleted_with_version`: filtra por nota, usuário, versão esperada e estado válido de lixeira/restauração; exige expiração futura para mover à lixeira e impede restaurar nota expirada.
+- `purge_note_with_version`: filtra por nota, usuário, versão esperada e nota já na lixeira. O teste fornecido chama a purga explicitamente após a restauração, então a exclusão definitiva é uma ação deliberada do próprio usuário, não apenas uma rotina automática por expiração.
+
+As quatro são de propriedade de `postgres`, fixam `search_path = ''`, negam execução a `anon` e a `PUBLIC`, e permitem execução a `authenticated`. O trigger `notes_bump_version` incrementa a versão e atualiza `updated_at` antes da gravação. O trigger de captura de revisão registra a versão anterior quando título ou conteúdo mudam.
+
+As cinco RPCs de fila/sincronização destinadas ao servidor têm execução restrita a `service_role`; os papéis `anon` e `authenticated` não podem executá-las. A migration 009 também verifica o papel `service_role` no JWT dentro de `claim_notification_deliveries`.
+
+### Funções SECURITY DEFINER privadas
+
+As rotinas de trigger em `private` fixam `search_path = ''`; os papéis `anon` e `authenticated` não têm `USAGE` no schema `private`. Algumas dessas funções ainda conservam o privilégio EXECUTE herdado de `PUBLIC` no catálogo, mas não são resolvíveis pelos papéis de cliente sem acesso ao schema. Recomenda-se revogar explicitamente EXECUTE de `PUBLIC`, `anon` e `authenticated` para as rotinas privadas de trigger como hardening em uma migration futura. Isso não foi alterado nesta revisão.
+
+**Avaliação:** não foi confirmado um caminho direto de execução anônima nem uma quebra de isolamento nas verificações estáticas realizadas. Isso não substitui testes com duas identidades reais nem revisão independente de segurança.
+
+## 10. Índices e desempenho — análise detalhada
+
+O linter atual do Supabase aponta:
+
+- **80 FKs sem índice cobrindo as colunas de referência no início de um índice da tabela filha.**
+- **54 índices sem uso observado** pelo verificador do Supabase.
+
+A consulta independente ao catálogo encontrou 116 FKs: 36 com índice cujo prefixo corresponde à ordem das colunas da FK e 80 sem esse prefixo, coincidindo com o alerta do Supabase.
+
+As tabelas com mais FKs sem cobertura de prefixo são:
+
+| Tabela | FKs sem cobertura |
+|---|---:|
+| financial_recurring_occurrences | 4 |
+| financial_transactions | 4 |
+| financial_goal_transaction_links | 3 |
+| goal_progress_entries | 3 |
+| goal_task_links | 3 |
+| task_event_links | 3 |
+| budget_alert_events | 2 |
+| credit_card_installments | 2 |
+| credit_card_invoice_payments | 2 |
+| financial_recurring_rules | 2 |
+
+Há outras tabelas com uma ou duas FKs sem cobertura; o alerta total é 80, não apenas as listadas na tabela.
+
+O banco ainda não tem carga de aplicação representativa. Os contadores de uso de índice não devem ser tratados como prova de que um índice é inútil: índices podem ser necessários para consultas futuras ou para acelerar exclusões/atualizações na tabela referenciada. **Não remover nem criar 80 índices automaticamente.** A próxima revisão deve comparar as FKs com as consultas reais planejadas, cardinalidade, índices já existentes em ordem diferente, custo de escrita e planos `EXPLAIN`.
+
+## 11. Testes funcionais e dependência real
+
+Foi confirmado por consulta que o projeto está sem usuários Auth e sem registros de teste nas tabelas de notas, dispositivos, notificações, jobs, deliveries ou sync.
+
+- O teste `001_schema_preflight.sql` é somente leitura e suas principais asserções foram reproduzidas em uma rotina de preflight read-only, com resultado PASS.
+- O teste `002_notes_rpc_flow.sql` exige dois UUIDs existentes no Supabase Auth. Ele cria, edita, coloca na lixeira, restaura e apaga uma nota de teste; termina com `COMMIT`.
+- O teste `003_notifications_sync_flow.sql` também exige dois UUIDs existentes no Supabase Auth. Cria registros temporários de dispositivo, notificações, push, job, delivery e sync; termina com `ROLLBACK`.
+
+Os testes 002 e 003 **não foram executados**, para não criar contas nem operar sem identidades de teste dedicadas. O próximo bloqueio objetivo é a criação de duas contas descartáveis no Auth do projeto de desenvolvimento e o fornecimento de seus UUIDs. Não usar contas reais de usuários do produto. Não enviar senhas ao repositório ou à conversa.
+
+## 12. Decisão técnica após esta revisão
+
+1. O conjunto SQL aplicado 001–009 está reconciliado e deve ser preservado como baseline.
+2. As verificações estruturais, privilégios principais e predicados de propriedade estão consistentes com o desenho documentado.
+3. Os quatro avisos de RPC SECURITY DEFINER acessíveis a authenticated foram explicados por operações intencionais com verificação de identidade/posse/versão; ainda exigem prova funcional com usuários A/B.
+4. A lista de 80 FKs e 54 índices não usados deve virar um trabalho de otimização separado, não uma alteração automática.
+5. O próximo teste funcional requer duas contas Auth descartáveis. Até elas existirem, não há outra consulta read-only capaz de provar isolamento A/B em runtime.
+6. Depois dos testes, a próxima etapa será corrigir pendências da camada de aplicação. A especificação do módulo 01 continua ausente e deve ser obtida antes de implementar esse módulo.
