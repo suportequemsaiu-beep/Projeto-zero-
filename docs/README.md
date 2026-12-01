@@ -2,6 +2,12 @@
 
 Esta pasta reúne documentos de produto, decisões e revisões técnicas usados como referência para o desenvolvimento.
 
+## Estado técnico atual
+
+O documento mais recente é o [Relatório de Reconciliação do Banco de Dados — 1º de dezembro de 2026](source/DB_STATE_RECONCILIATION_2026-12-01.md). Ele registra a confirmação do projeto Supabase correto, as nove migrations aplicadas, a comparação dos dois pacotes SQL, o inventário atual de tabelas/RLS/privilégios e os alertas ainda pendentes.
+
+As revisões v0.7 continuam preservadas como histórico. Quando disserem que as migrations ainda não haviam sido executadas, leia isso como o estado na data daquela revisão, não como o estado atual do banco.
+
 ## Regras de escopo
 
 - Projeto Zero é o produto principal.
@@ -11,10 +17,10 @@ Esta pasta reúne documentos de produto, decisões e revisões técnicas usados 
 
 ## Como usar os documentos
 
-Leia o Documento Mestre primeiro. Em seguida, consulte o dicionário técnico, a revisão integrada e o checklist. Decisões marcadas como pendentes não devem ser tratadas como aprovadas.
+Consulte primeiro o relatório de estado atual. Depois leia o Documento Mestre, o Dicionário Técnico, a Revisão Integrada e o Checklist. Decisões marcadas como pendentes não devem ser tratadas como aprovadas.
 
 ## Cautela com SQL
 
-Existem pacotes SQL distintos na documentação de origem: o pacote Banco de Dados v0.7 e um ZIP separado de migrations 001–009. Eles não devem ser combinados nem aplicados antes de uma comparação integral e da confirmação da versão canônica.
+O conjunto `projeto_zero_migrations.zip` contém migrations 001–009 e corresponde aos hashes registrados no banco de desenvolvimento. O pacote Banco de Dados v0.7 contém 001–008, testes e ferramentas auxiliares; seu conteúdo SQL executável é equivalente para as migrations em comum, embora haja diferenças de comentários/formatação. A migration 009 é um ajuste posterior.
 
-Não aplicar migrations, alterar Supabase, criar dados ou modificar produção sem autorização explícita.
+Não combinar arquivos de forma manual nem editar migrations já aplicadas. Correções futuras devem ser feitas por novas migrations, com validação e histórico. Não versionar credenciais, arquivos `.env`, chaves privadas ou dados pessoais.
