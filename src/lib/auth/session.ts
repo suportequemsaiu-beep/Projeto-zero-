@@ -7,6 +7,8 @@ export interface SessionUser {
   id: string;
   email: string | null;
   displayName: string | null;
+  /** Aparência salva na conta (user_metadata.appearance), se houver. */
+  appearance: unknown;
 }
 
 /**
@@ -20,7 +22,12 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (error || !claims?.sub) return null;
   const meta = (claims.user_metadata ?? {}) as Record<string, unknown>;
   const name = typeof meta.display_name === "string" ? meta.display_name : typeof meta.full_name === "string" ? meta.full_name : null;
-  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null, displayName: name };
+  return {
+    id: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : null,
+    displayName: name,
+    appearance: meta.appearance ?? null,
+  };
 });
 
 export async function requireUser(): Promise<SessionUser> {

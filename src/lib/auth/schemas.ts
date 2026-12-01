@@ -27,10 +27,20 @@ export const signUpSchema = z
     confirm: z.string(),
     terms: z.literal("on", { error: "É preciso aceitar para continuar." }),
   })
-  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "As senhas não coincidem." });
+  .refine((v) => v.password === v.confirm, {
+    path: ["confirm"],
+    message: "As senhas não coincidem.",
+    // Valida mesmo quando outros campos falharam, para mostrar todos os erros de uma vez.
+    when: (ctx) => typeof (ctx.value as { confirm?: unknown })?.confirm === "string",
+  });
 
 export const resetRequestSchema = z.object({ email: emailSchema });
 
 export const updatePasswordSchema = z
   .object({ password: newPasswordSchema, confirm: z.string() })
-  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "As senhas não coincidem." });
+  .refine((v) => v.password === v.confirm, {
+    path: ["confirm"],
+    message: "As senhas não coincidem.",
+    // Valida mesmo quando outros campos falharam, para mostrar todos os erros de uma vez.
+    when: (ctx) => typeof (ctx.value as { confirm?: unknown })?.confirm === "string",
+  });

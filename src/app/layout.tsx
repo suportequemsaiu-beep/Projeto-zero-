@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
 import { fontVariablesClassName } from "@/lib/theme/fonts";
 import { buildThemeCss, themeChromeColors } from "@/lib/theme/css";
-import { APPEARANCE_COOKIE, appearanceAttributes, parseAppearance } from "@/lib/theme/preferences";
+import { appearanceAttributes } from "@/lib/theme/preferences";
+import { resolveAppearance } from "@/lib/theme/resolve";
 import { ServiceWorkerRegistrar } from "@/components/pwa/service-worker-registrar";
 import "@/styles/base.css";
 import "@/styles/components.css";
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 const THEME_CSS = buildThemeCss();
 
 export async function generateViewport(): Promise<Viewport> {
-  const appearance = parseAppearance((await cookies()).get(APPEARANCE_COOKIE)?.value);
+  const { appearance } = await resolveAppearance();
   const chrome = themeChromeColors(appearance.theme);
   return {
     width: "device-width",
@@ -48,7 +48,7 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const appearance = parseAppearance((await cookies()).get(APPEARANCE_COOKIE)?.value);
+  const { appearance } = await resolveAppearance();
   return (
     <html lang="pt-BR" className={fontVariablesClassName} {...appearanceAttributes(appearance)}>
       <head>

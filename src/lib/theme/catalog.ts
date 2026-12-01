@@ -443,3 +443,16 @@ export const DECOR_LEVELS = [
   { id: "subtle", name: "Discreta", hint: "Só filetes e acabamentos leves." },
   { id: "none", name: "Nenhuma", hint: "Interface limpa, sem ornamentos." },
 ] as const;
+
+/**
+ * Regra de acesso a temas. Temas-base são sempre liberados; temas extras
+ * exigem um entitlement correspondente. Enquanto não houver catálogo de
+ * produtos e checkout aprovados, a lista de entitlements chega vazia.
+ */
+export function canUseTheme(theme: ThemeDefinition, ownedEntitlements: ReadonlySet<string>): boolean {
+  if (theme.collection === "base") return true;
+  return Boolean(theme.entitlementKey && ownedEntitlements.has(theme.entitlementKey));
+}
+
+export const BASE_THEMES = THEMES.filter((t) => t.collection === "base");
+export const EXTRA_THEMES = THEMES.filter((t) => t.collection === "extra");
