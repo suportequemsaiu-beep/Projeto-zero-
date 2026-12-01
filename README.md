@@ -12,6 +12,7 @@ Consulte primeiro o relatório mais recente de estado técnico e, em seguida, os
 4. [Revisão Integrada v0.7](docs/source/INTEGRATED_REVIEW_V0_7.md)
 5. [Checklist de Revisão v0.7](docs/source/REVIEW_CHECKLIST_V0_7.md)
 6. [Decisões Pendentes v0.6](docs/source/PENDING_DECISIONS_V0_6.md)
+7. [Prontidão para beta e anúncios — 1º de dezembro de 2026](docs/source/LAUNCH_READINESS_2026-12-01.md)
 
 O relatório de 1º de dezembro registra uma verificação posterior no Supabase. Declarações nos documentos v0.7 sobre migrations ainda não executadas descrevem o estado histórico daquela revisão.
 
