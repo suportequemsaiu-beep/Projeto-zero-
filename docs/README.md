@@ -8,6 +8,10 @@ O documento mais recente é o [Relatório de Reconciliação do Banco de Dados �
 
 As revisões v0.7 continuam preservadas como histórico. Quando disserem que as migrations ainda não haviam sido executadas, leia isso como o estado na data daquela revisão, não como o estado atual do banco.
 
+## Prontidão de lançamento
+
+O [Plano de prontidão para beta e anúncios — 1º de dezembro de 2026](source/LAUNCH_READINESS_2026-12-01.md) reúne o diagnóstico da aplicação, tarefas prioritárias, dependências e critérios para começar anúncios de venda.
+
 ## Regras de escopo
 
 - Projeto Zero é o produto principal.
