@@ -238,3 +238,46 @@ A leitura cruzada do script `tests/002_notes_rpc_flow.sql` com a função real `
 4. A função exige `deleted_at IS NOT NULL`, portanto rejeita a chamada com SQLSTATE `40001`.
 
 **O teste 002 falhará nessa última chamada como está escrito.** A correção do roteiro é enviar a nota novamente à lixeira, usando a versão mais recente retornada pela restauração, antes de chamar a purga definitiva. A função no banco não foi alterada; o defeito identificado está no script de teste. O teste 002 deve ser corrigido antes da execução.
+
+
+## 13. Atualização de testes funcionais — 2026-12-01
+
+Esta seção atualiza o estado das seções 6, 11 e 12 após a identificação correta do projeto principal e a criação de duas identidades temporárias no Supabase Auth. As observações anteriores registram corretamente o estado da revisão inicial, quando ainda não havia usuários de teste.
+
+### Provisionamento de contas de teste
+
+Foram confirmadas duas contas temporárias existentes em `auth.users`. Para ambas, o fluxo de criação acionou os triggers de provisionamento:
+
+- perfil criado;
+- preferências criadas com `pt-BR`, `BRL` e `America/Sao_Paulo`;
+- 15 categorias padrão do planner;
+- 9 preferências de notificação.
+
+Nenhuma senha ou credencial foi incluída no repositório.
+
+### Resultados em runtime
+
+| Teste | Resultado | Observação |
+|---|---|---|
+| Provisionamento Auth → perfil/preferências/categorias | **PASS** | Conferido para as duas identidades temporárias. |
+| Fluxo de notas (equivalente funcional ao teste 002) | **PASS** | Inserção autenticada, atualização via RPC, revisão anterior, rejeição de versão obsoleta, isolamento A/B, bloqueio de UPDATE/DELETE direto, lixeira, desativação de lembrete, restauração sem reativação automática e purge após reenviar à lixeira. |
+| Restauração após expiração da lixeira | **PASS** | Uma nota com datas de exclusão/expiração retrocedidas em fixture transacional não pôde ser restaurada; permaneceu na lixeira e foi purgada dentro do rollback. |
+| Fluxo `003_notifications_sync_flow.sql` | **PASS** | Após correção somente no SQL executado, passaram as asserções de job, delivery, tentativa, receipt idempotente, change log, cursor, isolamento A/B e exclusão de dispositivo preservando tombstone. |
+| Persistência de dados temporários | **PASS** | Consulta posterior confirmou zero notas, revisões, lembretes, dispositivos, notificações, jobs ou push subscriptions de teste persistidos. |
+
+Os fluxos funcionais foram executados em transações de teste encerradas com `ROLLBACK`. Não houve alteração de schema, migration ou dado permanente do produto. As duas contas Auth temporárias continuam cadastradas para testes futuros.
+
+### Defeito adicional no script 003
+
+Na chamada a `public.finish_notification_delivery`, o script passa o código HTTP `201` como inteiro padrão. A função instalada declara `p_provider_status_code smallint`, portanto a resolução da assinatura falha sem cast explícito.
+
+- Primeira execução: interrompida antes de terminar, devido ao tipo incompatível.
+- Reexecução: passou após usar `201::smallint` no argumento.
+- **A função instalada não foi alterada.** O defeito está no script auxiliar; a cópia canônica de `tests/003_notifications_sync_flow.sql` precisa receber o mesmo cast para que uma execução futura sem patch manual também passe.
+
+### Limites restantes
+
+- O fluxo de notas foi refeito como teste SQL transacional equivalente; o arquivo original `tests/002_notes_rpc_flow.sql` não foi executado literalmente, e sua sequência de purge identificada anteriormente continua precisando de correção no pacote.
+- O teste 003 passou com um patch local no comando, mas o arquivo auxiliar ainda precisa ser corrigido.
+- Testes de concorrência real entre múltiplos workers, leases simultâneos/expirados, carga, recuperação de sincronização de longo período e integração da camada de aplicação continuam pendentes.
+- Estes resultados não constituem aprovação para produção nem auditoria independente de segurança.
