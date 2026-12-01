@@ -22,7 +22,7 @@ export function HabitForm({ habit, categories, onDone }: { habit?: Habit; catego
       <TextField label="Nome do hábito" name="title" required maxLength={120} autoFocus={!habit} defaultValue={v.title ?? habit?.title} error={fe.title} />
       <TextAreaField label="Descrição" name="description" rows={2} maxLength={2000} defaultValue={v.description ?? habit?.description ?? ""} error={fe.description} />
 
-      <SelectField label="Frequência" name="frequency" value={frequency} onChange={(e) => setFrequency(e.target.value as HabitFrequency)} error={fe.frequency}>
+      <SelectField label="Frequência" name="frequency" defaultValue={frequency} onChange={(e) => setFrequency(e.target.value as HabitFrequency)} error={fe.frequency}>
         {HABIT_FREQUENCIES.map((f) => (
           <option key={f} value={f}>
             {FREQUENCY_LABEL[f]}
@@ -53,7 +53,7 @@ export function HabitForm({ habit, categories, onDone }: { habit?: Habit; catego
         <div className="segmented" role="radiogroup" aria-label="Como registrar">
           {(["check", "quantity"] as const).map((t) => (
             <label key={t} className="segmented-option">
-              <input type="radio" name="tracking" value={t} checked={tracking === t} onChange={() => setTracking(t)} />
+              <input type="radio" name="tracking" value={t} defaultChecked={tracking === t} onChange={() => setTracking(t)} />
               <span>{t === "check" ? "Feito / não feito" : "Quantidade"}</span>
             </label>
           ))}

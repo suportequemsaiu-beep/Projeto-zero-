@@ -14,6 +14,9 @@ export async function runAction<S extends z.ZodType>(
   fn: (ctx: { db: Db; user: SessionUser; data: z.infer<S> }) => Promise<string | void>,
   values?: Record<string, string>,
 ): Promise<ActionState> {
+  // Valores digitados voltam ao formulário em caso de erro (o React 19 limpa o
+  // formulário depois da ação; sem isso o usuário perderia o que digitou).
+  values ??= echoValues(input);
   const ctx = await actionContext();
   if (!ctx) return { ok: false, message: "Sua sessão expirou. Entre novamente.", values };
   const parsed = schema.safeParse(input);
@@ -33,6 +36,15 @@ export async function runAction<S extends z.ZodType>(
     console.error("[ação] erro inesperado", e instanceof Error ? e.name : typeof e);
     return { ok: false, message: "Algo deu errado. Tente novamente.", values };
   }
+}
+
+function echoValues(input: unknown): Record<string, string> | undefined {
+  if (!input || typeof input !== "object") return undefined;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(input)) {
+    if (typeof v === "string" && !/senha|password/i.test(k)) out[k] = v.slice(0, 5000);
+  }
+  return out;
 }
 
 /** Converte FormData em objeto simples (campos repetidos viram array). */

@@ -26,6 +26,7 @@ test.describe("hábitos", () => {
     await todayBtn.click();
     await expect(todayBtn).toHaveAttribute("aria-pressed", "true");
     await expect(card.getByTestId("habit-streak")).toHaveText("1");
+    await expect(page.getByTestId("habit-list")).toHaveAttribute("aria-busy", "false");
     await page.reload();
     await expect(card.locator(".habit-day[data-today]")).toHaveAttribute("aria-pressed", "true");
 
@@ -60,6 +61,7 @@ test.describe("hábitos", () => {
     await page.getByRole("dialog").getByLabel(/Quantidade/).fill("8");
     await page.getByRole("dialog").getByRole("button", { name: "Salvar" }).click();
     await expect(water.locator(".habit-day[data-today]")).toHaveAttribute("data-done", "true");
+    await expect(page.getByTestId("habit-list")).toHaveAttribute("aria-busy", "false");
     await page.reload();
     await expect(water.locator(".habit-day[data-today]")).toHaveAttribute("data-done", "true");
 
