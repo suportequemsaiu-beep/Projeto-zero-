@@ -281,3 +281,42 @@ Na chamada a `public.finish_notification_delivery`, o script passa o código HTT
 - O teste 003 passou com um patch local no comando, mas o arquivo auxiliar ainda precisa ser corrigido.
 - Testes de concorrência real entre múltiplos workers, leases simultâneos/expirados, carga, recuperação de sincronização de longo período e integração da camada de aplicação continuam pendentes.
 - Estes resultados não constituem aprovação para produção nem auditoria independente de segurança.
+
+
+## 14. Segunda revisão independente após os testes — 2026-12-01
+
+Foi feita nova leitura do estado do projeto após a conclusão dos testes funcionais.
+
+### Estado atual confirmado
+
+- Projeto `wgqndgogxmkfnfifmxdh`, região `sa-east-1`, continua `ACTIVE_HEALTHY`.
+- PostgreSQL `17.12.0.002`.
+- Histórico de migrations permanece exatamente em 001–009, sem migrations pendentes observadas.
+- 67 tabelas públicas continuam com RLS habilitada (67/67).
+- As duas identidades temporárias permanecem no Auth para testes posteriores.
+- Provisionamento atual: 2 perfis, 2 conjuntos de preferências, 30 categorias padrão de planner (15 por conta), 36 categorias financeiras (18 por conta) e 18 preferências de notificação (9 por conta).
+- Não há notas, lembretes, dispositivos, notificações, jobs ou push subscriptions de teste persistidos. Os fluxos transacionais anteriores foram revertidos.
+
+### Nova leitura do Database Linter
+
+Os checks de segurança, desempenho e saúde retornaram cobertura completa. Os achados atuais são:
+
+| Achado | Quantidade | Interpretação |
+|---|---:|---|
+| Leaked Password Protection desativado | 1 | Recurso não incluído no plano Free; é possível configurar comprimento mínimo e classes de caracteres no Auth, mas o bloqueio por HaveIBeenPwned exige Pro+. |
+| RPCs `SECURITY DEFINER` executáveis por authenticated | 4 | São as quatro RPCs de notas/sync já examinadas e testadas. Continuam exigindo revisão periódica; não revogar porque são operações intencionais da aplicação. |
+| Tabelas RLS sem policies | 7 | Tabelas internas de worker/servidor; grants diretos de `anon` e `authenticated` foram verificados como ausentes. |
+| FKs sem índice de cobertura | 80 | Confirmadas novamente em 116 FKs totais; 36 têm índice correspondente e 80 não têm índice cobrindo o conjunto completo das colunas. |
+| Índices sem uso observado | 54 | Sem carga representativa, não é evidência suficiente para remover índices. |
+
+A consulta independente de índices confirmou 116 FKs no total, 36 cobertas por índice não parcial com as mesmas colunas em qualquer ordem, e 80 sem essa cobertura. Não foi executado DDL nem houve criação/remoção de índices.
+
+A documentação oficial confirma que **Leaked Password Protection está disponível apenas no Pro Plan e acima**:
+- Password security: https://supabase.com/docs/guides/auth/password-security
+- Pricing: https://supabase.com/pricing
+
+No plano Free, o painel pode não apresentar o controle. Não há necessidade de procurar novamente por essa opção. Os requisitos de comprimento e complexidade de senha permanecem configuráveis no Auth sem esse recurso.
+
+### Decisão desta revisão
+
+Nenhuma alteração adicional no banco é segura ou necessária neste momento. As melhorias restantes dependem de uso real da aplicação, consultas e wireframes, ou de uma decisão de produto. Não será feito upgrade de plano, alteração de Auth, criação de índices ou mudança de permissões sem uma justificativa e validação específica.
