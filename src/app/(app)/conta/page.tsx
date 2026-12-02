@@ -52,6 +52,12 @@ export default async function AccountPage() {
             financeiros confirmados têm regra de retenção ainda pendente de decisão e não são apagados
             silenciosamente.
           </p>
+          <p className="muted">Baixe uma cópia de tudo o que está salvo na sua conta, em um arquivo JSON.</p>
+          <div className="row">
+            <a className="btn" href="/conta/exportar" download>
+              Baixar meus dados
+            </a>
+          </div>
           <Link href="/privacidade">Como tratamos seus dados na beta</Link>
         </section>
       </div>
