@@ -12,9 +12,12 @@ function habit(p: Partial<Habit> = {}): Habit {
     frequency: "daily",
     weekdays: [],
     timesPerWeek: null,
+    intervalDays: null,
     tracking: "check",
     target: null,
     unit: null,
+    startsOn: "2026-01-01",
+    schedules: [],
     pausedAt: null,
     archivedAt: null,
     createdAt: "2026-01-01T12:00:00Z",
@@ -54,8 +57,8 @@ describe("hábitos", () => {
     expect(currentStreak(h, TODAY).count).toBe(3);
   });
 
-  it("sequência não conta antes da criação", () => {
-    const h = habit({ createdAt: "2026-11-29T15:00:00Z", entries: { "2026-11-30": 1, "2026-11-29": 1, "2026-11-28": 1 } });
+  it("sequência não conta antes do início do hábito", () => {
+    const h = habit({ createdAt: "2026-11-29T15:00:00Z", startsOn: "2026-11-29", entries: { "2026-11-30": 1, "2026-11-29": 1, "2026-11-28": 1 } });
     expect(currentStreak(h, TODAY).count).toBe(2);
   });
 
@@ -75,4 +78,36 @@ describe("hábitos", () => {
     const list = [habit({ id: "a" }), habit({ id: "b", entries: { [TODAY]: 1 } }), habit({ id: "c", pausedAt: "x" })];
     expect(pendingToday(list, TODAY).map((h) => h.id)).toEqual(["a"]);
   });
+
+  it("a cada N dias conta a partir do início da programação", () => {
+    const h = habit({
+      frequency: "interval",
+      intervalDays: 3,
+      schedules: [
+        { id: "s1", from: "2026-11-01", until: null, frequency: "interval", weekdays: [], timesPerWeek: null, intervalDays: 3, target: null, unit: null },
+      ],
+    });
+    expect(isScheduledOn(h, "2026-11-01")).toBe(true);
+    expect(isScheduledOn(h, "2026-11-02")).toBe(false);
+    expect(isScheduledOn(h, "2026-11-04")).toBe(true);
+    expect(frequencyText(h, WEEKDAYS_SHORT)).toBe("A cada 3 dias");
+  });
+
+  it("dias passados usam a programação vigente naquela data", () => {
+    // Até 30/11: só segundas; a partir de 01/12: todos os dias.
+    const h = habit({
+      frequency: "daily",
+      startsOn: "2026-11-01",
+      schedules: [
+        { id: "a", from: "2026-11-01", until: "2026-11-30", frequency: "custom", weekdays: [1], timesPerWeek: null, intervalDays: null, target: null, unit: null },
+        { id: "b", from: "2026-12-01", until: null, frequency: "daily", weekdays: [], timesPerWeek: null, intervalDays: null, target: null, unit: null },
+      ],
+      entries: { "2026-11-30": 1, "2026-11-23": 1, [TODAY]: 1 },
+    });
+    expect(isScheduledOn(h, "2026-11-29")).toBe(false); // domingo, regra antiga
+    expect(isScheduledOn(h, "2026-12-06")).toBe(true); // domingo, regra nova
+    // hoje (diário) + segunda 30/11 + segunda 23/11 (dias não previstos não quebram)
+    expect(currentStreak(h, TODAY)).toEqual({ count: 3, unit: "dias" });
+  });
 });
+

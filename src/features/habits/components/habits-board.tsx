@@ -156,6 +156,7 @@ export function HabitsBoard({
                   <div className="habit-week" role="group" aria-label={`Registros de ${h.title}`}>
                     {days.map((d) => {
                       const future = compareDates(d, today) > 0;
+                      const beforeStart = compareDates(d, h.startsOn) < 0;
                       const scheduled = isScheduledOn(h, d);
                       const value = h.entries[d];
                       const done = isValueDone(h, value);
@@ -167,9 +168,9 @@ export function HabitsBoard({
                           className="habit-day"
                           data-done={done || undefined}
                           data-partial={partial || undefined}
-                          data-off={!scheduled || undefined}
+                          data-off={!scheduled || beforeStart || undefined}
                           data-today={d === today || undefined}
-                          disabled={future || paused}
+                          disabled={future || beforeStart || paused}
                           aria-pressed={h.tracking === "check" ? done : undefined}
                           aria-label={`${h.title}, ${WEEKDAYS_SHORT[weekday(d)]} ${formatShortDate(d)}${done ? ", feito" : partial ? `, ${value} de ${h.target}` : ""}`}
                           onClick={() => tapDay(h, d)}

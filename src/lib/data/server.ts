@@ -60,7 +60,7 @@ export function toDataError(error: { code?: string; message?: string } | null, c
 }
 
 /** Lança DataError se a resposta do Supabase tiver erro; senão devolve os dados. */
-export function unwrap<T>(res: { data: T | null; error: { code?: string; message?: string } | null }, context: string): T {
+export function unwrap<T>(res: { data: T; error: { code?: string; message?: string } | null }, context: string): NonNullable<T> {
   if (res.error) throw toDataError(res.error, context);
-  return res.data as T;
+  return res.data as NonNullable<T>;
 }

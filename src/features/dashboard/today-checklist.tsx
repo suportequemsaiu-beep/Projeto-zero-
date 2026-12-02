@@ -12,7 +12,6 @@ export interface TodayTask {
   id: string;
   title: string;
   dueDate: DateOnly | null;
-  dueTime: string | null;
   done: boolean;
 }
 export interface TodayHabit {
@@ -57,14 +56,14 @@ export function TodayChecklist({ tasks, habits, today }: { tasks: TodayTask[]; h
                       const done = e.currentTarget.checked;
                       start(async () => {
                         applyTask({ id: t.id, done });
-                        fail(await enqueue(() => setTaskStatusAction(t.id, done ? "done" : "pending")));
+                        fail(await enqueue(() => setTaskStatusAction(t.id, done ? "completed" : "todo")));
                       });
                     }}
                   />
                   <span className="list-item-main">
                     <span className="list-item-title">{t.title}</span>
                     <span className="list-item-meta" style={late ? { color: "var(--c-danger)" } : undefined}>
-                      {late ? `atrasada · ${formatShortDate(t.dueDate!, today)}` : t.dueTime ? `até ${t.dueTime}` : "hoje"}
+                      {late ? `atrasada · ${formatShortDate(t.dueDate!, today)}` : "hoje"}
                     </span>
                   </span>
                 </li>

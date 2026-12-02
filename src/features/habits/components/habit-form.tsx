@@ -47,6 +47,9 @@ export function HabitForm({ habit, categories, onDone }: { habit?: Habit; catego
       {frequency === "weekly" ? (
         <TextField label="Vezes por semana" name="timesPerWeek" type="number" inputMode="numeric" min={1} max={7} defaultValue={v.timesPerWeek ?? habit?.timesPerWeek ?? 3} error={fe.timesPerWeek} />
       ) : null}
+      {frequency === "interval" ? (
+        <TextField label="A cada quantos dias" name="intervalDays" type="number" inputMode="numeric" min={2} max={365} defaultValue={v.intervalDays ?? habit?.intervalDays ?? 2} error={fe.intervalDays} />
+      ) : null}
 
       <div className="field">
         <span className="field-label">Como registrar</span>
@@ -62,7 +65,7 @@ export function HabitForm({ habit, categories, onDone }: { habit?: Habit; catego
       {tracking === "quantity" ? (
         <div className="form-grid">
           <TextField label="Meta por dia" name="target" inputMode="decimal" defaultValue={v.target ?? habit?.target ?? ""} error={fe.target} />
-          <TextField label="Unidade" name="unit" placeholder="copos, páginas, min" maxLength={20} defaultValue={v.unit ?? habit?.unit ?? ""} error={fe.unit} />
+          <TextField label="Unidade" name="unit" placeholder="copos, páginas, min" maxLength={32} defaultValue={v.unit ?? habit?.unit ?? ""} error={fe.unit} />
         </div>
       ) : null}
 

@@ -17,7 +17,7 @@ function parseFilters(sp: Record<string, string | string[] | undefined>): TaskFi
   const priority = one("prioridade");
   const categoria = one("categoria");
   return {
-    view: view === "concluidas" || view === "arquivadas" ? view : "abertas",
+    view: view === "concluidas" || view === "lixeira" ? view : "abertas",
     q: one("q")?.slice(0, 80) || undefined,
     priority: TASK_PRIORITIES.includes(priority as TaskPriority) ? (priority as TaskPriority) : undefined,
     categoryId: categoria && /^[0-9a-f-]{36}$/i.test(categoria) ? categoria : undefined,
@@ -27,7 +27,7 @@ function parseFilters(sp: Record<string, string | string[] | undefined>): TaskFi
 export default async function TasksPage({ searchParams }: { searchParams: SP }) {
   const filters = parseFilters(await searchParams);
   const { db, user } = await dataContext();
-  const [tasks, categories, tz] = await Promise.all([listTasks(db, user.id, filters), listPlannerCategories(db), getUserTimezone(db)]);
+  const [tasks, categories, tz] = await Promise.all([listTasks(db, user.id, filters), listPlannerCategories(db, user.id, "task"), getUserTimezone(db, user.id)]);
   return (
     <div className="page">
       <PageHeader eyebrow="Organização" title="Tarefas" description="O que precisa ser feito — com ou sem prazo." />

@@ -15,7 +15,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const view: View = sp.visao === "semana" || sp.visao === "dia" ? sp.visao : "mes";
   const { db, user } = await dataContext();
-  const tz = await getUserTimezone(db);
+  const tz = await getUserTimezone(db, user.id);
   const today = todayIn(tz);
   const date = typeof sp.data === "string" && isDateOnly(sp.data) && sp.data >= "1900-01-01" && sp.data <= "2199-12-31" ? sp.data : today;
 
@@ -33,7 +33,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   const [events, tasks, categories] = await Promise.all([
     listEventsForRange(db, user.id, from, to, tz),
     listTasksDueBetween(db, user.id, from, to),
-    listPlannerCategories(db),
+    listPlannerCategories(db, user.id, "calendar"),
   ]);
   const occurrences = expandAll(events, from, to, tz);
 

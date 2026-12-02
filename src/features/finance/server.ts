@@ -16,6 +16,6 @@ export function parseMonth(sp: SP, today: DateOnly): DateOnly {
 }
 
 export async function financeBase(db: Db, userId: string): Promise<{ refs: FinanceRefs; today: DateOnly }> {
-  const [accounts, cards, categories, tz] = await Promise.all([listAccounts(db, userId), listCards(db, userId), listFinanceCategories(db, userId), getUserTimezone(db)]);
+  const [accounts, cards, categories, tz] = await Promise.all([listAccounts(db, userId), listCards(db, userId), listFinanceCategories(db, userId), getUserTimezone(db, userId)]);
   return { refs: { accounts, cards, categories }, today: todayIn(tz) };
 }

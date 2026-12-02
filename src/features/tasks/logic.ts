@@ -1,13 +1,13 @@
 import { addDays, compareDates, type DateOnly } from "@/lib/dates";
 import type { Task, TaskPriority } from "./types";
 
-const PRIORITY_RANK: Record<TaskPriority, number> = { urgent: 0, high: 1, normal: 2, low: 3 };
+const PRIORITY_RANK: Record<TaskPriority, number> = { high: 0, normal: 1, low: 2 };
 
 export function isOverdue(t: Pick<Task, "dueDate" | "status">, today: DateOnly): boolean {
-  return Boolean(t.dueDate && compareDates(t.dueDate, today) < 0 && (t.status === "pending" || t.status === "in_progress"));
+  return Boolean(t.dueDate && compareDates(t.dueDate, today) < 0 && t.status !== "completed");
 }
 
-/** Ordena por prazo (sem prazo por último), depois prioridade, depois hora. */
+/** Ordena por prazo (sem prazo por último), depois prioridade, depois título. */
 export function sortTasks(tasks: Task[]): Task[] {
   return [...tasks].sort((a, b) => {
     if (a.dueDate !== b.dueDate) {
@@ -17,7 +17,7 @@ export function sortTasks(tasks: Task[]): Task[] {
     }
     const p = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
     if (p) return p;
-    return (a.dueTime ?? "99:99").localeCompare(b.dueTime ?? "99:99");
+    return a.title.localeCompare(b.title, "pt-BR");
   });
 }
 

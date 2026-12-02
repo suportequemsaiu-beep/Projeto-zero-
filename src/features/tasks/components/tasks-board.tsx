@@ -6,10 +6,10 @@ import { Sheet } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 import { useSerialQueue } from "@/components/data/use-serial-queue";
-import { IconArchive, IconPlus, IconRestore, IconSearch, IconTasks, IconTrash } from "@/components/icons";
+import { IconPlus, IconRestore, IconSearch, IconTasks, IconTrash } from "@/components/icons";
 import type { DateOnly } from "@/lib/dates";
 import type { PlannerCategory } from "@/features/planner/categories";
-import { deleteTaskAction, setTaskStatusAction } from "../actions";
+import { purgeTaskAction, setTaskStatusAction, setTaskTrashedAction } from "../actions";
 import { groupOpenTasks, sortTasks } from "../logic";
 import { PRIORITY_LABEL, TASK_PRIORITIES, type Task, type TaskFilters, type TaskStatus } from "../types";
 import { TaskForm } from "./task-form";
@@ -19,7 +19,7 @@ import { SubtaskManager } from "./subtask-manager";
 const VIEWS: { id: TaskFilters["view"]; label: string }[] = [
   { id: "abertas", label: "Abertas" },
   { id: "concluidas", label: "Concluídas" },
-  { id: "arquivadas", label: "Arquivadas" },
+  { id: "lixeira", label: "Lixeira" },
 ];
 
 export function TasksBoard({
@@ -67,22 +67,27 @@ export function TasksBoard({
     });
   }
 
-  function remove(task: Task) {
-    if (!window.confirm(`Excluir a tarefa “${task.title}”? Essa ação não pode ser desfeita. Se quiser guardá-la, arquive.`)) return;
+  function trash(task: Task, trashed: boolean) {
     start(async () => {
-      const r = await deleteTaskAction(task.id);
-      toast.show(r.ok ? "Tarefa excluída." : (r.message ?? "Erro"), { tone: r.ok ? "default" : "error" });
+      const r = await enqueue(() => setTaskTrashedAction(task.id, trashed));
+      if (!r.ok) return void toast.show(r.message ?? "Erro", { tone: "error" });
+      setEditingId(null);
+      toast.show(r.message ?? "Salvo.", trashed ? { action: { label: "Desfazer", onClick: () => trash(task, false) } } : undefined);
+    });
+  }
+
+  function purge(task: Task) {
+    if (!window.confirm(`Excluir “${task.title}” definitivamente? Essa ação não pode ser desfeita.`)) return;
+    start(async () => {
+      const r = await purgeTaskAction(task.id);
+      toast.show(r.ok ? (r.message ?? "Excluída.") : (r.message ?? "Erro"), { tone: r.ok ? "default" : "error" });
       if (r.ok) setEditingId(null);
     });
   }
 
   // Após mudar o estado, a tarefa some da visão atual (ex.: concluída sai de "Abertas").
   const visible = optimistic.filter((t) =>
-    filters.view === "abertas"
-      ? t.status === "pending" || t.status === "in_progress"
-      : filters.view === "concluidas"
-        ? t.status === "done"
-        : t.status === "archived",
+    filters.view === "lixeira" ? true : filters.view === "abertas" ? t.status !== "completed" : t.status === "completed",
   );
   const groups =
     filters.view === "abertas" ? groupOpenTasks(visible, today) : [{ key: "todas", label: "", tasks: sortTasks(visible) }];
@@ -142,7 +147,7 @@ export function TasksBoard({
         <div className="card">
           <EmptyState
             icon={<IconTasks />}
-            title={hasFilters ? "Nada encontrado com esses filtros" : filters.view === "abertas" ? "Nenhuma tarefa pendente" : filters.view === "concluidas" ? "Nenhuma tarefa concluída ainda" : "Nenhuma tarefa arquivada"}
+            title={hasFilters ? "Nada encontrado com esses filtros" : filters.view === "abertas" ? "Nenhuma tarefa pendente" : filters.view === "concluidas" ? "Nenhuma tarefa concluída ainda" : "A lixeira está vazia"}
             action={
               hasFilters ? (
                 <button type="button" className="btn" onClick={() => router.replace(`${pathname}${filters.view !== "abertas" ? `?visao=${filters.view}` : ""}`)}>
@@ -178,7 +183,7 @@ export function TasksBoard({
                   task={t}
                   today={today}
                   category={t.categoryId ? catById.get(t.categoryId) : undefined}
-                  onToggle={(done) => changeStatus(t, done ? "done" : "pending")}
+                  onToggle={(done) => changeStatus(t, done ? "completed" : "todo")}
                   onOpen={() => setEditingId(t.id)}
                 />
               ))}
@@ -193,24 +198,29 @@ export function TasksBoard({
 
       <Sheet open={Boolean(editing)} onClose={() => setEditingId(null)} title="Editar tarefa">
         {editing ? (
-          <div className="stack" style={{ ["--gap" as string]: "1.5rem" }}>
-            <TaskForm key={editing.id} task={editing} categories={categories} onDone={() => setEditingId(null)} />
-            <SubtaskManager taskId={editing.id} subtasks={editing.subtasks} />
-            <div className="row" style={{ borderTop: "1px solid var(--c-line)", paddingTop: "1rem" }}>
-              {editing.status === "archived" ? (
-                <button type="button" className="btn" onClick={() => changeStatus(editing, "pending")}>
-                  <IconRestore width={18} height={18} /> Desarquivar
+          editing.deletedAt ? (
+            <div className="stack">
+              <p className="muted">Esta tarefa está na lixeira. Restaure-a para editar.</p>
+              <div className="row">
+                <button type="button" className="btn" onClick={() => trash(editing, false)}>
+                  <IconRestore width={18} height={18} /> Restaurar
                 </button>
-              ) : (
-                <button type="button" className="btn" onClick={() => changeStatus(editing, "archived")}>
-                  <IconArchive width={18} height={18} /> Arquivar
+                <button type="button" className="btn btn-danger" onClick={() => purge(editing)}>
+                  <IconTrash width={18} height={18} /> Excluir definitivamente
                 </button>
-              )}
-              <button type="button" className="btn btn-danger" onClick={() => remove(editing)}>
-                <IconTrash width={18} height={18} /> Excluir
-              </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="stack" style={{ ["--gap" as string]: "1.5rem" }}>
+              <TaskForm key={editing.id} task={editing} categories={categories} onDone={() => setEditingId(null)} />
+              <SubtaskManager taskId={editing.id} subtasks={editing.subtasks} />
+              <div className="row" style={{ borderTop: "1px solid var(--c-line)", paddingTop: "1rem" }}>
+                <button type="button" className="btn btn-danger" onClick={() => trash(editing, true)}>
+                  <IconTrash width={18} height={18} /> Mover para a lixeira
+                </button>
+              </div>
+            </div>
+          )
         ) : null}
       </Sheet>
     </>

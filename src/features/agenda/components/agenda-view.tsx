@@ -58,7 +58,7 @@ export function AgendaView({
   const [creatingOn, setCreatingOn] = useState<DateOnly | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [taskList, applyTask] = useOptimistic(tasks, (list, c: { id: string; done: boolean }) =>
-    list.map((t) => (t.id === c.id ? { ...t, status: c.done ? ("done" as const) : ("pending" as const) } : t)),
+    list.map((t) => (t.id === c.id ? { ...t, status: c.done ? ("completed" as const) : ("todo" as const) } : t)),
   );
   const editing = events.find((e) => e.id === editingId) ?? null;
   const catColor = useMemo(() => new Map(categories.map((c) => [c.id, c.color])), [categories]);
@@ -75,7 +75,7 @@ export function AgendaView({
   function toggleTask(t: Task, done: boolean) {
     start(async () => {
       applyTask({ id: t.id, done });
-      const r = await enqueue(() => setTaskStatusAction(t.id, done ? "done" : "pending"));
+      const r = await enqueue(() => setTaskStatusAction(t.id, done ? "completed" : "todo"));
       if (!r.ok) toast.show(r.message ?? "Não foi possível salvar.", { tone: "error" });
     });
   }
@@ -141,17 +141,17 @@ export function AgendaView({
             </li>
           ))}
           {dayTasks.map((t) => (
-            <li key={t.id} className={`list-item ${t.status === "done" ? "is-done" : ""}`} data-testid="agenda-task">
+            <li key={t.id} className={`list-item ${t.status === "completed" ? "is-done" : ""}`} data-testid="agenda-task">
               <input
                 type="checkbox"
-                checked={t.status === "done"}
+                checked={t.status === "completed"}
                 onChange={(e) => toggleTask(t, e.currentTarget.checked)}
-                aria-label={t.status === "done" ? `Reabrir “${t.title}”` : `Concluir “${t.title}”`}
+                aria-label={t.status === "completed" ? `Reabrir “${t.title}”` : `Concluir “${t.title}”`}
                 style={{ width: 20, height: 20, accentColor: "var(--c-accent)" }}
               />
               <Link href="/tarefas" className="list-item-main" style={{ color: "inherit", textDecoration: "none" }}>
                 <span className="list-item-title">{t.title}</span>
-                <span className="list-item-meta">Tarefa{t.dueTime ? ` · até ${t.dueTime}` : ""}</span>
+                <span className="list-item-meta">Tarefa</span>
               </Link>
             </li>
           ))}
@@ -206,7 +206,7 @@ export function AgendaView({
               <div role="row" className="month-row" key={week[0]}>
                 {week.map((d) => {
                   const occ = occurrencesOn(occurrences, d);
-                  const nTasks = taskList.filter((t) => t.dueDate === d && t.status !== "done").length;
+                  const nTasks = taskList.filter((t) => t.dueDate === d && t.status !== "completed").length;
                   const outside = d.slice(0, 7) !== date.slice(0, 7);
                   const count = occ.length + nTasks;
                   return (

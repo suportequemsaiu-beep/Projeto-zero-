@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Início" };
 
 export default async function HomePage() {
   const { db, user } = await dataContext();
-  const tz = await getUserTimezone(db);
+  const tz = await getUserTimezone(db, user.id);
   const today = todayIn(tz);
   const month = `${today.slice(0, 7)}-01`;
   const weekAhead = addDays(today, 7);
@@ -43,7 +43,7 @@ export default async function HomePage() {
   const upcoming = occ.filter((o) => o.startDate > today).slice(0, 4);
   const todayTasks = tasks
     .sort((a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? ""))
-    .map((t) => ({ id: t.id, title: t.title, dueDate: t.dueDate, dueTime: t.dueTime, done: false }));
+    .map((t) => ({ id: t.id, title: t.title, dueDate: t.dueDate, done: false }));
   const todayHabits = habits
     .filter((h) => !h.pausedAt && isScheduledOn(h, today) && !(h.frequency === "weekly" && !isDoneOn(h, today) && doneInWeek(h, today) >= (h.timesPerWeek ?? 1)))
     .map((h) => ({ id: h.id, title: h.title, done: isDoneOn(h, today), quantity: h.tracking === "quantity" }));

@@ -23,7 +23,6 @@ export function TaskForm({
   const [state, action] = useFormAction(task ? updateTaskAction : createTaskAction, { onSuccess: onDone });
   const [subtasks, setSubtasks] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
-  const [hasDate, setHasDate] = useState(Boolean(task?.dueDate ?? defaultDueDate));
   const v = state.values ?? {};
   const fe = state.fieldErrors ?? {};
 
@@ -56,20 +55,18 @@ export function TaskForm({
       />
       <div className="form-grid">
         <TextField
+          label="Início (opcional)"
+          name="startDate"
+          type="date"
+          defaultValue={v.startDate ?? task?.startDate ?? ""}
+          error={fe.startDate}
+        />
+        <TextField
           label="Prazo"
           name="dueDate"
           type="date"
           defaultValue={v.dueDate ?? task?.dueDate ?? defaultDueDate ?? ""}
-          onChange={(e) => setHasDate(Boolean(e.currentTarget.value))}
           error={fe.dueDate}
-        />
-        <TextField
-          label="Horário (opcional)"
-          name="dueTime"
-          type="time"
-          disabled={!hasDate}
-          defaultValue={v.dueTime ?? task?.dueTime ?? ""}
-          error={fe.dueTime}
         />
       </div>
       <div className="form-grid">
@@ -97,7 +94,7 @@ export function TaskForm({
             ))}
           </SelectField>
         ) : (
-          <input type="hidden" name="status" value="pending" />
+          <input type="hidden" name="status" value="todo" />
         )}
       </div>
 

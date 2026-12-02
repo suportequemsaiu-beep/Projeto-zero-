@@ -13,20 +13,15 @@ const dateField = z
   .optional()
   .transform((v) => (v ? v : null))
   .refine((v) => v === null || isDateOnly(v), "Data inválida.");
-const timeField = z
-  .string()
-  .optional()
-  .transform((v) => (v ? v : null))
-  .refine((v) => v === null || /^([01]\d|2[0-3]):[0-5]\d$/.test(v), "Hora inválida.");
 
 const taskSchema = z
   .object({
     title: requiredText(200, "Dê um título à tarefa."),
     description: optionalText(5000),
+    startDate: dateField,
     dueDate: dateField,
-    dueTime: timeField,
     priority: z.enum(TASK_PRIORITIES),
-    status: z.enum(TASK_STATUSES).default("pending"),
+    status: z.enum(TASK_STATUSES).default("todo"),
     categoryId: optionalUuid,
     subtasks: z
       .union([z.string(), z.array(z.string())])
@@ -34,7 +29,10 @@ const taskSchema = z
       .transform((v) => (Array.isArray(v) ? v : v ? [v] : []).map((s) => s.trim()).filter(Boolean))
       .pipe(z.array(z.string().max(200, "Subtarefa muito longa.")).max(50, "No máximo 50 subtarefas.")),
   })
-  .refine((v) => !v.dueTime || v.dueDate, { path: ["dueTime"], message: "Escolha a data para definir um horário." });
+  .refine((v) => !v.startDate || !v.dueDate || v.dueDate >= v.startDate, {
+    path: ["dueDate"],
+    message: "O prazo não pode ser antes do início.",
+  });
 
 function revalidateTasks() {
   revalidatePath("/tarefas");
@@ -44,9 +42,9 @@ function revalidateTasks() {
 
 export async function createTaskAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const input = formToObject(formData);
-  return runAction(taskSchema, input, async ({ db, data }) => {
+  return runAction(taskSchema, input, async ({ db, user, data }) => {
     const { subtasks, ...task } = data;
-    await repo.createTask(db, task, subtasks);
+    await repo.createTask(db, user.id, task, subtasks);
     revalidateTasks();
     return "Tarefa criada.";
   });
@@ -68,25 +66,29 @@ export async function setTaskStatusAction(id: string, status: string): Promise<A
   return runAction(statusSchema, { id, status }, async ({ db, user, data }) => {
     await repo.setTaskStatus(db, user.id, data.id, data.status);
     revalidateTasks();
-    return data.status === "done"
-      ? "Tarefa concluída."
-      : data.status === "archived"
-        ? "Tarefa arquivada."
-        : "Tarefa reaberta.";
+    return data.status === "completed" ? "Tarefa concluída." : data.status === "in_progress" ? "Tarefa em andamento." : "Tarefa reaberta.";
   });
 }
 
-export async function deleteTaskAction(id: string): Promise<ActionState> {
-  return runAction(z.object({ id: uuid }), { id }, async ({ db, user, data }) => {
-    await repo.deleteTask(db, user.id, data.id);
+export async function setTaskTrashedAction(id: string, trashed: boolean): Promise<ActionState> {
+  return runAction(z.object({ id: uuid, trashed: z.boolean() }), { id, trashed }, async ({ db, user, data }) => {
+    await repo.setTaskTrashed(db, user.id, data.id, data.trashed);
     revalidateTasks();
-    return "Tarefa excluída.";
+    return data.trashed ? "Tarefa movida para a lixeira." : "Tarefa restaurada.";
+  });
+}
+
+export async function purgeTaskAction(id: string): Promise<ActionState> {
+  return runAction(z.object({ id: uuid }), { id }, async ({ db, user, data }) => {
+    await repo.purgeTask(db, user.id, data.id);
+    revalidateTasks();
+    return "Tarefa excluída definitivamente.";
   });
 }
 
 export async function addSubtaskAction(taskId: string, title: string): Promise<ActionState> {
-  return runAction(z.object({ taskId: uuid, title: requiredText(200, "Escreva a subtarefa.") }), { taskId, title }, async ({ db, data }) => {
-    await repo.addSubtask(db, data.taskId, data.title);
+  return runAction(z.object({ taskId: uuid, title: requiredText(200, "Escreva a subtarefa.") }), { taskId, title }, async ({ db, user, data }) => {
+    await repo.addSubtask(db, user.id, data.taskId, data.title);
     revalidateTasks();
     return "Subtarefa adicionada.";
   });

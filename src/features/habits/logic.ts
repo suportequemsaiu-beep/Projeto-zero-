@@ -1,12 +1,35 @@
-import { addDays, compareDates, dateOfInstant, startOfWeek, weekday, type DateOnly } from "@/lib/dates";
-import type { Habit } from "./types";
+import { addDays, compareDates, dateOfInstant, diffDays, startOfWeek, weekday, type DateOnly } from "@/lib/dates";
+import type { Habit, HabitSchedule } from "./types";
 
-type HabitLike = Pick<Habit, "frequency" | "weekdays" | "timesPerWeek" | "tracking" | "target" | "entries" | "createdAt">;
+type ScheduleFields = Pick<Habit, "frequency" | "weekdays" | "timesPerWeek"> & Partial<Pick<Habit, "intervalDays">>;
+type HabitLike = ScheduleFields &
+  Pick<Habit, "tracking" | "target" | "entries" | "createdAt"> &
+  Partial<Pick<Habit, "schedules" | "startsOn">>;
+
+/** Programação vigente num dia (o banco versiona as mudanças de frequência). */
+export function scheduleOn(h: ScheduleFields & Partial<Pick<Habit, "schedules">>, d: DateOnly): ScheduleFields & { from?: DateOnly } {
+  const list: HabitSchedule[] = h.schedules ?? [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const s = list[i];
+    if (compareDates(s.from, d) <= 0 && (!s.until || compareDates(d, s.until) <= 0)) return s;
+  }
+  return h;
+}
 
 /** O hábito está previsto para esse dia? (semanal: qualquer dia conta) */
-export function isScheduledOn(h: Pick<Habit, "frequency" | "weekdays">, d: DateOnly): boolean {
-  if (h.frequency === "custom") return h.weekdays.includes(weekday(d));
+export function isScheduledOn(h: ScheduleFields & Partial<Pick<Habit, "schedules">>, d: DateOnly): boolean {
+  const s = scheduleOn(h, d);
+  if (s.frequency === "custom") return s.weekdays.includes(weekday(d));
+  if (s.frequency === "interval") {
+    const every = s.intervalDays ?? 1;
+    const anchor = s.from ?? d;
+    return ((diffDays(d, anchor) % every) + every) % every === 0;
+  }
   return true;
+}
+
+function firstDay(h: HabitLike): DateOnly {
+  return h.startsOn ?? dateOfInstant(h.createdAt);
 }
 
 /** Um valor registrado conta como "feito"? */
@@ -38,7 +61,7 @@ export function doneInWeek(h: HabitLike, d: DateOnly): number {
  * Não conta antes da criação do hábito. Unidade devolvida em `unit`.
  */
 export function currentStreak(h: HabitLike, today: DateOnly): { count: number; unit: "dias" | "semanas" } {
-  const created = dateOfInstant(h.createdAt);
+  const created = firstDay(h);
   if (h.frequency === "weekly") {
     const goal = h.timesPerWeek ?? 1;
     let week = startOfWeek(today);
@@ -62,8 +85,9 @@ export function currentStreak(h: HabitLike, today: DateOnly): { count: number; u
 }
 
 /** Texto curto de frequência: "Todos os dias", "3× por semana", "seg, qua, sex". */
-export function frequencyText(h: Pick<Habit, "frequency" | "weekdays" | "timesPerWeek">, short: readonly string[]): string {
+export function frequencyText(h: ScheduleFields, short: readonly string[]): string {
   if (h.frequency === "daily") return "Todos os dias";
+  if (h.frequency === "interval") return h.intervalDays === 1 ? "Todos os dias" : `A cada ${h.intervalDays ?? 1} dias`;
   if (h.frequency === "weekly") return `${h.timesPerWeek ?? 1}× por semana`;
   if (h.weekdays.length === 7) return "Todos os dias";
   return [...h.weekdays].sort((a, b) => a - b).map((w) => short[w]).join(", ");

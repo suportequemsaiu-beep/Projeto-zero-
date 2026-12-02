@@ -13,7 +13,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const view: GoalView = sp.visao === "concluidas" || sp.visao === "arquivadas" ? sp.visao : "ativas";
   const { db, user } = await dataContext();
-  const [goals, categories, tz] = await Promise.all([listGoals(db, user.id, view), listPlannerCategories(db), getUserTimezone(db)]);
+  const [goals, categories, tz] = await Promise.all([listGoals(db, user.id, view), listPlannerCategories(db, user.id, "goal"), getUserTimezone(db, user.id)]);
   return (
     <div className="page">
       <PageHeader eyebrow="Direção" title="Metas" description="Onde você quer chegar — e os passos até lá." />

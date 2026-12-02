@@ -9,6 +9,6 @@ export const metadata: Metadata = { title: "Reservas" };
 
 export default async function SavingsPage() {
   const { db, user } = await dataContext();
-  const [goals, tz] = await Promise.all([listSavingsGoals(db, user.id), getUserTimezone(db)]);
+  const [goals, tz] = await Promise.all([listSavingsGoals(db, user.id), getUserTimezone(db, user.id)]);
   return <SavingsManager goals={goals} today={todayIn(tz)} />;
 }

@@ -1,13 +1,11 @@
 "use client";
 
 import { formatShortDate, type DateOnly } from "@/lib/dates";
-import { IconClock } from "@/components/icons";
 import type { PlannerCategory } from "@/features/planner/categories";
 import { isOverdue, subtaskProgress } from "../logic";
 import { PRIORITY_LABEL, type Task } from "../types";
 
 const PRIORITY_CHIP: Record<Task["priority"], string> = {
-  urgent: "chip chip-danger",
   high: "chip chip-warning",
   normal: "chip",
   low: "chip",
@@ -26,7 +24,7 @@ export function TaskItem({
   onToggle: (done: boolean) => void;
   onOpen: () => void;
 }) {
-  const done = task.status === "done";
+  const done = task.status === "completed";
   const overdue = isOverdue(task, today);
   const progress = subtaskProgress(task);
   return (
@@ -34,7 +32,7 @@ export function TaskItem({
       <input
         type="checkbox"
         checked={done}
-        disabled={task.status === "archived"}
+        disabled={Boolean(task.deletedAt)}
         onChange={(e) => onToggle(e.currentTarget.checked)}
         aria-label={done ? `Reabrir “${task.title}”` : `Concluir “${task.title}”`}
         style={{ width: 22, height: 22, accentColor: "var(--c-accent)", flexShrink: 0, cursor: "pointer" }}
@@ -52,12 +50,6 @@ export function TaskItem({
             <span className={overdue ? "chip chip-danger" : "chip"}>
               {overdue ? "Atrasada · " : ""}
               {formatShortDate(task.dueDate, today)}
-              {task.dueTime ? (
-                <>
-                  {" "}
-                  <IconClock width={12} height={12} style={{ display: "inline" }} /> {task.dueTime}
-                </>
-              ) : null}
             </span>
           ) : null}
           {task.status === "in_progress" ? <span className="chip chip-accent">Em andamento</span> : null}

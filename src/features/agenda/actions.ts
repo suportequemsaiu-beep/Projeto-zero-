@@ -93,7 +93,7 @@ async function conflictNote(db: Parameters<typeof repo.listEventsForRange>[0], u
 
 export async function createEventAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   return runAction(eventSchema, formToObject(formData), async ({ db, user, data }) => {
-    const tz = await getUserTimezone(db);
+    const tz = await getUserTimezone(db, user.id);
     const input = toInput(data, tz);
     const note = await conflictNote(db, user.id, input, tz, data);
     await repo.createEvent(db, user.id, input);
@@ -104,7 +104,7 @@ export async function createEventAction(_prev: ActionState, formData: FormData):
 
 export async function updateEventAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   return runAction(eventSchema.and(z.object({ id: uuid })), formToObject(formData), async ({ db, user, data }) => {
-    const tz = await getUserTimezone(db);
+    const tz = await getUserTimezone(db, user.id);
     const input = toInput(data, tz);
     const note = await conflictNote(db, user.id, input, tz, data, data.id);
     await repo.updateEvent(db, user.id, data.id, input);

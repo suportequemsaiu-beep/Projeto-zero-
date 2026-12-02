@@ -15,12 +15,12 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const view = sp.visao === "arquivados" ? "arquivados" : "ativos";
   const { db, user } = await dataContext();
-  const today = todayIn(await getUserTimezone(db));
+  const today = todayIn(await getUserTimezone(db, user.id));
   const currentWeek = startOfWeek(today);
   const requested = typeof sp.semana === "string" && isDateOnly(sp.semana) ? startOfWeek(sp.semana) : currentWeek;
   const weekStart = compareDates(requested, currentWeek) > 0 ? currentWeek : requested;
   const from = compareDates(weekStart, addDays(today, -HISTORY_DAYS)) < 0 ? weekStart : addDays(today, -HISTORY_DAYS);
-  const [habits, categories] = await Promise.all([listHabits(db, user.id, view, from, addDays(weekStart, 6)), listPlannerCategories(db)]);
+  const [habits, categories] = await Promise.all([listHabits(db, user.id, view, from, addDays(weekStart, 6)), listPlannerCategories(db, user.id, "habit")]);
   return (
     <div className="page">
       <PageHeader eyebrow="Rotina" title="Hábitos" description="Toque no dia para marcar. Dias passados podem ser corrigidos." />
