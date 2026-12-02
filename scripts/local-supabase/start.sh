@@ -68,28 +68,13 @@ for i in $(seq 1 60); do
 done
 curl -fsS http://127.0.0.1:54321/auth/v1/health >/dev/null || { docker logs pz-gotrue | tail -20; exit 1; }
 
-# Migrations locais (cópia do schema real, quando disponível) — ver README.
-if compgen -G "$ROOT/supabase/migrations/*.sql" >/dev/null; then
-  for f in "$ROOT"/supabase/migrations/*.sql; do
-    name="$(basename "$f")"
-    psql "$DBURL" -tAc "create table if not exists public._local_applied(name text primary key)" -q
-    if [[ -z "$(psql "$DBURL" -tAc "select 1 from public._local_applied where name='$name'")" ]]; then
-      psql "$DBURL" -v ON_ERROR_STOP=1 -q -f "$f"
-      psql "$DBURL" -q -c "insert into public._local_applied values ('$name')"
-      echo "aplicada localmente: $name"
-    fi
-  done
+# Réplica do schema REAL (gerada do snapshot somente leitura — ver
+# scripts/local-supabase/real/README.md). Aplicada só neste banco local.
+if [[ -z "$(psql "$DBURL" -tAc "select 1 from pg_tables where schemaname='public' and tablename='calendar_events'")" ]]; then
+  node "$HERE/real/build-schema.mjs" >/dev/null
+  psql "$DBURL" -v ON_ERROR_STOP=1 -q -f "$HERE/real/schema.generated.sql"
   docker restart pz-postgrest >/dev/null
-fi
-
-# Sem migrations reais disponíveis: aplica o schema PROVISÓRIO local (ver
-# scripts/local-supabase/provisional/README.md). Nunca vai para o banco real.
-if ! compgen -G "$ROOT/supabase/migrations/*.sql" >/dev/null && [[ "${PZ_PROVISIONAL:-1}" == "1" ]]; then
-  if [[ -z "$(psql "$DBURL" -tAc "select 1 from pg_tables where schemaname='public' and tablename='tasks'")" ]]; then
-    psql "$DBURL" -v ON_ERROR_STOP=1 -q -f "$HERE/provisional/schema.sql"
-    docker restart pz-postgrest >/dev/null
-    echo "schema PROVISÓRIO aplicado (somente local)"
-  fi
+  echo "réplica local do schema real aplicada"
 fi
 
 cat > "$ROOT/.env.test.local" <<ENV
