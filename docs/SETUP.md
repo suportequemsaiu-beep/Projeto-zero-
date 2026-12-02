@@ -80,7 +80,16 @@ npm run typecheck && npm run lint
 npm test                                  # testes unitários (Vitest)
 set -a && source .env.test.local && set +a
 npx next build
-npm run test:e2e                          # Playwright: celular, tablet e desktop
+npm run test:e2e                          # build com o Supabase LOCAL + Playwright (celular, tablet, desktop)
+```
+
+O `npm run test:e2e` faz o build com as variáveis de `.env.test.local`
+(`npm run build:test`), que têm precedência sobre o `.env.local`. O
+Playwright **se recusa a rodar** contra um build que não tenha sido feito
+assim. Isso evita que os testes, que criam e apagam contas, atinjam o banco
+real quando o `.env.local` aponta para ele.
+
+```bash
 scripts/local-supabase/stop.sh            # derruba tudo (--keep-db mantém os dados)
 ```
 

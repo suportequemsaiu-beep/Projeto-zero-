@@ -22,6 +22,20 @@ if (env.NEXT_PUBLIC_SUPABASE_URL && !/127\.0\.0\.1|localhost/.test(env.NEXT_PUBL
 }
 Object.assign(process.env, env);
 
+/**
+ * O build do app embute NEXT_PUBLIC_SUPABASE_URL. Um build feito com o
+ * .env.local apontando para o Supabase real faria os testes (que criam e
+ * apagam contas) irem para o banco real: só aceita o build marcado por
+ * `npm run build:test` (scripts/with-test-env.mjs), que usa o Supabase local.
+ */
+function assertLocalBuild() {
+  if (!fs.existsSync(".next/BUILD_ID")) return; // sem build: next start falha sozinho
+  const id = fs.readFileSync(".next/BUILD_ID", "utf8").trim();
+  const mark = fs.existsSync(".next/E2E_LOCAL_BUILD") ? fs.readFileSync(".next/E2E_LOCAL_BUILD", "utf8").trim() : "";
+  if (id !== mark) throw new Error("O build atual não foi feito para os testes locais. Rode `npm run test:e2e` (ou `npm run build:test`).");
+}
+assertLocalBuild();
+
 const PORT = 3000;
 
 export default defineConfig({

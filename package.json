@@ -14,9 +14,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test --trace off",
+    "test:e2e": "npm run build:test && playwright test --trace off",
     "check": "npm run typecheck && npm run lint && npm run test",
-    "check:real-env": "node scripts/check-real-env.mjs --online"
+    "check:real-env": "node scripts/check-real-env.mjs --online",
+    "build:test": "node scripts/with-test-env.mjs npx next build"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

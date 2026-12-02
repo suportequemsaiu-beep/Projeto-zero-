@@ -28,7 +28,14 @@ pronta.**
 1. **Chave publicável:** Supabase → projeto `wgqndgogxmkfnfifmxdh` →
    Project Settings → API Keys → copie a chave **publishable**
    (`sb_publishable_…`). Se o projeto só tiver a chave legada, use a `anon`.
-2. **`.env.local`** na raiz do projeto, copiado de `.env.example`:
+2. **Onde pôr a chave.** Escolha **um** destes caminhos:
+   - **Sessão na nuvem (Claude Code):** no painel do ambiente "Projeto-zero-"
+     (menu do ambiente na barra de título → Edit → Environment variables),
+     adicione `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com a chave publicável.
+     Ela vale a partir da próxima sessão ou retomada. Variáveis do ambiente
+     têm precedência sobre o `.env.local`.
+   - **Sua máquina:** um **`.env.local`** na raiz do projeto, copiado de
+     `.env.example`:
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://wgqndgogxmkfnfifmxdh.supabase.co
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<chave publicável>
