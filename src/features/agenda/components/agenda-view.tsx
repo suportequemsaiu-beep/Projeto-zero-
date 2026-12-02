@@ -4,6 +4,7 @@ import { useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
+import { useSerialQueue } from "@/components/data/use-serial-queue";
 import { IconCalendar, IconChevronLeft, IconChevronRight, IconPlus, IconRepeat, IconTrash } from "@/components/icons";
 import {
   addDays,
@@ -52,6 +53,7 @@ export function AgendaView({
   categories: PlannerCategory[];
 }) {
   const toast = useToast();
+  const enqueue = useSerialQueue();
   const [, start] = useTransition();
   const [creatingOn, setCreatingOn] = useState<DateOnly | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -73,7 +75,7 @@ export function AgendaView({
   function toggleTask(t: Task, done: boolean) {
     start(async () => {
       applyTask({ id: t.id, done });
-      const r = await setTaskStatusAction(t.id, done ? "done" : "pending");
+      const r = await enqueue(() => setTaskStatusAction(t.id, done ? "done" : "pending"));
       if (!r.ok) toast.show(r.message ?? "Não foi possível salvar.", { tone: "error" });
     });
   }

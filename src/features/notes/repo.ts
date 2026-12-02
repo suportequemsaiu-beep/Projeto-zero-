@@ -130,3 +130,11 @@ export async function renameFolder(db: Db, userId: string, id: string, name: str
 export async function deleteFolder(db: Db, userId: string, id: string): Promise<void> {
   unwrap(await db.from("note_folders").delete().eq("id", id).eq("user_id", userId).select("id").single(), "excluir pasta");
 }
+
+/** Últimas anotações (painel). */
+export async function listRecentNotes(db: Db, userId: string, limit = 4): Promise<Pick<Note, "id" | "title" | "content">[]> {
+  return unwrap(
+    await db.from("notes").select("id, title, content").eq("user_id", userId).is("deleted_at", null).is("archived_at", null).order("pinned", { ascending: false }).order("updated_at", { ascending: false }).limit(limit),
+    "listar anotações recentes",
+  ) as Pick<Note, "id" | "title" | "content">[];
+}

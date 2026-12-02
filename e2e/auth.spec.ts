@@ -54,14 +54,14 @@ test.describe("autenticação", () => {
 
     await page.goto(await latestEmailLink(email));
     await expect(page).toHaveURL(/\/inicio/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Olá, Bia");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/(Bom dia|Boa tarde|Boa noite), Bia/);
   });
 
   test("sessão persiste após recarregar e sair encerra o acesso", async ({ page }) => {
     const user = await createConfirmedUser({ name: "Caio" });
     await signIn(page, user.email, user.password);
     await page.reload();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Olá, Caio");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/(Bom dia|Boa tarde|Boa noite), Caio/);
     await page.goto("/conta");
     await page.getByRole("button", { name: "Sair deste aparelho" }).click();
     await expect(page).toHaveURL(/\/entrar\?saiu=1/);

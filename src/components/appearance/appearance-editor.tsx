@@ -14,6 +14,7 @@ import {
 import { appearanceAttributes, type Appearance } from "@/lib/theme/preferences";
 import { saveAppearanceAction } from "@/lib/theme/actions";
 import { useToast } from "@/components/ui/toast";
+import { useSerialQueue } from "@/components/data/use-serial-queue";
 import { IconCheck, IconMoon, IconSun } from "@/components/icons";
 
 function applyToDocument(a: Appearance) {
@@ -91,6 +92,7 @@ export function AppearanceEditor({ initial }: { initial: Appearance }) {
   const [value, setValue] = useState<Appearance>(initial);
   const [pending, startTransition] = useTransition();
   const toast = useToast();
+  const enqueue = useSerialQueue();
   const prefersDark =
     value.mode === "dark" ||
     (value.mode === "auto" && typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
@@ -101,7 +103,7 @@ export function AppearanceEditor({ initial }: { initial: Appearance }) {
     setValue(next);
     applyToDocument(next);
     startTransition(async () => {
-      const res = await saveAppearanceAction(next);
+      const res = await enqueue(() => saveAppearanceAction(next));
       if (!res.ok) {
         toast.show(res.message, { tone: "error" });
         if (res.message.startsWith("Preferência") || res.message.startsWith("Sua sessão")) {

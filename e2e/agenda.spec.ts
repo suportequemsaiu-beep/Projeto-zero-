@@ -43,7 +43,8 @@ test.describe("agenda", () => {
     await dlg.getByLabel("Dia inteiro").check();
     await dlg.getByLabel("Repetir", { exact: true }).selectOption("weekly");
     await dlg.getByRole("button", { name: "Criar evento" }).click();
-    await expect(page.getByText("Evento criado.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Evento criado.", { exact: true }).last()).toBeVisible();
+    await expect(dlg).toBeHidden();
     await page.goto(`/agenda?visao=dia&data=2030-03-25`);
     await expect(page.getByTestId("agenda-event")).toHaveCount(1);
     await expect(page.getByTestId("agenda-event")).toContainText("Feira");

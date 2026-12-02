@@ -18,7 +18,8 @@ test.describe("aparência", () => {
     await page.getByRole("radio", { name: "Lavanda" }).click();
     await page.getByRole("button", { name: "Grande", exact: true }).click();
     await page.getByLabel("Nenhuma").check();
-    await page.waitForTimeout(800);
+    // Espera todas as gravações (em fila) terminarem.
+    await expect(page.locator("main [aria-busy]").first()).toHaveAttribute("aria-busy", "false");
 
     await page.reload();
     await expect(html).toHaveAttribute("data-theme", "botanical");

@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Sheet } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
+import { useSerialQueue } from "@/components/data/use-serial-queue";
 import { IconArchive, IconPlus, IconRestore, IconSearch, IconTasks, IconTrash } from "@/components/icons";
 import type { DateOnly } from "@/lib/dates";
 import type { PlannerCategory } from "@/features/planner/categories";
@@ -36,6 +37,7 @@ export function TasksBoard({
   const pathname = usePathname();
   const params = useSearchParams();
   const toast = useToast();
+  const enqueue = useSerialQueue();
   const [, start] = useTransition();
   const [creating, setCreating] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -56,11 +58,11 @@ export function TasksBoard({
     const previous = task.status;
     start(async () => {
       applyStatus({ id: task.id, status });
-      const r = await setTaskStatusAction(task.id, status);
+      const r = await enqueue(() => setTaskStatusAction(task.id, status));
       if (!r.ok) toast.show(r.message ?? "Não foi possível salvar.", { tone: "error" });
       else
         toast.show(r.message ?? "Salvo.", {
-          action: { label: "Desfazer", onClick: () => start(async () => void (await setTaskStatusAction(task.id, previous))) },
+          action: { label: "Desfazer", onClick: () => start(async () => void (await enqueue(() => setTaskStatusAction(task.id, previous)))) },
         });
     });
   }

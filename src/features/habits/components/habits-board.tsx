@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
+import { useSerialQueue } from "@/components/data/use-serial-queue";
 import Link from "next/link";
 import { Sheet } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -43,23 +44,11 @@ export function HabitsBoard({
   const canGoNext = compareDates(nextWeek, today) <= 0;
 
   // Gravações em fila: toques rápidos no mesmo dia chegam ao servidor na ordem certa.
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const inFlight = useRef(0);
-  useEffect(() => {
-    // Avisa antes de fechar/recarregar com registros ainda não gravados.
-    const guard = (e: BeforeUnloadEvent) => {
-      if (inFlight.current > 0) e.preventDefault();
-    };
-    window.addEventListener("beforeunload", guard);
-    return () => window.removeEventListener("beforeunload", guard);
-  }, []);
+  const enqueue = useSerialQueue();
   function save(habit: Habit, date: DateOnly, value: number) {
     start(async () => {
       apply({ habitId: habit.id, date, value });
-      inFlight.current++;
-      const run = queue.current.then(() => setHabitEntryAction(habit.id, date, value));
-      queue.current = run.catch(() => undefined);
-      const r = await run.finally(() => inFlight.current--);
+      const r = await enqueue(() => setHabitEntryAction(habit.id, date, value));
       if (!r.ok) toast.show(r.message ?? "Não foi possível salvar.", { tone: "error" });
     });
   }
