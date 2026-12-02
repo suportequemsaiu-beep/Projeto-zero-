@@ -174,6 +174,52 @@ test.describe("finanças", () => {
     await expect(page.getByTestId("savings-saved")).toHaveText("R$ 1.500,00");
   });
 
+  test("categorias e edição/arquivo de conta pela interface", async ({ page }) => {
+    const user = await createConfirmedUser();
+    await signIn(page, user.email, user.password);
+    await page.goto("/financas/categorias");
+    const despesas = page.getByRole("region", { name: "Categorias de despesa" });
+    await despesas.getByRole("button", { name: "Nova" }).click();
+    let dlg = page.getByRole("dialog");
+    await dlg.getByLabel("Nome").fill("Pets");
+    await dlg.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Categoria criada.")).toBeVisible();
+    await despesas.getByRole("button", { name: "Nova" }).click();
+    dlg = page.getByRole("dialog");
+    await dlg.getByLabel("Nome").fill("Pets");
+    await dlg.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Já existe uma categoria com esse nome.")).toBeVisible();
+    await dlg.getByRole("button", { name: "Cancelar" }).click();
+    const pets = page.getByTestId("fin-category").filter({ hasText: "Pets" });
+    await pets.getByRole("button", { name: "Arquivar" }).click();
+    await expect(pets).toContainText("(arquivada)");
+    page.once("dialog", (d) => d.accept());
+    await pets.getByRole("button", { name: "Excluir" }).click();
+    await expect(page.getByTestId("fin-category").filter({ hasText: "Pets" })).toHaveCount(0);
+
+    await page.goto("/financas/contas");
+    await page.getByRole("button", { name: "Nova conta" }).click();
+    dlg = page.getByRole("dialog");
+    await dlg.getByLabel("Nome").fill("Poupança");
+    await dlg.getByLabel("Saldo inicial").fill("-50,25");
+    await dlg.getByRole("button", { name: "Salvar" }).click();
+    const card = page.getByTestId("account-card").filter({ hasText: "Poupança" });
+    await expect(card.getByTestId("account-balance")).toHaveText("-R$ 50,25");
+    await card.getByRole("button", { name: "Editar" }).click();
+    dlg = page.getByRole("dialog");
+    await expect(dlg.getByLabel("Saldo inicial")).toHaveValue("-50,25");
+    await dlg.getByLabel("Nome").fill("Poupança Casa");
+    await dlg.getByLabel("Saldo inicial").fill("80");
+    await dlg.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Conta atualizada.")).toBeVisible();
+    const renamed = page.getByTestId("account-card").filter({ hasText: "Poupança Casa" });
+    await expect(renamed.getByTestId("account-balance")).toHaveText("R$ 80,00");
+    await renamed.getByRole("button", { name: "Arquivar" }).click();
+    await expect(page.getByTestId("account-card")).toHaveCount(0);
+    await page.getByLabel("Mostrar arquivados").check();
+    await expect(page.getByTestId("account-card")).toContainText("arquivada");
+  });
+
   test("isolamento financeiro entre contas de usuário", async () => {
     const a = await createConfirmedUser();
     const b = await createConfirmedUser();

@@ -75,7 +75,7 @@ export async function listFinanceCategories(db: Db, userId: string): Promise<Fin
 
 export async function saveCategory(db: Db, userId: string, id: string | null, c: { name: string; kind: "income" | "expense"; color: string }) {
   if (id) unwrap(await db.from("financial_categories").update({ name: c.name, color: c.color }).eq("id", id).eq("user_id", userId).select("id").single(), "salvar categoria");
-  else unwrap(await db.from("financial_categories").insert(c).select("id").single(), "criar categoria");
+  else unwrap(await db.from("financial_categories").insert({ name: c.name, kind: c.kind, color: c.color }).select("id").single(), "criar categoria");
 }
 
 // ---------- lançamentos ----------

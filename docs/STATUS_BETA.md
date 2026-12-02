@@ -17,7 +17,7 @@ usuário verificado no servidor. Nada foi aplicado no banco real.
 
 ## Implementado e testado
 
-Testado = testes unitários (Vitest, 196) **e** E2E (Playwright, 37 execuções
+Testado = testes unitários (Vitest, 196) **e** E2E (Playwright, 38 execuções
 em celular Pixel 7, tablet Galaxy Tab S4 e desktop 1366 px) contra a réplica
 local com Postgres 17 (imagem oficial Supabase), GoTrue e PostgREST.
 
@@ -45,10 +45,10 @@ local com Postgres 17 (imagem oficial Supabase), GoTrue e PostgREST.
   o gatilho automático não tem teste E2E dedicado.
 - Página “Sem conexão” do service worker (lógica simples, não simulada offline
   nos testes).
-- Categorias financeiras: criação/edição/arquivo pela interface (a API e as
-  regras de propriedade estão testadas; o fluxo de tela, não).
-- Editar/arquivar conta e cartão pela interface (criar e excluir estão
-  testados).
+- Editar/arquivar **cartão** pela interface (criar cartão, editar/arquivar
+  conta e categorias estão testados).
+- Ajuste rápido de progresso e “interromper” meta pelo formulário (concluir
+  e arquivar estão testados).
 
 ## Parcial
 
