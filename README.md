@@ -1,6 +1,20 @@
 # Projeto Zero
 
-Aplicação PWA de organização pessoal e controle financeiro.
+Aplicação PWA de organização pessoal e controle financeiro (Next.js + React + TypeScript + Supabase).
+
+## Comece por aqui
+
+- **[Estado da versão beta](docs/STATUS_BETA.md)** — o que está pronto, testado, parcial e pendente.
+- **[Configuração, testes e implantação](docs/SETUP.md)** — variáveis, Supabase Auth, réplica local, deploy.
+- **[Pendências e decisões em aberto](docs/PENDENCIAS.md)** — bloqueios de acesso e decisões de produto.
+
+```bash
+npm ci && cp .env.example .env.local   # preencher a chave publicável
+npm run dev                             # desenvolvimento
+npm run check                           # tipos + lint + testes unitários
+```
+
+> Os módulos ainda usam um **schema provisório local** para testes; ver `docs/STATUS_BETA.md`.
 
 ## Documentação de referência
 
