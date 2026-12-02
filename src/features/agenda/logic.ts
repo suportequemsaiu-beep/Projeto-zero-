@@ -22,8 +22,8 @@ function* candidateDates(ev: CalendarEvent, startDate: DateOnly, from: DateOnly,
     yield startDate;
     return;
   }
-  if (ev.recurrence === "daily" || ev.recurrence === "weekly") {
-    const step = ev.recurrence === "daily" ? 1 : 7;
+  if (ev.recurrence === "daily" || ev.recurrence === "weekly" || ev.recurrence === "biweekly") {
+    const step = ev.recurrence === "daily" ? 1 : ev.recurrence === "weekly" ? 7 : 14;
     let d = startDate;
     const gap = diffDays(earliest, startDate);
     if (gap > 0) d = addDays(startDate, Math.floor(gap / step) * step);

@@ -20,7 +20,7 @@ const ALLOWED_REMINDERS = REMINDER_OPTIONS.map((r) => r.minutes);
 
 const eventSchema = z
   .object({
-    title: requiredText(200, "Dê um título ao evento."),
+    title: requiredText(160, "Dê um título ao evento."),
     description: optionalText(5000),
     location: optionalText(300),
     allDay: z
@@ -51,7 +51,8 @@ const eventSchema = z
     }
     const startKey = `${v.startDate}T${v.allDay ? "00:00" : v.startTime}`;
     const endKey = `${v.endDate}T${v.allDay ? "00:00" : v.endTime}`;
-    if (isDateOnly(v.startDate) && isDateOnly(v.endDate) && endKey < startKey)
+    // Com horário, o banco exige término estritamente depois do início.
+    if (isDateOnly(v.startDate) && isDateOnly(v.endDate) && (v.allDay ? endKey < startKey : endKey <= startKey))
       ctx.addIssue({ code: "custom", path: ["endDate"], message: "O término precisa ser depois do início." });
     if (v.recurrenceUntil && isDateOnly(v.startDate) && compareDates(v.recurrenceUntil, v.startDate) < 0)
       ctx.addIssue({ code: "custom", path: ["recurrenceUntil"], message: "A repetição precisa terminar depois do início." });
@@ -66,6 +67,8 @@ function toInput(d: Parsed, tz: string): repo.EventInput {
     title: d.title,
     description: d.description,
     location: d.location,
+    startDate: d.startDate,
+    endDate: d.endDate,
     startsAt,
     endsAt,
     allDay: d.allDay,
@@ -96,7 +99,7 @@ export async function createEventAction(_prev: ActionState, formData: FormData):
     const tz = await getUserTimezone(db, user.id);
     const input = toInput(data, tz);
     const note = await conflictNote(db, user.id, input, tz, data);
-    await repo.createEvent(db, user.id, input);
+    await repo.createEvent(db, user.id, input, tz);
     revalidateAgenda();
     return `Evento criado.${note}`;
   });
@@ -107,7 +110,7 @@ export async function updateEventAction(_prev: ActionState, formData: FormData):
     const tz = await getUserTimezone(db, user.id);
     const input = toInput(data, tz);
     const note = await conflictNote(db, user.id, input, tz, data, data.id);
-    await repo.updateEvent(db, user.id, data.id, input);
+    await repo.updateEvent(db, user.id, data.id, input, tz);
     revalidateAgenda();
     return `Evento atualizado.${note}`;
   });

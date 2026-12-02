@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/shell/page-header";
 import { dataContext } from "@/lib/data/server";
-import { addDays, endOfMonth, formatLongDate, greeting, todayIn } from "@/lib/dates";
-import { formatBRL } from "@/lib/money";
+import { addDays, formatLongDate, greeting, todayIn } from "@/lib/dates";
 import { getUserTimezone } from "@/features/planner/categories";
 import { listOpenTasksUntil } from "@/features/tasks/repo";
 import { listHabits } from "@/features/habits/repo";
@@ -14,8 +13,6 @@ import { listRecentNotes } from "@/features/notes/repo";
 import { displayTitle } from "@/features/notes/logic";
 import { listEventsForRange } from "@/features/agenda/repo";
 import { expandAll, occurrencesOn } from "@/features/agenda/logic";
-import { listAccounts, listAllTxLite, listTransactions } from "@/features/finance/repo";
-import { accountBalance, monthSummary } from "@/features/finance/logic";
 import { TodayChecklist } from "@/features/dashboard/today-checklist";
 
 export const metadata: Metadata = { title: "Início" };
@@ -24,18 +21,14 @@ export default async function HomePage() {
   const { db, user } = await dataContext();
   const tz = await getUserTimezone(db, user.id);
   const today = todayIn(tz);
-  const month = `${today.slice(0, 7)}-01`;
   const weekAhead = addDays(today, 7);
 
-  const [tasks, habits, goals, notes, events, accounts, allTx, monthTx] = await Promise.all([
+  const [tasks, habits, goals, notes, events] = await Promise.all([
     listOpenTasksUntil(db, user.id, today),
     listHabits(db, user.id, "ativos", addDays(today, -7), today),
     listGoals(db, user.id, "ativas"),
     listRecentNotes(db, user.id),
     listEventsForRange(db, user.id, today, weekAhead, tz),
-    listAccounts(db, user.id),
-    listAllTxLite(db, user.id),
-    listTransactions(db, user.id, { from: month, to: endOfMonth(month) }),
   ]);
 
   const occ = expandAll(events, today, weekAhead, tz);
@@ -47,9 +40,6 @@ export default async function HomePage() {
   const todayHabits = habits
     .filter((h) => !h.pausedAt && isScheduledOn(h, today) && !(h.frequency === "weekly" && !isDoneOn(h, today) && doneInWeek(h, today) >= (h.timesPerWeek ?? 1)))
     .map((h) => ({ id: h.id, title: h.title, done: isDoneOn(h, today), quantity: h.tracking === "quantity" }));
-  const s = monthSummary(monthTx);
-  const balance = accounts.filter((a) => !a.archivedAt).reduce((sum, a) => sum + accountBalance(a.openingBalance, allTx, a.id), 0);
-  const toPay = monthTx.filter((t) => t.kind === "expense" && t.status === "pending");
   const name = user.displayName?.split(" ")[0];
 
   return (
@@ -83,44 +73,6 @@ export default async function HomePage() {
             </ul>
           )}
           <TodayChecklist tasks={todayTasks} habits={todayHabits} today={today} />
-        </section>
-
-        <section className="card stack" aria-label="Dinheiro do mês">
-          <div className="row-between">
-            <h2 className="card-title" style={{ margin: 0 }}>
-              Dinheiro do mês
-            </h2>
-            <Link href="/financas" className="muted">
-              Finanças
-            </Link>
-          </div>
-          {accounts.length === 0 ? (
-            <p className="muted" style={{ margin: 0 }}>
-              <Link href="/financas/contas">Cadastre uma conta</Link> para começar o controle financeiro.
-            </p>
-          ) : (
-            <>
-              <div className="bar-row">
-                <span>Receitas</span>
-                <span className="amount amount-in">{formatBRL(s.income)}</span>
-              </div>
-              <div className="bar-row">
-                <span>Despesas</span>
-                <span className="amount amount-out">{formatBRL(s.expense)}</span>
-              </div>
-              <div className="bar-row">
-                <strong>Saldo em contas</strong>
-                <span className="amount" data-testid="home-balance">
-                  {formatBRL(balance)}
-                </span>
-              </div>
-              {toPay.length ? (
-                <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
-                  {toPay.length} conta{toPay.length > 1 ? "s" : ""} a pagar neste mês ({formatBRL(toPay.reduce((x, t) => x + t.amount, 0))}).
-                </p>
-              ) : null}
-            </>
-          )}
         </section>
 
         <section className="card stack" aria-label="Próximos dias">

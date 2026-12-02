@@ -58,7 +58,7 @@ export function EventForm({
           Evento repetido: as alterações valem para todas as repetições.
         </p>
       ) : null}
-      <TextField label="Título" name="title" required maxLength={200} autoFocus={!event} defaultValue={v.title ?? event?.title} error={fe.title} />
+      <TextField label="Título" name="title" required maxLength={160} autoFocus={!event} defaultValue={v.title ?? event?.title} error={fe.title} />
       <label className="check">
         <input type="checkbox" name="allDay" defaultChecked={allDay} onChange={(e) => setAllDay(e.currentTarget.checked)} />
         <span>Dia inteiro</span>
