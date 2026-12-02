@@ -34,7 +34,7 @@ export function EventForm({
   tz: string;
   onDone: () => void;
 }) {
-  const [state, action] = useFormAction(event ? updateEventAction : createEventAction, { onSuccess: onDone });
+  const [state, action, , version] = useFormAction(event ? updateEventAction : createEventAction, { onSuccess: onDone });
   const v = state.values ?? {};
   const fe = state.fieldErrors ?? {};
   const [allDay, setAllDay] = useState(event?.allDay ?? false);
@@ -70,7 +70,7 @@ export function EventForm({
         {!allDay ? <TextField label="Hora de término" name="endTime" type="time" defaultValue={v.endTime ?? init.endTime} error={fe.endTime} /> : null}
       </div>
       <div className="form-grid">
-        <SelectField label="Repetir" name="recurrence" defaultValue={recurrence} onChange={(e) => setRecurrence(e.target.value as Recurrence)} error={fe.recurrence}>
+        <SelectField key={`recurrence-${version}`} label="Repetir" name="recurrence" defaultValue={recurrence} onChange={(e) => setRecurrence(e.target.value as Recurrence)} error={fe.recurrence}>
           {RECURRENCES.map((r) => (
             <option key={r} value={r}>
               {RECURRENCE_LABEL[r]}
@@ -82,7 +82,7 @@ export function EventForm({
         ) : null}
       </div>
       <TextField label="Local" name="location" maxLength={300} defaultValue={v.location ?? event?.location ?? ""} error={fe.location} />
-      <SelectField label="Categoria" name="categoryId" defaultValue={v.categoryId ?? event?.categoryId ?? ""} error={fe.categoryId}>
+      <SelectField key={`categoryId-${version}`} label="Categoria" name="categoryId" defaultValue={v.categoryId ?? event?.categoryId ?? ""} error={fe.categoryId}>
         <option value="">Sem categoria</option>
         {categories.map((c) => (
           <option key={c.id} value={c.id}>

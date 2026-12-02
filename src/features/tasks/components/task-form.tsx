@@ -20,7 +20,7 @@ export function TaskForm({
   defaultDueDate?: string;
   onDone: () => void;
 }) {
-  const [state, action] = useFormAction(task ? updateTaskAction : createTaskAction, { onSuccess: onDone });
+  const [state, action, , version] = useFormAction(task ? updateTaskAction : createTaskAction, { onSuccess: onDone });
   const [subtasks, setSubtasks] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const v = state.values ?? {};
@@ -70,14 +70,14 @@ export function TaskForm({
         />
       </div>
       <div className="form-grid">
-        <SelectField label="Prioridade" name="priority" defaultValue={v.priority ?? task?.priority ?? "normal"} error={fe.priority}>
+        <SelectField key={`priority-${version}`} label="Prioridade" name="priority" defaultValue={v.priority ?? task?.priority ?? "normal"} error={fe.priority}>
           {TASK_PRIORITIES.map((p) => (
             <option key={p} value={p}>
               {PRIORITY_LABEL[p]}
             </option>
           ))}
         </SelectField>
-        <SelectField label="Categoria" name="categoryId" defaultValue={v.categoryId ?? task?.categoryId ?? ""} error={fe.categoryId}>
+        <SelectField key={`categoryId-${version}`} label="Categoria" name="categoryId" defaultValue={v.categoryId ?? task?.categoryId ?? ""} error={fe.categoryId}>
           <option value="">Sem categoria</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
@@ -86,7 +86,7 @@ export function TaskForm({
           ))}
         </SelectField>
         {task ? (
-          <SelectField label="Estado" name="status" defaultValue={v.status ?? task.status} error={fe.status}>
+          <SelectField key={`status-${version}`} label="Estado" name="status" defaultValue={v.status ?? task.status} error={fe.status}>
             {TASK_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {STATUS_LABEL[s]}

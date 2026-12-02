@@ -15,7 +15,7 @@ export function WeekStartForm({ initial }: { initial: WeekStart }) {
   return (
     <form action={action} className="stack" noValidate>
       {state.message ? <Alert tone={state.ok ? "success" : "danger"}>{state.message}</Alert> : null}
-      <SelectField label="A semana começa em" name="weekStartsOn" defaultValue={String(state.values?.weekStartsOn ?? initial)} error={state.fieldErrors?.weekStartsOn}>
+      <SelectField key={String(state.values?.weekStartsOn ?? initial)} label="A semana começa em" name="weekStartsOn" defaultValue={String(state.values?.weekStartsOn ?? initial)} error={state.fieldErrors?.weekStartsOn}>
         {weekdayOrder(1).map((d) => (
           <option key={d} value={d}>
             {capitalize(WEEKDAYS_LONG[d])}

@@ -12,7 +12,7 @@ import { EDITABLE_GOAL_STATUSES, GOAL_STATUS_LABEL, GOAL_TYPE_LABEL, GOAL_TYPES,
 const decimalText = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n).replace(".", ","));
 
 export function GoalForm({ goal, categories, onDone }: { goal?: Goal; categories: PlannerCategory[]; onDone: () => void }) {
-  const [state, action] = useFormAction(goal ? updateGoalAction : createGoalAction, { onSuccess: onDone });
+  const [state, action, , version] = useFormAction(goal ? updateGoalAction : createGoalAction, { onSuccess: onDone });
   const v = state.values ?? {};
   const fe = state.fieldErrors ?? {};
   const [type, setType] = useState<GoalType>(goal?.type ?? "milestones");
@@ -32,7 +32,7 @@ export function GoalForm({ goal, categories, onDone }: { goal?: Goal; categories
       <div className="form-grid">
         <TextField label="Início" name="startsOn" type="date" defaultValue={v.startsOn ?? goal?.startsOn ?? ""} error={fe.startsOn} hint={goal ? undefined : "Em branco: hoje."} />
         <TextField label="Prazo (opcional)" name="dueDate" type="date" defaultValue={v.dueDate ?? goal?.dueDate ?? ""} error={fe.dueDate} />
-        <SelectField label="Categoria" name="categoryId" defaultValue={v.categoryId ?? goal?.categoryId ?? ""} error={fe.categoryId}>
+        <SelectField key={`categoryId-${version}`} label="Categoria" name="categoryId" defaultValue={v.categoryId ?? goal?.categoryId ?? ""} error={fe.categoryId}>
           <option value="">Sem categoria</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
@@ -41,7 +41,7 @@ export function GoalForm({ goal, categories, onDone }: { goal?: Goal; categories
           ))}
         </SelectField>
         {goal ? (
-          <SelectField label="Situação" name="status" defaultValue={v.status ?? (goal.status === "archived" ? "in_progress" : goal.status)} error={fe.status}>
+          <SelectField key={`status-${version}`} label="Situação" name="status" defaultValue={v.status ?? (goal.status === "archived" ? "in_progress" : goal.status)} error={fe.status}>
             {EDITABLE_GOAL_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {GOAL_STATUS_LABEL[s]}

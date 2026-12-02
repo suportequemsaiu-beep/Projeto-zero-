@@ -20,7 +20,7 @@ export function HabitForm({
   weekStartsOn: WeekStart;
   onDone: () => void;
 }) {
-  const [state, action] = useFormAction(habit ? updateHabitAction : createHabitAction, { onSuccess: onDone });
+  const [state, action, , version] = useFormAction(habit ? updateHabitAction : createHabitAction, { onSuccess: onDone });
   const v = state.values ?? {};
   const fe = state.fieldErrors ?? {};
   const [frequency, setFrequency] = useState<HabitFrequency>(habit?.frequency ?? "daily");
@@ -32,7 +32,7 @@ export function HabitForm({
       <TextField label="Nome do hábito" name="title" required maxLength={120} autoFocus={!habit} defaultValue={v.title ?? habit?.title} error={fe.title} />
       <TextAreaField label="Descrição" name="description" rows={2} maxLength={2000} defaultValue={v.description ?? habit?.description ?? ""} error={fe.description} />
 
-      <SelectField label="Frequência" name="frequency" defaultValue={frequency} onChange={(e) => setFrequency(e.target.value as HabitFrequency)} error={fe.frequency}>
+      <SelectField key={`frequency-${version}`} label="Frequência" name="frequency" defaultValue={frequency} onChange={(e) => setFrequency(e.target.value as HabitFrequency)} error={fe.frequency}>
         {HABIT_FREQUENCIES.map((f) => (
           <option key={f} value={f}>
             {FREQUENCY_LABEL[f]}
@@ -79,7 +79,7 @@ export function HabitForm({
         </div>
       ) : null}
 
-      <SelectField label="Categoria" name="categoryId" defaultValue={v.categoryId ?? habit?.categoryId ?? ""} error={fe.categoryId}>
+      <SelectField key={`categoryId-${version}`} label="Categoria" name="categoryId" defaultValue={v.categoryId ?? habit?.categoryId ?? ""} error={fe.categoryId}>
         <option value="">Sem categoria</option>
         {categories.map((c) => (
           <option key={c.id} value={c.id}>
