@@ -24,9 +24,10 @@ usuário verificado no servidor. Nada foi aplicado no banco real.
 
 Testado significa:
 
-- testes unitários (Vitest, 210);
-- E2E (Playwright, 38 execuções em celular Pixel 7, tablet Galaxy Tab S4 e
-  desktop 1366 px);
+- testes unitários (Vitest, 214);
+- E2E (Playwright, 50 execuções em celular Pixel 7, tablet Galaxy Tab S4 e
+  desktop 1366 px), incluindo acessibilidade automatizada (axe, WCAG 2.1 AA)
+  em todas as páginas, nos modos claro e escuro;
 - tudo contra Postgres 17 (imagem oficial Supabase), GoTrue e PostgREST
   locais, com o schema gerado a partir do snapshot real.
 
@@ -44,20 +45,16 @@ Testado significa:
 | Personalização | 4 temas; claro, escuro ou automático; cores de destaque; fontes; tamanho do texto; salva na conta e não vaza entre contas no mesmo aparelho; contraste WCAG testado |
 | PWA e privacidade | Manifest válido; service worker que não guarda páginas privadas; `no-store` em respostas autenticadas; sair impede voltar aos dados pelo histórico; cabeçalhos de segurança |
 | Responsividade | Todas as páginas sem rolagem horizontal no tablet e no desktop |
+| Acessibilidade | Sem violações WCAG 2.1 A/AA detectáveis pelo axe nas páginas públicas e autenticadas, com dados, com formulário aberto e no modo escuro |
+| Formulários | Depois de um erro de validação, todos os campos (inclusive listas de seleção) mantêm o que foi escolhido; antes, a frequência do hábito, a repetição do evento e a prioridade da tarefa voltavam ao padrão e eram gravadas erradas |
+| Exportação de dados (LGPD) | Conta → "Baixar meus dados": JSON com os dados da conta, lido com RLS e sem service_role, nunca em cache; testado com duas contas |
+| Sincronização e offline | Dados de outro aparelho aparecem ao voltar para o app; sem rede, a página "Sem conexão" aparece sem dados privados (testado) |
 
 ## Implementado, não testado
 
-- **Sincronização ao voltar para o app** (`RefreshOnFocus`): recarrega os
-  dados quando a aba volta a ficar visível ou a rede volta. Não há teste E2E
-  dedicado.
-- Página "Sem conexão" do service worker.
-- Frequência "a cada N dias" e "X vezes por semana" pela interface (a lógica
-  tem teste unitário).
-- Mudar a frequência de um hábito já existente pela interface (a lógica de
-  versões tem teste unitário).
-- Etiquetas no painel e categorias: o banco real cria categorias padrão por
-  conta; na réplica elas não existem (o seed é desconhecido), então a escolha
-  de categoria não foi exercitada com as categorias reais.
+- Categorias padrão do banco real: na réplica elas não existem (o seed é
+  desconhecido), então a escolha de categoria não foi exercitada com as
+  categorias reais. Está coberta pelo passo B.6 do roteiro do banco real.
 
 ## Parcial
 
@@ -70,14 +67,15 @@ Testado significa:
 
 ## Pendente
 
-Ver `docs/PENDENCIAS.md`. Principais:
+O que depende de você, em ordem: `docs/DECISOES_PENDENTES.md`. Detalhes
+técnicos: `docs/PENDENCIAS.md`. Principais:
 
 - teste de fumaça no banco real;
 - Finanças (SQL das migrations 006/007 e decisão sobre o serviço de escrita);
 - hospedagem;
 - entrega de notificações;
 - exceções em eventos repetidos;
-- exclusão de conta e exportação de dados (LGPD);
+- exclusão de conta pelo próprio usuário (a exportação já existe);
 - termos e política definitivos.
 
 ## Para chegar ao tablet

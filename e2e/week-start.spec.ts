@@ -67,8 +67,8 @@ test.describe("início da semana", () => {
     await page.goto("/habitos");
     const habitDays = page.getByTestId("habit-card").filter({ hasText: "Caminhar" }).locator(".habit-day");
     await expect(habitDays).toHaveCount(7);
-    await expect(habitDays.first()).toHaveAttribute("aria-label", /^Caminhar, seg /);
-    await expect(habitDays.last()).toHaveAttribute("aria-label", /^Caminhar, dom /);
+    await expect(habitDays.first()).toHaveAccessibleName(/^Caminhar, seg /);
+    await expect(habitDays.last()).toHaveAccessibleName(/^Caminhar, dom /);
 
     // ── Troca para domingo ──
     await setWeekStart(page, "Domingo");
@@ -96,8 +96,8 @@ test.describe("início da semana", () => {
     await expect(page.getByTestId("agenda-event")).toContainText("Feira de domingo");
 
     await page.goto("/habitos");
-    await expect(habitDays.first()).toHaveAttribute("aria-label", /^Caminhar, dom /);
-    await expect(habitDays.last()).toHaveAttribute("aria-label", /^Caminhar, sáb /);
+    await expect(habitDays.first()).toHaveAccessibleName(/^Caminhar, dom /);
+    await expect(habitDays.last()).toHaveAccessibleName(/^Caminhar, sáb /);
 
     // O evento, a regra e o lembrete continuam iguais no banco.
     const [stored] = (await (

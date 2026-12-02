@@ -2,6 +2,10 @@
 
 Esta pasta reúne documentos de produto, decisões e revisões técnicas usados como referência para o desenvolvimento.
 
+## O que depende do responsável
+
+[`DECISOES_PENDENTES.md`](DECISOES_PENDENTES.md): lista única, em ordem de prioridade, das decisões e ações necessárias para a beta privada. O estado do app está em [`STATUS_BETA.md`](STATUS_BETA.md).
+
 ## Estado técnico atual
 
 O documento mais recente é o [Relatório de Reconciliação do Banco de Dados — 1º de dezembro de 2026](source/DB_STATE_RECONCILIATION_2026-12-01.md). Ele registra a confirmação do projeto Supabase correto, as nove migrations aplicadas, a comparação dos dois pacotes SQL, o inventário atual de tabelas/RLS/privilégios e os alertas ainda pendentes.

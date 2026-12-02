@@ -1,5 +1,8 @@
 # Projeto Zero — pendências e decisões em aberto (beta privado)
 
+> **O que depende de você, em ordem de prioridade:** `docs/DECISOES_PENDENTES.md`.
+> Este arquivo é o detalhamento técnico.
+
 Itens que **não** foram implementados por dependerem de acesso, de decisão de
 produto ou por estarem fora do MVP. Nada aqui foi “inventado” no código; onde
 foi preciso um comportamento provisório, ele está marcado.
@@ -60,8 +63,11 @@ A adaptação dos módulos está feita (`REAL_SCHEMA_COMPARISON.md` §3). Falta:
   manual.
 
 ### Conta, privacidade e LGPD
-- **Exclusão de conta** e **exportação de dados**: não implementadas (F.2,
-  F.3 — histórico financeiro bloqueia exclusão em cascata simples).
+- **Exportação de dados:** feita (Conta → "Baixar meus dados", JSON lido com
+  RLS; testada com isolamento entre contas). Tabelas internas sem permissão
+  de leitura saem como "indisponível".
+- **Exclusão de conta** pelo próprio usuário: não implementada (F.2, F.3 —
+  exige service_role no servidor e regra de retenção financeira).
 - Termos de uso e política de privacidade definitivos (F.1). A página
   `/privacidade` é um aviso factual de beta, não um documento jurídico.
 - Fuso horário editável pelo usuário (hoje: `America/Sao_Paulo` padrão).

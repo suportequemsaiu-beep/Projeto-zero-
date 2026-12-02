@@ -141,6 +141,7 @@ Anote o resultado de cada passo na tabela do fim (✅ / ❌ + mensagem).
 | G.2 | Em outra janela anônima, entrar com a conta 2 | Painel vazio |
 | G.3 | Conta 2: `/tarefas`, `/anotacoes`, `/agenda`, `/habitos`, `/metas` | Nada da conta 1 aparece |
 | G.4 | Conta 2: abrir a URL de uma anotação da conta 1 (`/anotacoes/<id>`) | Não encontrada |
+| G.5 | Conta 1: `/conta` → "Baixar meus dados"; abrir o arquivo | Tem "Privado 1"; nada da conta 2. Anote quais tabelas aparecem como "indisponivel" |
 
 ## H. Conferência no banco (somente leitura, SQL Editor)
 
