@@ -8,9 +8,8 @@ foi preciso um comportamento provisório, ele está marcado.
 
 | Bloqueio | Por quê | Ação exata |
 | --- | --- | --- |
-| Schema real do Supabase `wgqndgogxmkfnfifmxdh` | O conector `supabase_novo` exige login; sem ele não é possível ler as 67 tabelas/RPCs reais | Entrar no conector Supabase do Projeto Zero (claude.ai → Configurações → Conectores) e pedir a continuação. Será feita leitura somente; nenhuma migration será aplicada sem autorização |
-| Chave publicável do projeto | Mesma causa | Obtida pelo conector após o login, ou copiada do painel (Project Settings → API Keys) para o `.env.local` / provedor de hospedagem |
-| Envio ao GitHub | `git push` retorna 403 (“Claude doesn't have GitHub access…”) | Reconectar o GitHub em claude.ai (Conectores) ou instalar o app Claude no repositório. Os commits estão prontos no branch `claude/projeto-zero-diagnosis-xz30if` |
+| Schema real do Supabase `wgqndgogxmkfnfifmxdh` | Os arquivos SQL das migrations 001–009 **não estão** no repositório, no histórico Git nem na cópia de segurança (verificado em 02/12/2026). Eles existiam só nos pacotes `projeto_zero_migrations.zip` (001–009, referência do estado aplicado) e “Banco de Dados v0.7” (001–008 + testes), que nunca foram versionados. Os documentos em `docs/source/` trazem só contagens (67 tabelas, 69 políticas, 89 triggers, 9 funções), hashes MD5 e alguns nomes — não colunas, restrições, políticas nem corpos de funções. Não dá para reconstruir o schema sem inventar | **Opção A (sem conector):** adicionar os 9 arquivos de `projeto_zero_migrations.zip` em `supabase/migrations/` (ou enviá-los na conversa). Os MD5 da tabela em `DB_STATE_RECONCILIATION_2026-12-01.md` §1 confirmam que são os aplicados. **Opção B:** entrar no conector `supabase_novo` para leitura do catálogo. Em ambos os casos nenhuma migration é reaplicada no banco real |
+| Chave publicável do projeto | Necessária para o app falar com o banco real | Copiar do painel (Project Settings → API Keys) para o `.env.local` / provedor de hospedagem |
 | Hospedagem (staging) | Sem conta/acesso a provedor | Escolher o provedor e seguir `docs/SETUP.md` §6 |
 
 ## 2. Adaptação ao schema real (trabalho técnico, após o acesso)
