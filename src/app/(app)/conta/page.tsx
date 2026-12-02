@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/shell/page-header";
 import { ChangePasswordForm, DisplayNameForm } from "@/components/account/account-forms";
-import { requireUser } from "@/lib/auth/session";
+import { dataContext } from "@/lib/data/server";
+import { getCalendarPrefs } from "@/features/planner/categories";
+import { WeekStartForm } from "@/features/planner/week-start-form";
 import { signOutAction, signOutEverywhereAction } from "@/lib/auth/actions";
 import { IconLogout } from "@/components/icons";
 
 export const metadata: Metadata = { title: "Conta" };
 
 export default async function AccountPage() {
-  const user = await requireUser();
+  const { db, user } = await dataContext();
+  const { weekStartsOn } = await getCalendarPrefs(db, user.id);
   return (
     <div className="page">
       <PageHeader eyebrow="Você" title="Conta" description={user.email ?? undefined} />
@@ -21,6 +24,11 @@ export default async function AccountPage() {
         <section className="card stack" aria-labelledby="conta-senha">
           <h2 id="conta-senha" className="card-title">Senha</h2>
           <ChangePasswordForm />
+        </section>
+        <section className="card stack" aria-labelledby="conta-calendario">
+          <h2 id="conta-calendario" className="card-title">Calendário</h2>
+          <p className="muted">Vale para a agenda (mês e semana) e para os hábitos semanais.</p>
+          <WeekStartForm initial={weekStartsOn} />
         </section>
         <section className="card stack" aria-labelledby="conta-sessoes">
           <h2 id="conta-sessoes" className="card-title">Sessões</h2>

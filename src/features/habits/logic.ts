@@ -1,4 +1,4 @@
-import { addDays, compareDates, dateOfInstant, diffDays, startOfWeek, weekday, type DateOnly } from "@/lib/dates";
+import { addDays, compareDates, dateOfInstant, diffDays, startOfWeek, weekday, type DateOnly, type WeekStart } from "@/lib/dates";
 import type { Habit, HabitSchedule } from "./types";
 
 type ScheduleFields = Pick<Habit, "frequency" | "weekdays" | "timesPerWeek"> & Partial<Pick<Habit, "intervalDays">>;
@@ -43,9 +43,9 @@ export function isDoneOn(h: HabitLike, d: DateOnly): boolean {
   return isValueDone(h, h.entries[d]);
 }
 
-/** Quantos dias feitos na semana (domingo a sábado) que contém `d`. */
-export function doneInWeek(h: HabitLike, d: DateOnly): number {
-  const start = startOfWeek(d);
+/** Quantos dias feitos na semana que contém `d` (semana começando em `weekStartsOn`). */
+export function doneInWeek(h: HabitLike, d: DateOnly, weekStartsOn: WeekStart): number {
+  const start = startOfWeek(d, weekStartsOn);
   let n = 0;
   for (let i = 0; i < 7; i++) if (isDoneOn(h, addDays(start, i))) n++;
   return n;
@@ -60,15 +60,15 @@ export function doneInWeek(h: HabitLike, d: DateOnly): number {
  *   já atingiu).
  * Não conta antes da criação do hábito. Unidade devolvida em `unit`.
  */
-export function currentStreak(h: HabitLike, today: DateOnly): { count: number; unit: "dias" | "semanas" } {
+export function currentStreak(h: HabitLike, today: DateOnly, weekStartsOn: WeekStart): { count: number; unit: "dias" | "semanas" } {
   const created = firstDay(h);
   if (h.frequency === "weekly") {
     const goal = h.timesPerWeek ?? 1;
-    let week = startOfWeek(today);
+    let week = startOfWeek(today, weekStartsOn);
     let count = 0;
-    if (doneInWeek(h, week) >= goal) count++;
+    if (doneInWeek(h, week, weekStartsOn) >= goal) count++;
     week = addDays(week, -7);
-    while (compareDates(addDays(week, 6), created) >= 0 && doneInWeek(h, week) >= goal) {
+    while (compareDates(addDays(week, 6), created) >= 0 && doneInWeek(h, week, weekStartsOn) >= goal) {
       count++;
       week = addDays(week, -7);
     }
@@ -84,21 +84,25 @@ export function currentStreak(h: HabitLike, today: DateOnly): { count: number; u
   return { count, unit: "dias" };
 }
 
-/** Texto curto de frequência: "Todos os dias", "3× por semana", "seg, qua, sex". */
-export function frequencyText(h: ScheduleFields, short: readonly string[]): string {
+/**
+ * Texto curto de frequência: "Todos os dias", "3× por semana", "seg, qua, sex".
+ * Dias específicos saem na ordem da semana do usuário.
+ */
+export function frequencyText(h: ScheduleFields, short: readonly string[], weekStartsOn: WeekStart = 1): string {
   if (h.frequency === "daily") return "Todos os dias";
   if (h.frequency === "interval") return h.intervalDays === 1 ? "Todos os dias" : `A cada ${h.intervalDays ?? 1} dias`;
   if (h.frequency === "weekly") return `${h.timesPerWeek ?? 1}× por semana`;
   if (h.weekdays.length === 7) return "Todos os dias";
-  return [...h.weekdays].sort((a, b) => a - b).map((w) => short[w]).join(", ");
+  const pos = (w: number) => (w - weekStartsOn + 7) % 7;
+  return [...h.weekdays].sort((a, b) => pos(a) - pos(b)).map((w) => short[w]).join(", ");
 }
 
 /** Previstos hoje e ainda não feitos (para o Painel). */
-export function pendingToday<T extends HabitLike & Pick<Habit, "pausedAt" | "archivedAt">>(habits: T[], today: DateOnly): T[] {
+export function pendingToday<T extends HabitLike & Pick<Habit, "pausedAt" | "archivedAt">>(habits: T[], today: DateOnly, weekStartsOn: WeekStart): T[] {
   return habits.filter((h) => {
     if (h.pausedAt || h.archivedAt) return false;
     if (!isScheduledOn(h, today) || isDoneOn(h, today)) return false;
-    if (h.frequency === "weekly" && doneInWeek(h, today) >= (h.timesPerWeek ?? 1)) return false;
+    if (h.frequency === "weekly" && doneInWeek(h, today, weekStartsOn) >= (h.timesPerWeek ?? 1)) return false;
     return true;
   });
 }

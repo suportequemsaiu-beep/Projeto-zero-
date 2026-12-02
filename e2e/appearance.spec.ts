@@ -46,6 +46,8 @@ test.describe("aparência", () => {
     await expect(page.getByText("Aparência salva")).toBeVisible();
     await page.goto("/conta");
     await page.getByRole("button", { name: "Sair deste aparelho" }).click();
+    // Espera a saída terminar; senão /entrar ainda vê a sessão e redireciona.
+    await expect(page).toHaveURL(/\/entrar\?saiu=1/);
     await signIn(page, b.email, b.password);
     // B nunca escolheu tema: vê o padrão… ou o do cookie do aparelho? A conta
     // de B não tem preferência, então vale o cookie local (preferência do aparelho).
@@ -55,6 +57,8 @@ test.describe("aparência", () => {
     await expect(page.getByText("Aparência salva")).toBeVisible();
     await page.goto("/conta");
     await page.getByRole("button", { name: "Sair deste aparelho" }).click();
+    // Espera a saída terminar; senão /entrar ainda vê a sessão e redireciona.
+    await expect(page).toHaveURL(/\/entrar\?saiu=1/);
     await signIn(page, a.email, a.password);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "coquette");
   });

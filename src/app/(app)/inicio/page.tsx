@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/shell/page-header";
 import { dataContext } from "@/lib/data/server";
 import { addDays, formatLongDate, greeting, todayIn } from "@/lib/dates";
-import { getUserTimezone } from "@/features/planner/categories";
+import { getCalendarPrefs } from "@/features/planner/categories";
 import { listOpenTasksUntil } from "@/features/tasks/repo";
 import { listHabits } from "@/features/habits/repo";
 import { isDoneOn, isScheduledOn, doneInWeek } from "@/features/habits/logic";
@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Início" };
 
 export default async function HomePage() {
   const { db, user } = await dataContext();
-  const tz = await getUserTimezone(db, user.id);
+  const { timezone: tz, weekStartsOn } = await getCalendarPrefs(db, user.id);
   const today = todayIn(tz);
   const weekAhead = addDays(today, 7);
 
@@ -38,7 +38,7 @@ export default async function HomePage() {
     .sort((a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? ""))
     .map((t) => ({ id: t.id, title: t.title, dueDate: t.dueDate, done: false }));
   const todayHabits = habits
-    .filter((h) => !h.pausedAt && isScheduledOn(h, today) && !(h.frequency === "weekly" && !isDoneOn(h, today) && doneInWeek(h, today) >= (h.timesPerWeek ?? 1)))
+    .filter((h) => !h.pausedAt && isScheduledOn(h, today) && !(h.frequency === "weekly" && !isDoneOn(h, today) && doneInWeek(h, today, weekStartsOn) >= (h.timesPerWeek ?? 1)))
     .map((h) => ({ id: h.id, title: h.title, done: isDoneOn(h, today), quantity: h.tracking === "quantity" }));
   const name = user.displayName?.split(" ")[0];
 

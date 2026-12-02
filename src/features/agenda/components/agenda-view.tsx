@@ -14,8 +14,10 @@ import {
   monthGrid,
   startOfWeek,
   weekday,
+  weekdayOrder,
   WEEKDAYS_SHORT,
   type DateOnly,
+  type WeekStart,
 } from "@/lib/dates";
 import type { PlannerCategory } from "@/features/planner/categories";
 import type { Task } from "@/features/tasks/types";
@@ -38,6 +40,7 @@ export function AgendaView({
   date,
   today,
   tz,
+  weekStartsOn,
   occurrences,
   events,
   tasks,
@@ -47,6 +50,7 @@ export function AgendaView({
   date: DateOnly;
   today: DateOnly;
   tz: string;
+  weekStartsOn: WeekStart;
   occurrences: Occurrence[];
   events: CalendarEvent[];
   tasks: Task[];
@@ -69,7 +73,7 @@ export function AgendaView({
     view === "mes"
       ? formatMonthYear(date)
       : view === "semana"
-        ? `Semana de ${formatLongDate(startOfWeek(date)).split(", ")[1]}`
+        ? `Semana de ${formatLongDate(startOfWeek(date, weekStartsOn)).split(", ")[1]}`
         : formatLongDate(date, date.slice(0, 4) !== today.slice(0, 4));
 
   function toggleTask(t: Task, done: boolean) {
@@ -196,13 +200,13 @@ export function AgendaView({
         <div className="card card-compact">
           <div className="month-grid" role="grid" aria-label={formatMonthYear(date)}>
             <div role="row" className="month-row month-head">
-              {WEEKDAYS_SHORT.map((w) => (
-                <span key={w} role="columnheader">
-                  {w}
+              {weekdayOrder(weekStartsOn).map((i) => (
+                <span key={i} role="columnheader">
+                  {WEEKDAYS_SHORT[i]}
                 </span>
               ))}
             </div>
-            {monthGrid(date).map((week) => (
+            {monthGrid(date, weekStartsOn).map((week) => (
               <div role="row" className="month-row" key={week[0]}>
                 {week.map((d) => {
                   const occ = occurrencesOn(occurrences, d);
@@ -236,7 +240,7 @@ export function AgendaView({
           </div>
         </div>
       ) : view === "semana" ? (
-        <div className="week-list">{Array.from({ length: 7 }, (_, i) => dayList(addDays(startOfWeek(date), i), true))}</div>
+        <div className="week-list">{Array.from({ length: 7 }, (_, i) => dayList(addDays(startOfWeek(date, weekStartsOn), i), true))}</div>
       ) : (
         dayList(date, false)
       )}

@@ -7,7 +7,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 import { IconArchive, IconChevronLeft, IconChevronRight, IconHabit, IconPause, IconPlay, IconPlus, IconRestore, IconTrash } from "@/components/icons";
-import { addDays, compareDates, formatShortDate, startOfWeek, weekday, WEEKDAYS_LETTER, WEEKDAYS_SHORT, type DateOnly } from "@/lib/dates";
+import { addDays, compareDates, formatShortDate, startOfWeek, weekday, WEEKDAYS_LETTER, WEEKDAYS_SHORT, type DateOnly, type WeekStart } from "@/lib/dates";
 import type { PlannerCategory } from "@/features/planner/categories";
 import { deleteHabitAction, setHabitEntryAction, setHabitFlagAction } from "../actions";
 import { currentStreak, doneInWeek, frequencyText, isScheduledOn, isValueDone } from "../logic";
@@ -21,12 +21,14 @@ export function HabitsBoard({
   categories,
   view,
   weekStart,
+  weekStartsOn,
   today,
 }: {
   habits: Habit[];
   categories: PlannerCategory[];
   view: HabitView;
   weekStart: DateOnly;
+  weekStartsOn: WeekStart;
   today: DateOnly;
 }) {
   const toast = useToast();
@@ -102,7 +104,7 @@ export function HabitsBoard({
             {formatShortDate(weekStart)} – {formatShortDate(addDays(weekStart, 6))}
           </span>
           {canGoNext ? (
-            <Link className="icon-btn" href={nextWeek === startOfWeek(today) ? "/habitos" : `/habitos?semana=${nextWeek}`} aria-label="Próxima semana">
+            <Link className="icon-btn" href={nextWeek === startOfWeek(today, weekStartsOn) ? "/habitos" : `/habitos?semana=${nextWeek}`} aria-label="Próxima semana">
               <IconChevronRight />
             </Link>
           ) : (
@@ -132,7 +134,7 @@ export function HabitsBoard({
       ) : (
         <div className="stack" data-testid="habit-list" aria-busy={saving}>
           {list.map((h) => {
-            const streak = currentStreak(h, today);
+            const streak = currentStreak(h, today, weekStartsOn);
             const paused = Boolean(h.pausedAt);
             return (
               <article key={h.id} className="card card-compact habit-card" data-testid="habit-card" aria-label={h.title} data-paused={paused || undefined}>
@@ -140,7 +142,7 @@ export function HabitsBoard({
                   <button type="button" className="link-btn" onClick={() => setEditingId(h.id)} style={{ textAlign: "left" }}>
                     <span className="list-item-title">{h.title}</span>
                     <span className="list-item-meta">
-                      {frequencyText(h, WEEKDAYS_SHORT)}
+                      {frequencyText(h, WEEKDAYS_SHORT, weekStartsOn)}
                       {h.tracking === "quantity" ? ` · meta ${h.target} ${h.unit ?? ""}` : ""}
                       {paused ? " · pausado" : ""}
                     </span>
@@ -184,7 +186,7 @@ export function HabitsBoard({
                 ) : null}
                 {view === "ativos" && h.frequency === "weekly" ? (
                   <p className="muted" style={{ fontSize: "0.82rem", margin: 0 }}>
-                    {doneInWeek(h, weekStart)} de {h.timesPerWeek} nesta semana
+                    {doneInWeek(h, weekStart, weekStartsOn)} de {h.timesPerWeek} nesta semana
                   </p>
                 ) : null}
               </article>
@@ -194,13 +196,13 @@ export function HabitsBoard({
       )}
 
       <Sheet open={creating} onClose={() => setCreating(false)} title="Novo hábito">
-        <HabitForm categories={categories} onDone={() => setCreating(false)} />
+        <HabitForm categories={categories} weekStartsOn={weekStartsOn} onDone={() => setCreating(false)} />
       </Sheet>
 
       <Sheet open={Boolean(editing)} onClose={() => setEditingId(null)} title="Editar hábito">
         {editing ? (
           <div className="stack" style={{ ["--gap" as string]: "1.5rem" }}>
-            <HabitForm key={editing.id} habit={editing} categories={categories} onDone={() => setEditingId(null)} />
+            <HabitForm key={editing.id} habit={editing} categories={categories} weekStartsOn={weekStartsOn} onDone={() => setEditingId(null)} />
             <div className="row" style={{ borderTop: "1px solid var(--c-line)", paddingTop: "1rem" }}>
               {editing.archivedAt ? (
                 <button type="button" className="btn" onClick={() => flag(editing, "archive", false)}>

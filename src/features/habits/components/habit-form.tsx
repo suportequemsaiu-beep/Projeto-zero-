@@ -4,12 +4,22 @@ import { useState } from "react";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/components/ui/use-form-action";
-import { WEEKDAYS_SHORT } from "@/lib/dates";
+import { weekdayOrder, WEEKDAYS_SHORT, type WeekStart } from "@/lib/dates";
 import type { PlannerCategory } from "@/features/planner/categories";
 import { createHabitAction, updateHabitAction } from "../actions";
 import { FREQUENCY_LABEL, HABIT_FREQUENCIES, type Habit, type HabitFrequency, type HabitTracking } from "../types";
 
-export function HabitForm({ habit, categories, onDone }: { habit?: Habit; categories: PlannerCategory[]; onDone: () => void }) {
+export function HabitForm({
+  habit,
+  categories,
+  weekStartsOn,
+  onDone,
+}: {
+  habit?: Habit;
+  categories: PlannerCategory[];
+  weekStartsOn: WeekStart;
+  onDone: () => void;
+}) {
   const [state, action] = useFormAction(habit ? updateHabitAction : createHabitAction, { onSuccess: onDone });
   const v = state.values ?? {};
   const fe = state.fieldErrors ?? {};
@@ -34,10 +44,10 @@ export function HabitForm({ habit, categories, onDone }: { habit?: Habit; catego
         <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
           <legend className="field-label">Dias da semana</legend>
           <div className="row" style={{ ["--gap" as string]: "0.35rem" }}>
-            {WEEKDAYS_SHORT.map((d, i) => (
-              <label key={d} className="chip-toggle">
+            {weekdayOrder(weekStartsOn).map((i) => (
+              <label key={i} className="chip-toggle">
                 <input type="checkbox" name="weekdays" value={i} defaultChecked={habit?.weekdays.includes(i)} />
-                <span>{d}</span>
+                <span>{WEEKDAYS_SHORT[i]}</span>
               </label>
             ))}
           </div>

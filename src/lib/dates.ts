@@ -72,9 +72,26 @@ export function endOfMonth(d: DateOnly): DateOnly {
   return addDays(addMonths(startOfMonth(d), 1), -1);
 }
 
-/** Semana começando no domingo (convenção brasileira). */
-export function startOfWeek(d: DateOnly): DateOnly {
-  return addDays(d, -weekday(d));
+/**
+ * Primeiro dia da semana (0 = domingo … 6 = sábado), como em
+ * public.user_preferences.week_starts_on. O padrão do banco é 1 (segunda).
+ */
+export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export const DEFAULT_WEEK_START: WeekStart = 1;
+
+/** Normaliza o valor vindo do banco; qualquer coisa fora de 0–6 vira o padrão. */
+export function toWeekStart(v: unknown): WeekStart {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 6 ? (v as WeekStart) : DEFAULT_WEEK_START;
+}
+
+/** Início da semana que contém `d`, para a semana começando em `weekStartsOn`. */
+export function startOfWeek(d: DateOnly, weekStartsOn: WeekStart): DateOnly {
+  return addDays(d, -((weekday(d) - weekStartsOn + 7) % 7));
+}
+
+/** Índices dos dias (0 = domingo) na ordem de exibição da semana. */
+export function weekdayOrder(weekStartsOn: WeekStart): number[] {
+  return Array.from({ length: 7 }, (_, i) => (weekStartsOn + i) % 7);
 }
 
 /** Hoje no fuso informado. */
@@ -129,7 +146,7 @@ function tzOffsetMinutes(at: Date, tz: string): number {
   return Math.round((asUTC - at.getTime()) / 60_000);
 }
 
-const WEEKDAYS_LONG = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+export const WEEKDAYS_LONG = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 export const WEEKDAYS_SHORT = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 export const WEEKDAYS_LETTER = ["D", "S", "T", "Q", "Q", "S", "S"];
 const MONTHS = [
@@ -173,11 +190,11 @@ export function formatMonthYear(d: DateOnly): string {
 }
 
 /** Grade mensal (semanas de domingo a sábado) cobrindo o mês inteiro. */
-export function monthGrid(anyDayInMonth: DateOnly): DateOnly[][] {
+export function monthGrid(anyDayInMonth: DateOnly, weekStartsOn: WeekStart): DateOnly[][] {
   const first = startOfMonth(anyDayInMonth);
   const last = endOfMonth(anyDayInMonth);
   const weeks: DateOnly[][] = [];
-  let cursor = startOfWeek(first);
+  let cursor = startOfWeek(first, weekStartsOn);
   while (compareDates(cursor, last) <= 0) {
     const week: DateOnly[] = [];
     for (let i = 0; i < 7; i++) week.push(addDays(cursor, i));
