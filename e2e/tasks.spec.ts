@@ -64,17 +64,27 @@ test.describe("tarefas", () => {
     await expect(page).toHaveURL(/visao=concluidas/);
     await expect(page.getByTestId("task-item")).toContainText("Pagar conta de luz");
 
-    // Arquivar e excluir.
+    // Lixeira: mover, restaurar, mover de novo e excluir definitivamente.
     await page.goto("/tarefas");
     await renamed.getByRole("button", { name: /Ana Clara/ }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Arquivar" }).click();
-    await expect(page.getByText("Tarefa arquivada.")).toBeVisible();
-    await page.goto("/tarefas?visao=arquivadas");
+    await page.getByRole("dialog").getByRole("button", { name: "Mover para a lixeira" }).click();
+    await expect(page.getByText("Tarefa movida para a lixeira.")).toBeVisible();
+    await expect(page.getByTestId("task-item")).toHaveCount(0);
+    await page.goto("/tarefas?visao=lixeira");
     await expect(page.getByTestId("task-item")).toHaveCount(1);
     await page.getByTestId("task-item").getByRole("button", { name: /Ana Clara/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Restaurar" }).click();
+    await expect(page.getByText("Tarefa restaurada.")).toBeVisible();
+    await page.goto("/tarefas");
+    await expect(page.getByTestId("task-item")).toHaveCount(1);
+    await page.getByTestId("task-item").getByRole("button", { name: /Ana Clara/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Mover para a lixeira" }).click();
+    await expect(page.getByText("Tarefa movida para a lixeira.")).toBeVisible();
+    await page.goto("/tarefas?visao=lixeira");
+    await page.getByTestId("task-item").getByRole("button", { name: /Ana Clara/ }).click();
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("dialog").getByRole("button", { name: "Excluir", exact: true }).click();
-    await expect(page.getByText("Tarefa excluída.")).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Excluir definitivamente" }).click();
+    await expect(page.getByText("Tarefa excluída definitivamente.")).toBeVisible();
     await page.reload();
     await expect(page.getByTestId("task-item")).toHaveCount(0);
   });

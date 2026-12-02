@@ -8,51 +8,54 @@ foi preciso um comportamento provisório, ele está marcado.
 
 | Bloqueio | Por quê | Ação exata |
 | --- | --- | --- |
-| Schema real do Supabase `wgqndgogxmkfnfifmxdh` | Os arquivos SQL das migrations 001–009 **não estão** no repositório, no histórico Git nem na cópia de segurança (verificado em 02/12/2026). Eles existiam só nos pacotes `projeto_zero_migrations.zip` (001–009, referência do estado aplicado) e “Banco de Dados v0.7” (001–008 + testes), que nunca foram versionados. Os documentos em `docs/source/` trazem só contagens (67 tabelas, 69 políticas, 89 triggers, 9 funções), hashes MD5 e alguns nomes — não colunas, restrições, políticas nem corpos de funções. Não dá para reconstruir o schema sem inventar | **Opção A (sem conector):** adicionar os 9 arquivos de `projeto_zero_migrations.zip` em `supabase/migrations/` (ou enviá-los na conversa). Os MD5 da tabela em `DB_STATE_RECONCILIATION_2026-12-01.md` §1 confirmam que são os aplicados. **Opção B:** entrar no conector `supabase_novo` para leitura do catálogo. Em ambos os casos nenhuma migration é reaplicada no banco real |
+| Teste no banco real | A réplica local reproduz o snapshot, mas 40 funções `private` (validações por gatilho) não têm código conhecido; ver `REAL_SCHEMA_COMPARISON.md` §4 | Rodar o roteiro de fumaça (§7 do mesmo documento) com uma conta de teste no projeto `wgqndgogxmkfnfifmxdh` |
+| Finanças (gravação) | O usuário só tem SELECT nas tabelas financeiras; o razão é validado por funções `private` desconhecidas | Enviar os SQL das migrations 006/007 (ou o corpo das funções financeiras) e decidir o serviço de escrita no servidor (`REAL_SCHEMA_COMPARISON.md` §6) |
+| SQL originais das migrations 001–009 | Não estão no repositório. O snapshot substitui o schema público, mas não o schema `private` nem o gatilho de `auth.users` | Opcional: adicionar os arquivos em `supabase/migrations/` só como referência (sem reaplicar) |
 | Chave publicável do projeto | Necessária para o app falar com o banco real | Copiar do painel (Project Settings → API Keys) para o `.env.local` / provedor de hospedagem |
 | Hospedagem (staging) | Sem conta/acesso a provedor | Escolher o provedor e seguir `docs/SETUP.md` §6 |
 
-## 2. Adaptação ao schema real (trabalho técnico, após o acesso)
+## 2. Schema real: o que ainda falta
 
-- Reescrever `src/features/*/repo.ts` para as tabelas reais (nomes e colunas
-  podem diferir do schema provisório).
-- Anotações: usar as RPCs reais `update_note_with_version`,
-  `set_note_deleted_with_version` e `purge_note_with_version` (o app já
-  envia a versão e trata conflito; muda só a chamada).
-- Sincronização: se o schema real exigir `sync_change_log` /
-  `record_sync_change` / `advance_sync_cursor` nas escritas, integrar nos
-  repositórios (não contornar).
-- Saldos: trocar o cálculo no servidor da aplicação por consulta/visão
-  oficial do banco (Decisões Pendentes v0.6, D.2).
-- Rodar toda a suíte E2E contra a réplica local com o schema real.
+A adaptação dos módulos está feita (`REAL_SCHEMA_COMPARISON.md` §3). Falta:
+
+- **Sincronização:** `record_sync_change` e os workers são só para
+  service_role e nenhum gatilho popula `sync_change_log`. O app continua
+  recarregando ao voltar o foco. Um backend confiável que registre mudanças
+  depende de decisão.
+- **Início da semana:** `user_preferences.week_starts_on` tem padrão 1
+  (segunda) no banco; o app ainda exibe as semanas a partir de domingo e não
+  lê essa preferência.
+- **Histórico de versões de nota** (`note_revisions`): preenchido por gatilho
+  `private` desconhecido; não há tela para isso.
+- **Vínculos** meta ↔ tarefa/hábito/finanças (`goal_*_links`): tabelas
+  existem; não há interface.
 
 ## 3. Decisões de produto pendentes (não implementadas)
 
-### Financeiro
+### Financeiro (módulo em preparação; ver §1)
 - **Faturas de cartão** (ciclo, fechamento em 29–31, virada de ano), **parcelamentos**
   (distribuição de centavos, `scheduled` → `posted`), **pagamento parcial**,
   **estornos/reembolsos**, **lançamentos recorrentes** (salário, assinaturas).
-  Hoje: cartão mostra só “em aberto = compras − pagamentos”; dias de
-  fechamento/vencimento são apenas informativos.
 - **Orçamento por cartão** e **limites/alertas de crédito**.
-- **PROVISÓRIO:** orçamento de categoria conta compras no cartão pela **data
-  da compra** (D.7 em aberto: data da compra × competência da parcela).
-- **PROVISÓRIO:** reservas (“caixinhas”) são registros informativos e **não
-  movimentam** saldo de conta. Integração com contas depende de decisão.
+- Orçamento de categoria × compras no cartão (D.7 em aberto: data da compra ×
+  competência da parcela).
 - Data-base histórica de contas (saldo inicial com data).
 
 ### Agenda
 - **Entrega de lembretes** (push/e-mail/central de notificações): a
   configuração é salva, mas nada é enviado. Requer tabelas de notificação,
   agendador e política (Decisões Pendentes v0.6, E).
-- **Exceções em eventos repetidos** (editar/excluir só uma ocorrência).
-  Hoje a edição vale para a série inteira (o app avisa).
-- Regras de repetição avançadas (dias da semana específicos, “a cada N”).
+- **Exceções em eventos repetidos** (editar/excluir só uma ocorrência): a
+  tabela `event_exceptions` existe, mas a convenção da chave de ocorrência não
+  está documentada. Hoje a edição vale para a série inteira (o app avisa).
+- Regras de repetição avançadas (dias da semana específicos, “a cada N”,
+  número máximo de ocorrências): as colunas existem; não há interface.
 - Mensal em dia inexistente (31/abr): o app segue a RFC 5545 e **pula** o mês.
 
 ### Anotações
-- Retenção da lixeira: nada é apagado automaticamente; exclusão definitiva é
-  manual (E.4 em aberto).
+- **PROVISÓRIO:** prazo da lixeira de 30 dias (a RPC exige um prazo futuro;
+  E.4 em aberto). Nada é apagado automaticamente: a limpeza depende de um
+  worker que não existe; a exclusão definitiva é manual.
 - Formatação rica / anexos: texto simples nesta versão.
 
 ### Hábitos e metas
@@ -79,7 +82,7 @@ Curadoria ML, modo offline de dados.
 
 ## 5. Riscos técnicos conhecidos
 
-- Saldos calculados a partir de todos os lançamentos (até 50 mil por
-  usuário) — suficiente para o beta; mover para o banco no schema real.
+- A réplica local é mais permissiva que o banco real (validações `private`
+  ausentes); erros de validação podem aparecer só no banco real.
 - Sem monitoramento/alertas de erro em produção (F.5).
 - Limites antiabuso (F.6) dependem das políticas do schema real.

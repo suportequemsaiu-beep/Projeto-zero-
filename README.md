@@ -14,7 +14,7 @@ npm run dev                             # desenvolvimento
 npm run check                           # tipos + lint + testes unitários
 ```
 
-> Os módulos ainda usam um **schema provisório local** para testes; ver `docs/STATUS_BETA.md`.
+> O app segue o schema real do Supabase e é testado contra uma réplica local gerada do snapshot; ver `docs/REAL_SCHEMA_COMPARISON.md`.
 
 ## Documentação de referência
 

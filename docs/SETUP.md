@@ -48,17 +48,18 @@ Para um beta privado, recomenda-se desativar o cadastro aberto
 (Authentication → Providers → Email → *Allow new users to sign up*) e
 convidar as contas manualmente — decisão do responsável pelo projeto.
 
-## 4. Banco de dados — estado atual (IMPORTANTE)
+## 4. Banco de dados
 
-O banco real (migrations 001–009, 67 tabelas) **não pôde ser lido nesta
-etapa**: o conector Supabase do projeto exigiu login. Por isso:
-
-- Os módulos foram construídos sobre uma camada de repositório
-  (`src/features/*/repo.ts`) e testados contra um **schema provisório local**
-  (`scripts/local-supabase/provisional/schema.sql`).
-- **O app ainda não funciona contra o banco real** sem adaptar os repositórios
-  ao schema real. Veja `docs/STATUS_BETA.md` e `docs/PENDENCIAS.md`.
-- Nada foi aplicado no banco real. Não aplique o schema provisório no Supabase.
+- O schema real (projeto `wgqndgogxmkfnfifmxdh`) está descrito em
+  `docs/source/REAL_DATABASE_SCHEMA_SNAPSHOT_2026-12-01.json` e tipado em
+  `src/lib/supabase/database.types.ts`.
+- A réplica local é gerada a partir desse snapshot
+  (`scripts/local-supabase/real/`) e verificada objeto por objeto.
+- Limites da réplica e comparação com o app:
+  `docs/REAL_SCHEMA_COMPARISON.md`.
+- **Nunca** aplique os SQL de `scripts/local-supabase/real/` no Supabase
+  real. Eles existem só para a réplica local, e o banco real já tem esse
+  schema.
 
 ## 5. Réplica local e testes
 

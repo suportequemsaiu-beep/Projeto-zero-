@@ -80,3 +80,47 @@ export async function rest(token: string, path: string, init: RequestInit = {}) 
     },
   });
 }
+
+/** user_id do token (sub do JWT) — o schema real não tem default para user_id. */
+export function userIdOf(token: string): string {
+  return JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).sub as string;
+}
+
+/** Data local (America/Sao_Paulo), como o app calcula "hoje" para contas novas. */
+export function todaySP(offsetDays = 0): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(Date.now() + offsetDays * 86_400_000));
+}
+
+async function insert(token: string, table: string, row: Record<string, unknown>): Promise<{ id: string }> {
+  const res = await rest(token, table, { method: "POST", body: JSON.stringify({ user_id: userIdOf(token), ...row }) });
+  if (!res.ok) throw new Error(`seed ${table}: ${res.status} ${await res.text()}`);
+  return ((await res.json()) as { id: string }[])[0];
+}
+
+/** Semeia dados pela API com o token do próprio usuário (passa pela RLS). */
+export const seed = {
+  task: (t: string, row: Record<string, unknown>) => insert(t, "tasks", row),
+  note: (t: string, title: string, text: string) =>
+    insert(t, "notes", {
+      title,
+      content_text: text,
+      content_doc: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] },
+    }),
+  /** Hábito diário de marcar, valendo desde hoje. */
+  habit: async (t: string, title: string, effectiveFrom = todaySP()) => {
+    const h = await insert(t, "habits", { title });
+    const v = await insert(t, "habit_schedule_versions", {
+      habit_id: h.id,
+      frequency_type: "daily",
+      interval_value: 1,
+      effective_from: effectiveFrom,
+      timezone: "America/Sao_Paulo",
+    });
+    return { id: h.id, versionId: v.id };
+  },
+  goal: (t: string, title: string) => insert(t, "goals", { title, goal_type: "completion", starts_on: todaySP() }),
+  event: (t: string, title: string, startsAt: string, endsAt: string) =>
+    insert(t, "calendar_events", { title, is_all_day: false, starts_at: startsAt, ends_at: endsAt, timezone: "America/Sao_Paulo" }),
+  category: (t: string, name: string, scope: "calendar" | "task" | "habit" | "goal") =>
+    insert(t, "planner_categories", { name, scope }),
+};

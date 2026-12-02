@@ -1,77 +1,90 @@
-# Projeto Zero — estado da versão beta privada (2 de dezembro de 2026)
+# Projeto Zero: estado da versão beta privada (2 de dezembro de 2026)
 
-## Resumo honesto
+## Resumo
 
-O aplicativo está **construído e testado de ponta a ponta contra uma réplica
-local do Supabase com um schema PROVISÓRIO**. Ele **ainda não está pronto
-para uso real no tablet**, porque:
+O app foi **adaptado ao schema real** do projeto `wgqndgogxmkfnfifmxdh`,
+obtido de um snapshot somente leitura do catálogo, e **testado de ponta a
+ponta contra uma réplica local** idêntica a esse snapshot. Detalhes e
+limites estão em `docs/REAL_SCHEMA_COMPARISON.md`.
 
-1. o schema real do projeto `wgqndgogxmkfnfifmxdh` não pôde ser lido (o
-   conector exige login) — os repositórios precisam ser adaptados a ele;
-2. não há hospedagem configurada;
-3. o envio ao GitHub está bloqueado (403).
+Ele **ainda não está pronto para uso real no tablet**, porque:
 
-Nenhum dado de demonstração, mock ou `localStorage` substitui a persistência:
-toda leitura e escrita passa pelo Supabase (Auth + PostgREST + RLS), com o
+1. **Ainda não rodou contra o banco real.** A réplica não tem o código de
+   40 funções de validação do schema `private`, então falta um teste de fumaça
+   com uma conta de teste no banco real.
+2. **Finanças está em preparação**: o banco real não permite gravação pelo
+   usuário e as regras do razão são desconhecidas.
+3. **Não há hospedagem configurada.**
+
+Nenhum dado de demonstração, mock ou `localStorage` substitui a persistência.
+Toda leitura e escrita passa pelo Supabase (Auth + PostgREST + RLS), com o
 usuário verificado no servidor. Nada foi aplicado no banco real.
 
-## Implementado e testado
+## Implementado e testado (contra a réplica do schema real)
 
-Testado = testes unitários (Vitest, 196) **e** E2E (Playwright, 38 execuções
-em celular Pixel 7, tablet Galaxy Tab S4 e desktop 1366 px) contra a réplica
-local com Postgres 17 (imagem oficial Supabase), GoTrue e PostgREST.
+Testado significa:
+
+- testes unitários (Vitest, 201);
+- E2E (Playwright, 36 execuções em celular Pixel 7, tablet Galaxy Tab S4 e
+  desktop 1366 px);
+- tudo contra Postgres 17 (imagem oficial Supabase), GoTrue e PostgREST
+  locais, com o schema gerado a partir do snapshot real.
 
 | Área | O que existe |
 | --- | --- |
-| Autenticação | Cadastro com confirmação por e-mail, entrada, recuperação e troca de senha, sair deste aparelho / de todos, rotas protegidas, proteção contra redirecionamento externo, mensagens sem detalhes internos |
-| Isolamento entre contas | Para tarefas, hábitos, metas, anotações, agenda e finanças: a conta B não lê, altera, exclui nem cria registros ligados aos da conta A (testado pela interface **e** direto na API com o token de B) |
-| Painel | Saudação, compromissos de hoje, tarefas de hoje/atrasadas e hábitos previstos (marcáveis), dinheiro do mês, próximos dias, metas, anotações recentes |
-| Agenda | Mês/semana/dia, criar/editar/excluir, dia inteiro, vários dias, repetição diária/semanal/mensal/anual com data final, aviso de conflito de horário, tarefas com prazo no calendário (concluíveis), configuração de lembretes |
-| Tarefas | CRUD, subtarefas, prazo/horário, prioridade, categoria, busca, filtros na URL, agrupamento (atrasadas/hoje/semana/depois), conclusão otimista com desfazer, arquivo |
-| Hábitos | Diário / X vezes por semana / dias específicos, marcar feito ou quantidade com meta, histórico editável por semana, sequência, pausar, arquivar, excluir |
-| Metas | Por etapas ou percentual manual, prazo, concluir/interromper, arquivo |
-| Anotações | Editor com controle de versão (edição em dois aparelhos não sobrescreve em silêncio), pastas, etiquetas, busca, fixar, favoritar, arquivo, lixeira e exclusão definitiva |
-| Finanças | Contas (saldo inicial, inclusive negativo), cartões, categorias, receitas, despesas (conta ou cartão), transferências, pagamento de fatura — **sem dupla contagem** (provado com valores exatos), a pagar/receber, filtros e busca, orçamentos por categoria/mês, reservas com depósitos e retiradas, resumo do mês, despesas por categoria, últimos 6 meses. Valores em centavos inteiros |
-| Personalização | 4 temas distintos (Luxury, Coquette, Dark Academia, Botanical), claro/escuro/automático, 8 cores de destaque, fontes, tamanho do texto, decoração; salva na conta (acompanha outros aparelhos) e não vaza entre contas no mesmo aparelho; contraste WCAG testado automaticamente (120 testes) |
-| PWA e privacidade | Manifest válido, instalável, service worker que não guarda páginas privadas, `no-store` em respostas autenticadas, sair impede voltar aos dados pelo histórico, cabeçalhos de segurança |
-| Responsividade | Todas as páginas sem rolagem horizontal no tablet e no desktop, inclusive com os 4 temas |
-| Robustez | Formulários mantêm o que foi digitado após erro de validação; gravações rápidas seguidas chegam ao servidor na ordem certa (fila) e o app avisa antes de fechar com gravação pendente |
+| Autenticação | Cadastro com confirmação por e-mail, entrada, recuperação e troca de senha, sair deste aparelho ou de todos, rotas protegidas, proteção contra redirecionamento externo, mensagens sem detalhes internos |
+| Isolamento entre contas | Em tarefas, hábitos (programações e check-ins), metas (etapas e progresso), agenda (regras e lembretes) e anotações (pastas, etiquetas e RPCs), a conta B não lê, altera, exclui nem cria registros ligados aos da conta A. Testado pela interface **e** direto na API com o token de B (RLS + FKs compostas) |
+| Painel | Saudação, compromissos de hoje, tarefas de hoje e atrasadas, hábitos previstos (marcáveis), próximos dias, metas, anotações recentes |
+| Agenda | Mês, semana e dia; criar, editar e excluir (exclusão lógica); dia inteiro; repetição diária, semanal, quinzenal, mensal e anual com data final; aviso de conflito; tarefas com prazo no calendário; configuração de lembretes |
+| Tarefas | Criar e editar; subtarefas; início e prazo; prioridade alta, normal ou baixa; estados a fazer, em andamento e concluída; categoria; busca; filtros na URL; agrupamento; conclusão otimista com desfazer; lixeira com restaurar e excluir definitivamente |
+| Hábitos | Diário, X vezes por semana, dias específicos ou a cada N dias; feito ou quantidade com meta; histórico editável (só a partir do início); sequência; mudança de frequência vale a partir de hoje, preservando o histórico; pausar, arquivar, excluir |
+| Metas | Por etapas, por valor (alvo e unidade, avanço e correção sem total negativo) ou só concluir; prazo; pausar, retomar, concluir, arquivar |
+| Anotações | Gravação por RPC com versão (edição em dois aparelhos não sobrescreve em silêncio); pastas; etiquetas; busca; favoritas; lixeira com prazo, restaurar e excluir definitivamente |
+| Finanças | Página "em preparação", sem formulários e sem pedir dados (testada) |
+| Personalização | 4 temas; claro, escuro ou automático; cores de destaque; fontes; tamanho do texto; salva na conta e não vaza entre contas no mesmo aparelho; contraste WCAG testado |
+| PWA e privacidade | Manifest válido; service worker que não guarda páginas privadas; `no-store` em respostas autenticadas; sair impede voltar aos dados pelo histórico; cabeçalhos de segurança |
+| Responsividade | Todas as páginas sem rolagem horizontal no tablet e no desktop |
 
 ## Implementado, não testado
 
 - **Sincronização ao voltar para o app** (`RefreshOnFocus`): recarrega os
-  dados quando a aba volta a ficar visível, ganha foco ou a rede volta.
-  Coberto indiretamente (dados de outro aparelho aparecem ao recarregar);
-  o gatilho automático não tem teste E2E dedicado.
-- Página “Sem conexão” do service worker (lógica simples, não simulada offline
-  nos testes).
-- Editar/arquivar **cartão** pela interface (criar cartão, editar/arquivar
-  conta e categorias estão testados).
-- Ajuste rápido de progresso e “interromper” meta pelo formulário (concluir
-  e arquivar estão testados).
+  dados quando a aba volta a ficar visível ou a rede volta. Não há teste E2E
+  dedicado.
+- Página "Sem conexão" do service worker.
+- Frequência "a cada N dias" e "X vezes por semana" pela interface (a lógica
+  tem teste unitário).
+- Mudar a frequência de um hábito já existente pela interface (a lógica de
+  versões tem teste unitário).
+- Etiquetas no painel e categorias: o banco real cria categorias padrão por
+  conta; na réplica elas não existem (o seed é desconhecido), então a escolha
+  de categoria não foi exercitada com as categorias reais.
 
 ## Parcial
 
-- **Integração com o Supabase real:** configuração SSR completa e correta
-  (cookies, `getClaims`, proxy), mas os repositórios usam o schema
-  provisório. Falta adaptar ao schema real.
-- **Lembretes da agenda:** salvos, não entregues (sem infraestrutura de
-  notificação).
-- **Cartão de crédito:** “em aberto” = compras − pagamentos; sem faturas e
-  parcelas.
-- **Loja de temas:** arquitetura sem preços nem checkout (por decisão).
+- **Banco real:** o app está adaptado e tipado com os tipos reais, mas não
+  rodou contra ele. A réplica é mais permissiva (40 validações `private`
+  ausentes).
+- **Lembretes da agenda:** salvos, mas não entregues (a entrega usa workers
+  com service_role, que não existem).
+- **Loja de temas:** só a arquitetura, sem preços nem checkout (por decisão).
 
 ## Pendente
 
-Ver `docs/PENDENCIAS.md`. Principais: acesso ao schema real e adaptação dos
-repositórios; hospedagem/staging; push ao GitHub; faturas, parcelamentos,
-recorrências financeiras; entrega de notificações; exclusão de conta e
-exportação de dados (LGPD); termos/política definitivos.
+Ver `docs/PENDENCIAS.md`. Principais:
+
+- teste de fumaça no banco real;
+- Finanças (SQL das migrations 006/007 e decisão sobre o serviço de escrita);
+- hospedagem;
+- entrega de notificações;
+- exceções em eventos repetidos;
+- exclusão de conta e exportação de dados (LGPD);
+- termos e política definitivos.
 
 ## Para chegar ao tablet
 
-1. Entrar no conector Supabase do Projeto Zero (para leitura do schema real).
-2. Adaptar os repositórios ao schema real e rodar a suíte E2E de novo.
-3. Reconectar o GitHub para enviar o branch.
-4. Configurar a hospedagem (`docs/SETUP.md` §6) e as Redirect URLs do Auth.
-5. Instalar o PWA no tablet.
+1. Configurar a URL e a chave publicável do projeto real no `.env.local` ou
+   na hospedagem (`docs/SETUP.md`).
+2. Rodar o roteiro de fumaça de `docs/REAL_SCHEMA_COMPARISON.md` §7 com uma
+   conta de teste.
+3. Configurar a hospedagem e as Redirect URLs do Auth.
+4. Instalar o PWA no tablet.

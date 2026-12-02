@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { accessToken, createConfirmedUser, rest, signIn } from "./helpers";
+import { accessToken, createConfirmedUser, rest, seed, signIn, userIdOf } from "./helpers";
 
 test.describe("metas", () => {
   test("meta por etapas, meta manual, concluir e arquivar", async ({ page }) => {
@@ -31,25 +31,40 @@ test.describe("metas", () => {
     await page.reload();
     await expect(card.getByTestId("goal-progress")).toHaveText("20%");
 
-    // Meta manual com prazo.
+    // Meta por valor: validação, avanço, correção, pausa e conclusão.
     await page.getByRole("button", { name: "Nova meta" }).click();
     dlg = page.getByRole("dialog");
-    await dlg.getByLabel("Meta", { exact: true }).fill("Correr 5 km");
-    await dlg.getByRole("radio", { name: "Percentual manual" }).check();
-    await dlg.getByLabel("Progresso atual (%)").fill("150");
+    await dlg.getByLabel("Meta", { exact: true }).fill("Correr 100 km");
+    await dlg.getByRole("radio", { name: /Por valor/ }).check();
     await dlg.getByRole("button", { name: "Criar meta" }).click();
-    await expect(dlg.getByText("Entre 0 e 100.")).toBeVisible();
+    await expect(dlg.getByText("Informe o alvo.").first()).toBeVisible();
     // Nada do que foi digitado se perde após o erro.
-    await expect(dlg.getByLabel("Meta", { exact: true })).toHaveValue("Correr 5 km");
-    await expect(dlg.getByRole("radio", { name: "Percentual manual" })).toBeChecked();
-    await dlg.getByLabel("Progresso atual (%)").fill("30");
+    await expect(dlg.getByLabel("Meta", { exact: true })).toHaveValue("Correr 100 km");
+    await expect(dlg.getByRole("radio", { name: /Por valor/ })).toBeChecked();
+    await dlg.getByLabel("Alvo").fill("100");
+    await dlg.getByLabel("Unidade").fill("km");
     await dlg.getByLabel("Prazo (opcional)").fill("2099-01-31");
     await dlg.getByRole("button", { name: "Criar meta" }).click();
-    const run = page.getByTestId("goal-card").filter({ hasText: "Correr 5 km" });
-    await expect(run.getByTestId("goal-progress")).toHaveText("30%");
+    const run = page.getByTestId("goal-card").filter({ hasText: "Correr 100 km" });
+    await expect(run.getByTestId("goal-progress")).toHaveText("0%");
     await run.getByRole("button").click();
-    await page.getByRole("dialog").getByRole("button", { name: "+10%" }).click();
-    await expect(run.getByTestId("goal-progress")).toHaveText("40%");
+    dlg = page.getByRole("dialog");
+    page.once("dialog", (d) => d.accept("12,5"));
+    await dlg.getByRole("button", { name: "Registrar avanço" }).click();
+    await expect(run.getByTestId("goal-progress")).toHaveText("12%");
+    await expect(run.getByTestId("goal-value")).toHaveText("12,5 de 100 km");
+    // Correção para baixo não pode deixar o total negativo.
+    page.once("dialog", (d) => d.accept("50"));
+    await dlg.getByRole("button", { name: "Corrigir para baixo" }).click();
+    await expect(page.getByText(/negativ/i).first()).toBeVisible();
+    page.once("dialog", (d) => d.accept("2,5"));
+    await dlg.getByRole("button", { name: "Corrigir para baixo" }).click();
+    await expect(run.getByTestId("goal-value")).toHaveText("10 de 100 km");
+    await dlg.getByRole("button", { name: "Pausar" }).click();
+    await expect(page.getByText("Meta pausada.")).toBeVisible();
+    await expect(run).toContainText("Pausada");
+    await dlg.getByRole("button", { name: "Retomar" }).click();
+    await expect(page.getByText("Meta retomada.")).toBeVisible();
     await page.getByRole("dialog").getByRole("button", { name: "Marcar como concluída" }).click();
     await expect(page.getByText("Meta concluída. Parabéns!")).toBeVisible();
     await page.goto("/metas?visao=concluidas");
@@ -65,15 +80,24 @@ test.describe("metas", () => {
     await expect(page.getByTestId("goal-card")).toContainText("Ler 12 livros");
   });
 
-  test("isolamento de metas e etapas", async () => {
+  test("isolamento de metas, etapas e progresso", async () => {
     const a = await createConfirmedUser();
     const b = await createConfirmedUser();
     const ta = await accessToken(a.email, a.password);
     const tb = await accessToken(b.email, b.password);
-    const [g] = await (await rest(ta, "goals", { method: "POST", body: JSON.stringify({ title: "Meta de A" }) })).json();
+    const g = await seed.goal(ta, "Meta de A");
     expect(await (await rest(tb, `goals?id=eq.${g.id}`)).json()).toEqual([]);
-    const forged = await rest(tb, "goal_steps", { method: "POST", body: JSON.stringify({ goal_id: g.id, title: "intrusa" }) });
-    expect(forged.status).toBeGreaterThanOrEqual(400);
+    for (const uid of [userIdOf(ta), userIdOf(tb)]) {
+      const step = await rest(tb, "goal_milestones", { method: "POST", body: JSON.stringify({ goal_id: g.id, user_id: uid, title: "intrusa" }) });
+      expect(step.status).toBeGreaterThanOrEqual(400);
+      const entry = await rest(tb, "goal_progress_entries", {
+        method: "POST",
+        body: JSON.stringify({ goal_id: g.id, user_id: uid, direction: "increase", amount: 1, client_operation_id: crypto.randomUUID() }),
+      });
+      expect(entry.status).toBeGreaterThanOrEqual(400);
+    }
     expect(await (await rest(tb, `goals?id=eq.${g.id}`, { method: "PATCH", body: JSON.stringify({ title: "x" }) })).json()).toEqual([]);
+    const still = (await (await rest(ta, `goals?id=eq.${g.id}&select=title`)).json()) as { title: string }[];
+    expect(still[0].title).toBe("Meta de A");
   });
 });

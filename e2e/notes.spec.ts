@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { accessToken, createConfirmedUser, rest, signIn } from "./helpers";
+import { accessToken, createConfirmedUser, rest, seed, signIn, userIdOf } from "./helpers";
 
 test.describe("anotações", () => {
-  test("cria, edita, organiza em pasta/etiqueta, busca, fixa, arquiva, lixeira", async ({ page }) => {
+  test("cria, edita, organiza em pasta/etiqueta, busca, favorita, lixeira", async ({ page }) => {
     const user = await createConfirmedUser();
     await signIn(page, user.email, user.password);
     await page.goto("/anotacoes");
@@ -35,12 +35,12 @@ test.describe("anotações", () => {
     await page.getByLabel("Conteúdo").pressSequentially("\nDia 3: Sintra");
     await page.getByLabel("Conteúdo").press("Control+s");
     await expect(page.getByText("Anotação salva.")).toBeVisible();
-    await page.getByRole("button", { name: "Fixar no topo" }).click();
-    await expect(page.getByText("Fixada no topo.")).toBeVisible();
+    await page.getByRole("button", { name: "Favoritar" }).click();
+    await expect(page.getByText("Adicionada às favoritas.")).toBeVisible();
     await page.reload();
     await expect(page.getByLabel("Conteúdo")).toHaveValue(/Dia 3: Sintra/);
     await expect(page.getByLabel("Etiquetas")).toHaveValue("férias, portugal");
-    await expect(page.getByRole("button", { name: "Desafixar" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Remover das favoritas" })).toHaveAttribute("aria-pressed", "true");
 
     // Segunda anotação e busca/filtros.
     await page.goto("/anotacoes/nova");
@@ -49,7 +49,10 @@ test.describe("anotações", () => {
     await expect(page).toHaveURL(/\/anotacoes\/[0-9a-f-]{36}$/);
     await page.goto("/anotacoes");
     await expect(page.getByTestId("note-card")).toHaveCount(2);
-    await expect(page.getByTestId("note-card").first()).toContainText("Roteiro Lisboa"); // fixada primeiro
+    await page.getByRole("button", { name: "Favoritas" }).click();
+    await expect(page.getByTestId("note-card")).toHaveCount(1);
+    await expect(page.getByTestId("note-card")).toContainText("Roteiro Lisboa");
+    await page.goto("/anotacoes");
     await page.getByLabel("Buscar anotações").fill("pastéis");
     await page.getByLabel("Buscar anotações").press("Enter");
     await expect(page.getByTestId("note-card")).toHaveCount(1);
@@ -60,7 +63,7 @@ test.describe("anotações", () => {
     await page.getByLabel("Filtrar por pasta").selectOption({ label: "Viagem" });
     await expect(page.getByTestId("note-card")).toHaveCount(1);
 
-    // Lixeira e exclusão definitiva.
+    // Lixeira: mover, restaurar, mover de novo e excluir definitivamente.
     await page.goto("/anotacoes");
     await page.getByTestId("note-card").filter({ hasText: "Lista de mercado" }).getByRole("link").click();
     await page.getByRole("button", { name: "Mover para a lixeira" }).click();
@@ -68,17 +71,23 @@ test.describe("anotações", () => {
     await expect(page.getByTestId("note-card")).toHaveCount(1);
     await page.getByRole("button", { name: "Lixeira" }).click();
     await expect(page.getByTestId("note-card")).toHaveCount(1);
+    await page.getByRole("button", { name: "Restaurar" }).click();
+    await expect(page.getByText("Lixeira vazia")).toBeVisible();
+    await page.goto("/anotacoes");
+    await expect(page.getByTestId("note-card")).toHaveCount(2);
+    await page.getByTestId("note-card").filter({ hasText: "Lista de mercado" }).getByRole("link").click();
+    await page.getByRole("button", { name: "Mover para a lixeira" }).click();
+    await expect(page).toHaveURL(/\/anotacoes$/);
+    // Na lixeira a nota abre só para leitura, com o prazo de recuperação.
+    await page.goto("/anotacoes?visao=lixeira");
+    await page.getByTestId("note-card").getByRole("link").click();
+    await expect(page.getByText(/Esta anotação está na lixeira\. Restaure para editar \(possível até/)).toBeVisible();
+    await page.goto("/anotacoes?visao=lixeira");
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Excluir definitivamente" }).click();
     await expect(page.getByText("Lixeira vazia")).toBeVisible();
-
-    // Arquivar.
     await page.goto("/anotacoes");
-    await page.getByTestId("note-card").getByRole("link").click();
-    await page.getByRole("button", { name: "Arquivar" }).click();
-    await expect(page).toHaveURL(/\/anotacoes$/);
-    await expect(page.getByText("Nenhuma anotação ainda")).toBeVisible();
-    await page.getByRole("button", { name: "Arquivadas" }).click();
+    await expect(page.getByTestId("note-card")).toHaveCount(1);
     await expect(page.getByTestId("note-card")).toContainText("Roteiro Lisboa");
   });
 
@@ -108,18 +117,49 @@ test.describe("anotações", () => {
     await ctx.close();
   });
 
-  test("isolamento de anotações e pastas", async () => {
+  test("isolamento de anotações, pastas, etiquetas e RPCs com versão", async () => {
     const a = await createConfirmedUser();
     const b = await createConfirmedUser();
     const ta = await accessToken(a.email, a.password);
     const tb = await accessToken(b.email, b.password);
-    const [f] = await (await rest(ta, "note_folders", { method: "POST", body: JSON.stringify({ name: "Privada" }) })).json();
-    const [n] = await (await rest(ta, "notes", { method: "POST", body: JSON.stringify({ title: "Diário", content: "segredo", folder_id: f.id }) })).json();
+    const [f] = await (await rest(ta, "note_folders", { method: "POST", body: JSON.stringify({ user_id: userIdOf(ta), name: "Privada" }) })).json();
+    const n = await seed.note(ta, "Diário", "segredo");
+    await rest(ta, `notes?id=eq.${n.id}`, { method: "PATCH", body: JSON.stringify({ folder_id: f.id }) });
+    const [tag] = await (await rest(ta, "note_tags", { method: "POST", body: JSON.stringify({ user_id: userIdOf(ta), name: "pessoal" }) })).json();
+    expect(tag.id).toBeTruthy();
     expect(await (await rest(tb, "notes?select=id")).json()).toEqual([]);
     expect(await (await rest(tb, "note_folders?select=id")).json()).toEqual([]);
-    // B não pode colocar nota própria na pasta de A.
-    const forged = await rest(tb, "notes", { method: "POST", body: JSON.stringify({ title: "x", folder_id: f.id }) });
+    expect(await (await rest(tb, "note_tags?select=id")).json()).toEqual([]);
+    // B não pode colocar nota própria na pasta de A (FK composta) nem ligar a etiqueta de A.
+    const doc = { type: "doc", content: [] };
+    const forged = await rest(tb, "notes", { method: "POST", body: JSON.stringify({ user_id: userIdOf(tb), content_text: "", content_doc: doc, folder_id: f.id }) });
     expect(forged.status).toBeGreaterThanOrEqual(400);
-    expect(await (await rest(tb, `notes?id=eq.${n.id}`, { method: "PATCH", body: JSON.stringify({ content: "x" }) })).json()).toEqual([]);
+    const own = await seed.note(tb, "de B", "b");
+    const link = await rest(tb, "note_tag_links", { method: "POST", body: JSON.stringify({ user_id: userIdOf(tb), note_id: own.id, tag_id: tag.id }) });
+    expect(link.status).toBeGreaterThanOrEqual(400);
+    expect(await (await rest(tb, `notes?id=eq.${n.id}`, { method: "PATCH", body: JSON.stringify({ content_text: "x" }) })).json()).toEqual([]);
+    // As RPCs com versão verificam o dono: B não consegue editar, mover para a lixeira nem excluir a nota de A.
+    const rpc = (fn: string, args: Record<string, unknown>) => rest(tb, `rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
+    const upd = await rpc("update_note_with_version", {
+      p_note_id: n.id,
+      p_expected_version: 1,
+      p_title: "invadida",
+      p_content_doc: doc,
+      p_content_text: "",
+      p_folder_id: null,
+      p_is_favorite: false,
+    });
+    expect(upd.status).toBeGreaterThanOrEqual(400);
+    const del = await rpc("set_note_deleted_with_version", {
+      p_note_id: n.id,
+      p_expected_version: 1,
+      p_deleted: true,
+      p_trash_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+    });
+    expect(del.status).toBeGreaterThanOrEqual(400);
+    const purge = await rpc("purge_note_with_version", { p_note_id: n.id, p_expected_version: 1 });
+    expect(purge.status).toBeGreaterThanOrEqual(400);
+    const still = (await (await rest(ta, `notes?id=eq.${n.id}&select=title,deleted_at`)).json()) as { title: string; deleted_at: string | null }[];
+    expect(still).toEqual([{ title: "Diário", deleted_at: null }]);
   });
 });

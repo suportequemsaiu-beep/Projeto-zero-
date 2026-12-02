@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { accessToken, createConfirmedUser, rest, signIn } from "./helpers";
+import { accessToken, createConfirmedUser, rest, seed, signIn, userIdOf } from "./helpers";
 
 // 04/03/2030 é segunda-feira.
 const DAY = "2030-03-04";
@@ -82,7 +82,7 @@ test.describe("agenda", () => {
   test("tarefas com prazo aparecem na agenda e podem ser concluídas", async ({ page }) => {
     const user = await createConfirmedUser();
     const token = await accessToken(user.email, user.password);
-    await rest(token, "tasks", { method: "POST", body: JSON.stringify({ title: "Enviar relatório", due_date: DAY }) });
+    await seed.task(token, { title: "Enviar relatório", due_date: DAY });
     await signIn(page, user.email, user.password);
     await page.goto(`/agenda?visao=dia&data=${DAY}`);
     const task = page.getByTestId("agenda-task");
@@ -99,12 +99,21 @@ test.describe("agenda", () => {
     const b = await createConfirmedUser();
     const ta = await accessToken(a.email, a.password);
     const tb = await accessToken(b.email, b.password);
-    const [e] = await (
-      await rest(ta, "events", { method: "POST", body: JSON.stringify({ title: "Consulta", starts_at: "2030-03-04T12:00:00Z", ends_at: "2030-03-04T13:00:00Z" }) })
-    ).json();
-    expect(await (await rest(tb, "events?select=id")).json()).toEqual([]);
-    const forged = await rest(tb, "event_reminders", { method: "POST", body: JSON.stringify({ event_id: e.id, minutes_before: 10 }) });
-    expect(forged.status).toBeGreaterThanOrEqual(400);
-    expect(await (await rest(tb, `events?id=eq.${e.id}`, { method: "DELETE" })).json()).toEqual([]);
+    const e = await seed.event(ta, "Consulta", "2030-03-04T12:00:00Z", "2030-03-04T13:00:00Z");
+    expect(await (await rest(tb, "calendar_events?select=id")).json()).toEqual([]);
+    // Lembrete no evento de A: em nome de A (RLS) e em nome de B (FK composta).
+    for (const uid of [userIdOf(ta), userIdOf(tb)]) {
+      const forged = await rest(tb, "event_reminders", { method: "POST", body: JSON.stringify({ event_id: e.id, user_id: uid, offset_minutes: 10 }) });
+      expect(forged.status).toBeGreaterThanOrEqual(400);
+    }
+    const rule = await rest(tb, "event_recurrence_rules", {
+      method: "POST",
+      body: JSON.stringify({ event_id: e.id, user_id: userIdOf(tb), frequency: "daily", starts_on: "2030-03-04" }),
+    });
+    expect(rule.status).toBeGreaterThanOrEqual(400);
+    expect(await (await rest(tb, `calendar_events?id=eq.${e.id}`, { method: "PATCH", body: JSON.stringify({ title: "x" }) })).json()).toEqual([]);
+    expect(await (await rest(tb, `calendar_events?id=eq.${e.id}`, { method: "DELETE" })).json()).toEqual([]);
+    const still = (await (await rest(ta, `calendar_events?id=eq.${e.id}&select=title`)).json()) as { title: string }[];
+    expect(still[0].title).toBe("Consulta");
   });
 });
