@@ -122,8 +122,8 @@ fumaça** (seção 7).
 ## 5. Testes (contra a réplica do schema real)
 
 - `npm run typecheck`, `npm run lint`: sem erros.
-- Vitest: **201 testes** passando.
-- Playwright: **36 execuções** passando (29 no celular Pixel 7 e 7 no tablet
+- Vitest: **210 testes** passando.
+- Playwright: **38 execuções** passando (31 no celular Pixel 7 e 7 no tablet
   e no desktop).
 - **Isolamento entre duas contas (A/B)**, pela interface **e** direto na API
   com o token de B:
@@ -160,6 +160,8 @@ arquitetura do banco, e isso não foi feito.
    e as regras.
 
 ## 7. Antes de apontar o app para o banco real
+
+Roteiro completo: `docs/ROTEIRO_TESTE_BANCO_REAL.md`. Resumo:
 
 1. Configurar `NEXT_PUBLIC_SUPABASE_URL` e a chave publicável do projeto
    `wgqndgogxmkfnfifmxdh` (sem service_role no navegador).

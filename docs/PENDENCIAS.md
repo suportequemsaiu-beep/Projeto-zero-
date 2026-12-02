@@ -8,7 +8,7 @@ foi preciso um comportamento provisório, ele está marcado.
 
 | Bloqueio | Por quê | Ação exata |
 | --- | --- | --- |
-| Teste no banco real | A réplica local reproduz o snapshot, mas 40 funções `private` (validações por gatilho) não têm código conhecido; ver `REAL_SCHEMA_COMPARISON.md` §4 | Rodar o roteiro de fumaça (§7 do mesmo documento) com uma conta de teste no projeto `wgqndgogxmkfnfifmxdh` |
+| Teste no banco real | A réplica local reproduz o snapshot, mas 40 funções `private` (validações por gatilho) não têm código conhecido; ver `REAL_SCHEMA_COMPARISON.md` §4 | Pôr a chave publicável no `.env.local`, conferir com `npm run check:real-env` e executar `docs/ROTEIRO_TESTE_BANCO_REAL.md` com contas descartáveis |
 | Finanças (gravação) | O usuário só tem SELECT nas tabelas financeiras; o razão é validado por funções `private` desconhecidas | Enviar os SQL das migrations 006/007 (ou o corpo das funções financeiras) e decidir o serviço de escrita no servidor (`REAL_SCHEMA_COMPARISON.md` §6) |
 | SQL originais das migrations 001–009 | Não estão no repositório. O snapshot substitui o schema público, mas não o schema `private` nem o gatilho de `auth.users` | Opcional: adicionar os arquivos em `supabase/migrations/` só como referência (sem reaplicar) |
 | Chave publicável do projeto | Necessária para o app falar com o banco real | Copiar do painel (Project Settings → API Keys) para o `.env.local` / provedor de hospedagem |
@@ -22,9 +22,6 @@ A adaptação dos módulos está feita (`REAL_SCHEMA_COMPARISON.md` §3). Falta:
   service_role e nenhum gatilho popula `sync_change_log`. O app continua
   recarregando ao voltar o foco. Um backend confiável que registre mudanças
   depende de decisão.
-- **Início da semana:** `user_preferences.week_starts_on` tem padrão 1
-  (segunda) no banco; o app ainda exibe as semanas a partir de domingo e não
-  lê essa preferência.
 - **Histórico de versões de nota** (`note_revisions`): preenchido por gatilho
   `private` desconhecido; não há tela para isso.
 - **Vínculos** meta ↔ tarefa/hábito/finanças (`goal_*_links`): tabelas

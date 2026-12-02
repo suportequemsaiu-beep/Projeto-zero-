@@ -25,6 +25,15 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_SITE_URL` | URL onde o app roda | Usada nos links de e-mail (confirmação e recuperação de senha) |
 
 Sem as variáveis, o app abre a página “Configuração pendente” em vez de falhar.
+Ele também se recusa a usar outro projeto, uma chave secreta (`sb_secret_…` /
+`service_role`) ou uma chave de outro projeto: nesses casos mostra a mesma
+página e registra o motivo no log do servidor, sem o valor.
+
+Para conferir a configuração sem exibir nenhuma chave:
+
+```bash
+npm run check:real-env   # lê .env.local; faz só uma leitura de /auth/v1/settings
+```
 
 **Nunca** use o projeto Supabase `shpufysgcwffdnavpxwq` (Quem Saiu): é outro produto.
 

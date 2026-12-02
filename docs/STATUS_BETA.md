@@ -24,8 +24,8 @@ usuário verificado no servidor. Nada foi aplicado no banco real.
 
 Testado significa:
 
-- testes unitários (Vitest, 201);
-- E2E (Playwright, 36 execuções em celular Pixel 7, tablet Galaxy Tab S4 e
+- testes unitários (Vitest, 210);
+- E2E (Playwright, 38 execuções em celular Pixel 7, tablet Galaxy Tab S4 e
   desktop 1366 px);
 - tudo contra Postgres 17 (imagem oficial Supabase), GoTrue e PostgREST
   locais, com o schema gerado a partir do snapshot real.
@@ -35,7 +35,7 @@ Testado significa:
 | Autenticação | Cadastro com confirmação por e-mail, entrada, recuperação e troca de senha, sair deste aparelho ou de todos, rotas protegidas, proteção contra redirecionamento externo, mensagens sem detalhes internos |
 | Isolamento entre contas | Em tarefas, hábitos (programações e check-ins), metas (etapas e progresso), agenda (regras e lembretes) e anotações (pastas, etiquetas e RPCs), a conta B não lê, altera, exclui nem cria registros ligados aos da conta A. Testado pela interface **e** direto na API com o token de B (RLS + FKs compostas) |
 | Painel | Saudação, compromissos de hoje, tarefas de hoje e atrasadas, hábitos previstos (marcáveis), próximos dias, metas, anotações recentes |
-| Agenda | Mês, semana e dia; criar, editar e excluir (exclusão lógica); dia inteiro; repetição diária, semanal, quinzenal, mensal e anual com data final; aviso de conflito; tarefas com prazo no calendário; configuração de lembretes |
+| Agenda | Mês, semana e dia, com a semana começando no dia escolhido pelo usuário (`user_preferences.week_starts_on`; padrão segunda);  criar, editar e excluir (exclusão lógica); dia inteiro; repetição diária, semanal, quinzenal, mensal e anual com data final; aviso de conflito; tarefas com prazo no calendário; configuração de lembretes |
 | Tarefas | Criar e editar; subtarefas; início e prazo; prioridade alta, normal ou baixa; estados a fazer, em andamento e concluída; categoria; busca; filtros na URL; agrupamento; conclusão otimista com desfazer; lixeira com restaurar e excluir definitivamente |
 | Hábitos | Diário, X vezes por semana, dias específicos ou a cada N dias; feito ou quantidade com meta; histórico editável (só a partir do início); sequência; mudança de frequência vale a partir de hoje, preservando o histórico; pausar, arquivar, excluir |
 | Metas | Por etapas, por valor (alvo e unidade, avanço e correção sem total negativo) ou só concluir; prazo; pausar, retomar, concluir, arquivar |
@@ -82,9 +82,8 @@ Ver `docs/PENDENCIAS.md`. Principais:
 
 ## Para chegar ao tablet
 
-1. Configurar a URL e a chave publicável do projeto real no `.env.local` ou
-   na hospedagem (`docs/SETUP.md`).
-2. Rodar o roteiro de fumaça de `docs/REAL_SCHEMA_COMPARISON.md` §7 com uma
-   conta de teste.
+1. Configurar a URL e a chave publicável do projeto real no `.env.local` e
+   conferir com `npm run check:real-env`.
+2. Executar `docs/ROTEIRO_TESTE_BANCO_REAL.md` com contas descartáveis.
 3. Configurar a hospedagem e as Redirect URLs do Auth.
 4. Instalar o PWA no tablet.
