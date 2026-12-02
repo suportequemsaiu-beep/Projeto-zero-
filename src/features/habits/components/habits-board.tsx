@@ -174,11 +174,12 @@ export function HabitsBoard({
                           data-today={d === today || undefined}
                           disabled={future || beforeStart || paused}
                           aria-pressed={h.tracking === "check" ? done : undefined}
-                          aria-label={`${h.title}, ${WEEKDAYS_SHORT[weekday(d)]} ${formatShortDate(d)}${done ? ", feito" : partial ? `, ${value} de ${h.target}` : ""}`}
                           onClick={() => tapDay(h, d)}
                         >
-                          <span className="habit-day-letter">{WEEKDAYS_LETTER[weekday(d)]}</span>
-                          <span className="habit-day-mark">{h.tracking === "quantity" && value ? value : done ? "✓" : d.slice(8)}</span>
+                          {/* Nome acessível em texto (não aria-label), para não divergir do conteúdo visível (WCAG 2.5.3). */}
+                          <span className="visually-hidden">{`${h.title}, ${WEEKDAYS_SHORT[weekday(d)]} ${formatShortDate(d)}${done ? ", feito" : partial ? `, ${value} de ${h.target}` : ""}`}</span>
+                          <span className="habit-day-letter" aria-hidden="true">{WEEKDAYS_LETTER[weekday(d)]}</span>
+                          <span className="habit-day-mark" aria-hidden="true">{h.tracking === "quantity" && value ? value : done ? "✓" : d.slice(8)}</span>
                         </button>
                       );
                     })}

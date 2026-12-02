@@ -997,8 +997,12 @@
   gap: 0.15rem;
   overflow: hidden;
 }
+/* Dias de outro mês: distinguidos por fundo e cor, sem opacidade (que
+   derrubava o contraste abaixo de 4,5:1). */
 .month-cell[data-outside] {
-  opacity: 0.45;
+  background: transparent;
+  color: var(--c-ink-muted);
+  box-shadow: inset 0 0 0 1px var(--c-line);
 }
 .month-cell[data-today] .month-day {
   background: var(--c-accent);
