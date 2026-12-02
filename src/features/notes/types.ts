@@ -5,20 +5,22 @@ export interface NoteFolder {
 
 export interface Note {
   id: string;
+  /** "" quando a nota não tem título (no banco: NULL). */
   title: string;
+  /** Texto puro (notes.content_text). O documento estruturado fica em content_doc. */
   content: string;
   folderId: string | null;
   tags: string[];
-  pinned: boolean;
   favorite: boolean;
-  archivedAt: string | null;
   deletedAt: string | null;
+  /** Até quando dá para restaurar da lixeira (notes.trash_expires_at). */
+  trashExpiresAt: string | null;
   version: number;
   createdAt: string;
   updatedAt: string;
 }
 
-export type NoteView = "todas" | "favoritas" | "arquivadas" | "lixeira";
+export type NoteView = "todas" | "favoritas" | "lixeira";
 
 export interface NoteFilters {
   view: NoteView;

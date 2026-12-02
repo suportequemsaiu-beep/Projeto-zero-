@@ -9,7 +9,7 @@ import * as repo from "./repo";
 import { parseTags } from "./logic";
 
 const noteFields = {
-  title: z.string().max(200, "Título muito longo.").transform((v) => v.trim()),
+  title: z.string().max(160, "Título muito longo (máx. 160).").transform((v) => v.trim()),
   content: z.string().max(100_000, "Anotação muito longa (máx. 100 mil caracteres)."),
   folderId: optionalUuid,
   tags: z
@@ -37,18 +37,18 @@ export async function saveNoteAction(_prev: SaveNoteState, formData: FormData): 
   let saved: { id: string; version: number } | undefined;
   const r = input.id
     ? await runAction(updateSchema, input, async ({ db, user, data }) => {
-        const version = await repo.patchNote(db, user.id, data.id, data.version, {
+        const version = await repo.updateNote(db, user.id, data.id, data.version, {
           title: data.title,
           content: data.content,
-          folder_id: data.folderId,
+          folderId: data.folderId,
           tags: data.tags,
         });
         saved = { id: data.id, version };
         revalidateNotes(data.id);
         return "Anotação salva.";
       })
-    : await runAction(createSchema, input, async ({ db, data }) => {
-        const id = await repo.createNote(db, data);
+    : await runAction(createSchema, input, async ({ db, user, data }) => {
+        const id = await repo.createNote(db, user.id, data);
         saved = { id, version: 1 };
         revalidateNotes();
         return "Anotação criada.";
@@ -59,26 +59,20 @@ export async function saveNoteAction(_prev: SaveNoteState, formData: FormData): 
 const flagSchema = z.object({
   id: uuid,
   version: z.number().int().positive(),
-  flag: z.enum(["pinned", "favorite", "archived", "deleted"]),
+  flag: z.enum(["favorite", "deleted"]),
   on: z.boolean(),
 });
 
-export async function setNoteFlagAction(id: string, version: number, flag: "pinned" | "favorite" | "archived" | "deleted", on: boolean): Promise<ActionState & { version?: number }> {
+export async function setNoteFlagAction(id: string, version: number, flag: "favorite" | "deleted", on: boolean): Promise<ActionState & { version?: number }> {
   let version2: number | undefined;
   const r = await runAction(flagSchema, { id, version, flag, on }, async ({ db, user, data }) => {
-    const now = new Date().toISOString();
-    const patch =
-      data.flag === "archived"
-        ? { archived_at: data.on ? now : null }
-        : data.flag === "deleted"
-          ? { deleted_at: data.on ? now : null, pinned: false }
-          : { [data.flag]: data.on };
-    version2 = await repo.patchNote(db, user.id, data.id, data.version, patch);
+    version2 =
+      data.flag === "favorite"
+        ? await repo.setNoteFavorite(db, user.id, data.id, data.version, data.on)
+        : await repo.setNoteTrashed(db, data.id, data.version, data.on);
     revalidateNotes(data.id);
     const msgs = {
-      pinned: ["Fixada no topo.", "Desafixada."],
       favorite: ["Adicionada às favoritas.", "Removida das favoritas."],
-      archived: ["Anotação arquivada.", "Anotação desarquivada."],
       deleted: ["Movida para a lixeira.", "Anotação restaurada."],
     } as const;
     return msgs[data.flag][data.on ? 0 : 1];
@@ -86,9 +80,9 @@ export async function setNoteFlagAction(id: string, version: number, flag: "pinn
   return { ...r, version: version2 };
 }
 
-export async function purgeNoteAction(id: string): Promise<ActionState> {
-  return runAction(z.object({ id: uuid }), { id }, async ({ db, user, data }) => {
-    await repo.purgeNote(db, user.id, data.id);
+export async function purgeNoteAction(id: string, version: number): Promise<ActionState> {
+  return runAction(z.object({ id: uuid, version: z.number().int().positive() }), { id, version }, async ({ db, data }) => {
+    await repo.purgeNote(db, data.id, data.version);
     revalidateNotes();
     return "Anotação excluída definitivamente.";
   });
@@ -106,8 +100,8 @@ async function friendlyFolder<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 export async function createFolderAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  return runAction(z.object({ name: folderName }), formToObject(formData), async ({ db, data }) => {
-    await friendlyFolder(() => repo.createFolder(db, data.name));
+  return runAction(z.object({ name: folderName }), formToObject(formData), async ({ db, user, data }) => {
+    await friendlyFolder(() => repo.createFolder(db, user.id, data.name));
     revalidateNotes();
     return "Pasta criada.";
   });

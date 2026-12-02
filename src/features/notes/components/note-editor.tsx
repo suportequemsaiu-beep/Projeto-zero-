@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/toast";
-import { IconArchive, IconChevronLeft, IconPin, IconRestore, IconStar, IconTrash } from "@/components/icons";
+import { IconChevronLeft, IconRestore, IconStar, IconTrash } from "@/components/icons";
 import { initialActionState } from "@/lib/action-state";
 import { saveNoteAction, setNoteFlagAction, type SaveNoteState } from "../actions";
 import type { Note, NoteFolder } from "../types";
@@ -16,7 +16,7 @@ export function NoteEditor({ note, folders, defaultFolderId }: { note?: Note; fo
   const [state, action, saving] = useActionState<SaveNoteState, FormData>(saveNoteAction, initialActionState);
   const [version, setVersion] = useState(note?.version ?? 0);
   const [dirty, setDirty] = useState(false);
-  const [flags, setFlags] = useState({ pinned: note?.pinned ?? false, favorite: note?.favorite ?? false });
+  const [favorite, setFavorite] = useState(note?.favorite ?? false);
   const [busy, start] = useTransition();
   const handled = useRef<SaveNoteState>(initialActionState);
   const v = state.values ?? {};
@@ -51,16 +51,16 @@ export function NoteEditor({ note, folders, defaultFolderId }: { note?: Note; fo
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
 
-  function flag(f: "pinned" | "favorite" | "archived" | "deleted", on: boolean) {
+  function flag(f: "favorite" | "deleted", on: boolean) {
     if (!note) return;
-    if (dirty && (f === "archived" || f === "deleted") && !window.confirm("Há alterações não salvas. Continuar mesmo assim?")) return;
+    if (dirty && f === "deleted" && !window.confirm("Há alterações não salvas. Continuar mesmo assim?")) return;
     start(async () => {
       const r = await setNoteFlagAction(note.id, version, f, on);
       toast.show(r.message ?? "", { tone: r.ok ? "default" : "error", duration: r.ok ? undefined : 8000 });
       if (!r.ok) return;
       if (r.version) setVersion(r.version);
-      if (f === "pinned" || f === "favorite") setFlags((s) => ({ ...s, [f]: on }));
-      if (f === "archived" || f === "deleted") {
+      if (f === "favorite") setFavorite(on);
+      if (f === "deleted") {
         setDirty(false);
         router.push("/anotacoes");
       }
@@ -95,14 +95,8 @@ export function NoteEditor({ note, folders, defaultFolderId }: { note?: Note; fo
         <div className="row" style={{ ["--gap" as string]: "0.25rem" }}>
           {note && !trashed ? (
             <>
-              <button type="button" className="icon-btn" aria-pressed={flags.pinned} aria-label={flags.pinned ? "Desafixar" : "Fixar no topo"} disabled={busy} onClick={() => flag("pinned", !flags.pinned)}>
-                <IconPin />
-              </button>
-              <button type="button" className="icon-btn" aria-pressed={flags.favorite} aria-label={flags.favorite ? "Remover das favoritas" : "Favoritar"} disabled={busy} onClick={() => flag("favorite", !flags.favorite)}>
+              <button type="button" className="icon-btn" aria-pressed={favorite} aria-label={favorite ? "Remover das favoritas" : "Favoritar"} disabled={busy} onClick={() => flag("favorite", !favorite)}>
                 <IconStar />
-              </button>
-              <button type="button" className="icon-btn" aria-label={note.archivedAt ? "Desarquivar" : "Arquivar"} disabled={busy} onClick={() => flag("archived", !note.archivedAt)}>
-                {note.archivedAt ? <IconRestore /> : <IconArchive />}
               </button>
               <button type="button" className="icon-btn" aria-label="Mover para a lixeira" disabled={busy} onClick={() => flag("deleted", true)}>
                 <IconTrash />
@@ -121,14 +115,19 @@ export function NoteEditor({ note, folders, defaultFolderId }: { note?: Note; fo
         </div>
       </div>
 
-      {trashed ? <p className="alert alert-warning">Esta anotação está na lixeira. Restaure para editar.</p> : null}
+      {trashed ? (
+        <p className="alert alert-warning">
+          Esta anotação está na lixeira. Restaure para editar
+          {note?.trashExpiresAt ? ` (possível até ${new Date(note.trashExpiresAt).toLocaleDateString("pt-BR")})` : ""}.
+        </p>
+      ) : null}
 
       <input
         className="note-title"
         name="title"
         aria-label="Título"
         placeholder="Título"
-        maxLength={200}
+        maxLength={160}
         defaultValue={v.title ?? note?.title ?? ""}
         readOnly={trashed}
         autoFocus={!note}

@@ -7,7 +7,7 @@ import type { NoteFilters, NoteView } from "@/features/notes/types";
 
 export const metadata: Metadata = { title: "Anotações" };
 
-const VIEWS: NoteView[] = ["todas", "favoritas", "arquivadas", "lixeira"];
+const VIEWS: NoteView[] = ["todas", "favoritas", "lixeira"];
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function NotesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

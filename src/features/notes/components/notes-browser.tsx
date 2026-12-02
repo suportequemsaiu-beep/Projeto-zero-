@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Sheet } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
-import { IconFolder, IconNote, IconPin, IconPlus, IconRestore, IconSearch, IconStar, IconTrash } from "@/components/icons";
+import { IconFolder, IconNote, IconPlus, IconRestore, IconSearch, IconStar, IconTrash } from "@/components/icons";
 import { purgeNoteAction, setNoteFlagAction } from "../actions";
 import { displayTitle, preview } from "../logic";
 import type { Note, NoteFilters, NoteFolder } from "../types";
@@ -15,7 +15,6 @@ import { FolderManager } from "./folder-manager";
 const VIEWS = [
   { id: "todas", label: "Todas" },
   { id: "favoritas", label: "Favoritas" },
-  { id: "arquivadas", label: "Arquivadas" },
   { id: "lixeira", label: "Lixeira" },
 ] as const;
 
@@ -39,7 +38,7 @@ export function NotesBrowser({ notes, folders, tags, filters }: { notes: Note[];
   function trashAction(n: Note, kind: "restore" | "purge") {
     if (kind === "purge" && !window.confirm(`Excluir “${displayTitle(n)}” definitivamente? Não será possível recuperar.`)) return;
     start(async () => {
-      const r = kind === "restore" ? await setNoteFlagAction(n.id, n.version, "deleted", false) : await purgeNoteAction(n.id);
+      const r = kind === "restore" ? await setNoteFlagAction(n.id, n.version, "deleted", false) : await purgeNoteAction(n.id, n.version);
       toast.show(r.message ?? "", { tone: r.ok ? "default" : "error" });
     });
   }
@@ -106,7 +105,7 @@ export function NotesBrowser({ notes, folders, tags, filters }: { notes: Note[];
         <div className="card">
           <EmptyState
             icon={<IconNote />}
-            title={hasFilters ? "Nada encontrado" : filters.view === "lixeira" ? "Lixeira vazia" : filters.view === "favoritas" ? "Nenhuma favorita" : filters.view === "arquivadas" ? "Nada arquivado" : "Nenhuma anotação ainda"}
+            title={hasFilters ? "Nada encontrado" : filters.view === "lixeira" ? "Lixeira vazia" : filters.view === "favoritas" ? "Nenhuma favorita" : "Nenhuma anotação ainda"}
             action={
               filters.view === "todas" && !hasFilters ? (
                 <Link className="btn btn-primary" href="/anotacoes/nova">
@@ -130,7 +129,6 @@ export function NotesBrowser({ notes, folders, tags, filters }: { notes: Note[];
                     {displayTitle(n)}
                   </span>
                   <span className="row" style={{ ["--gap" as string]: "0.2rem", color: "var(--c-accent)", flexShrink: 0 }}>
-                    {n.pinned ? <IconPin width={16} height={16} aria-label="Fixada" /> : null}
                     {n.favorite ? <IconStar width={16} height={16} aria-label="Favorita" /> : null}
                   </span>
                 </span>

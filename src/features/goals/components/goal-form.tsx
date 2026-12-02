@@ -7,14 +7,15 @@ import { useFormAction } from "@/components/ui/use-form-action";
 import { IconClose, IconPlus } from "@/components/icons";
 import type { PlannerCategory } from "@/features/planner/categories";
 import { createGoalAction, updateGoalAction } from "../actions";
-import { GOAL_STATUS_LABEL, GOAL_STATUSES, type Goal, type ProgressMode } from "../types";
+import { EDITABLE_GOAL_STATUSES, GOAL_STATUS_LABEL, GOAL_TYPE_LABEL, GOAL_TYPES, type Goal, type GoalType } from "../types";
+
+const decimalText = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n).replace(".", ","));
 
 export function GoalForm({ goal, categories, onDone }: { goal?: Goal; categories: PlannerCategory[]; onDone: () => void }) {
   const [state, action] = useFormAction(goal ? updateGoalAction : createGoalAction, { onSuccess: onDone });
   const v = state.values ?? {};
   const fe = state.fieldErrors ?? {};
-  const [mode, setMode] = useState<ProgressMode>(goal?.progressMode ?? "steps");
-  // Após erro de validação o React reinicia o formulário: os padrões seguem o estado atual.
+  const [type, setType] = useState<GoalType>(goal?.type ?? "milestones");
   const [steps, setSteps] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const addDraft = () => {
@@ -29,6 +30,7 @@ export function GoalForm({ goal, categories, onDone }: { goal?: Goal; categories
       <TextField label="Meta" name="title" required maxLength={160} autoFocus={!goal} defaultValue={v.title ?? goal?.title} error={fe.title} />
       <TextAreaField label="Por que é importante / detalhes" name="description" rows={3} maxLength={5000} defaultValue={v.description ?? goal?.description ?? ""} error={fe.description} />
       <div className="form-grid">
+        <TextField label="Início" name="startsOn" type="date" defaultValue={v.startsOn ?? goal?.startsOn ?? ""} error={fe.startsOn} hint={goal ? undefined : "Em branco: hoje."} />
         <TextField label="Prazo (opcional)" name="dueDate" type="date" defaultValue={v.dueDate ?? goal?.dueDate ?? ""} error={fe.dueDate} />
         <SelectField label="Categoria" name="categoryId" defaultValue={v.categoryId ?? goal?.categoryId ?? ""} error={fe.categoryId}>
           <option value="">Sem categoria</option>
@@ -39,36 +41,42 @@ export function GoalForm({ goal, categories, onDone }: { goal?: Goal; categories
           ))}
         </SelectField>
         {goal ? (
-          <SelectField label="Situação" name="status" defaultValue={v.status ?? goal.status} error={fe.status}>
-            {GOAL_STATUSES.map((s) => (
+          <SelectField label="Situação" name="status" defaultValue={v.status ?? (goal.status === "archived" ? "in_progress" : goal.status)} error={fe.status}>
+            {EDITABLE_GOAL_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {GOAL_STATUS_LABEL[s]}
               </option>
             ))}
           </SelectField>
-        ) : (
-          <input type="hidden" name="status" value="active" />
-        )}
+        ) : null}
       </div>
 
-      <div className="field">
-        <span className="field-label">Como medir o progresso</span>
-        <div className="segmented" role="radiogroup" aria-label="Como medir o progresso">
-          {(["steps", "manual"] as const).map((m) => (
-            <label key={m} className="segmented-option">
-              <input type="radio" name="progressMode" value={m} defaultChecked={mode === m} onChange={() => setMode(m)} />
-              <span>{m === "steps" ? "Por etapas" : "Percentual manual"}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-      {mode === "manual" ? (
-        <TextField label="Progresso atual (%)" name="manualProgress" type="number" inputMode="numeric" min={0} max={100} defaultValue={v.manualProgress ?? goal?.manualProgress ?? 0} error={fe.manualProgress} />
+      {goal ? (
+        <p className="muted" style={{ margin: 0, fontSize: "0.88rem" }}>
+          Medida: {GOAL_TYPE_LABEL[goal.type]} (não muda depois de criada).
+        </p>
       ) : (
-        <input type="hidden" name="manualProgress" value={goal?.manualProgress ?? 0} />
+        <div className="field">
+          <span className="field-label">Como medir o progresso</span>
+          <div className="segmented" role="radiogroup" aria-label="Como medir o progresso">
+            {GOAL_TYPES.map((t) => (
+              <label key={t} className="segmented-option">
+                <input type="radio" name="type" value={t} defaultChecked={type === t} onChange={() => setType(t)} />
+                <span>{GOAL_TYPE_LABEL[t]}</span>
+              </label>
+            ))}
+          </div>
+        </div>
       )}
 
-      {!goal && mode === "steps" ? (
+      {type === "numeric" ? (
+        <div className="form-grid">
+          <TextField label="Alvo" name="targetValue" inputMode="decimal" placeholder="12" defaultValue={v.targetValue ?? decimalText(goal?.targetValue)} error={fe.targetValue} />
+          <TextField label="Unidade" name="unit" placeholder="livros, km, %" maxLength={32} defaultValue={v.unit ?? goal?.unit ?? ""} error={fe.unit} />
+        </div>
+      ) : null}
+
+      {!goal && type === "milestones" ? (
         <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, ["--gap" as string]: "0.5rem" }}>
           <legend className="field-label" style={{ marginBottom: "0.35rem" }}>
             Etapas
@@ -88,7 +96,7 @@ export function GoalForm({ goal, categories, onDone }: { goal?: Goal; categories
               aria-label="Nova etapa"
               placeholder="Adicionar etapa"
               value={draft}
-              maxLength={200}
+              maxLength={180}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
