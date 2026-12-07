@@ -193,13 +193,65 @@ function greeting() {
   return 'Boa noite';
 }
 
+function ThemeMotif({ className = '' }) {
+  return (
+    <svg className={'theme-motif ' + className} viewBox="0 0 128 96" fill="none" aria-hidden="true" focusable="false">
+      <g className="motif-botanical" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 86C29 73 40 59 54 42C70 23 90 13 116 8" />
+        <path d="M30 69C13 68 7 55 10 43C24 42 37 52 30 69Z" />
+        <path d="M30 68L14 47M47 49C29 47 25 32 31 21C46 25 54 36 47 49Z" />
+        <path d="M47 49L34 26M62 34C50 22 54 8 64 2C76 12 76 25 62 34Z" />
+        <path d="M62 34L64 8M73 25C70 9 82 1 94 3C95 18 86 28 73 25Z" />
+        <path d="M73 25L90 8M82 17C84 33 98 38 110 30C107 16 96 10 82 17Z" />
+        <path d="M82 17L104 29M50 55C51 70 65 77 78 69C75 55 64 47 50 55Z" />
+        <path d="M50 55L72 67M35 65C33 80 44 91 58 86C59 72 49 62 35 65Z" />
+        <path d="M35 65L53 82M91 13C98 23 111 23 119 15" />
+        <path d="M19 81C11 87 7 91 5 95" />
+      </g>
+      <g className="motif-coquette" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M63 44C50 15 20 12 13 30C6 49 36 61 63 48Z" />
+        <path d="M65 44C78 15 108 12 115 30C122 49 92 61 65 48Z" />
+        <path d="M60 46C48 57 37 72 29 90C49 84 61 70 65 49" />
+        <path d="M68 46C80 57 91 72 99 90C79 84 67 70 63 49" />
+        <path d="M53 43C57 35 70 35 75 43L71 55C65 59 59 57 55 53Z" />
+        <path d="M13 30C23 31 33 36 39 44M115 30C105 31 95 36 89 44" />
+        <path d="M10 73C25 65 39 65 50 72M118 73C103 65 89 65 78 72" strokeDasharray="1.5 4" />
+        <circle cx="17" cy="73" r="2.2" /><circle cx="111" cy="73" r="2.2" />
+        <circle cx="64" cy="8" r="2" /><circle cx="64" cy="84" r="2" />
+      </g>
+      <g className="motif-luxury" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M64 88V10M64 88L19 24M64 88L109 24M64 88L37 14M64 88L91 14M64 88L7 47M64 88L121 47" />
+        <path d="M17 88H111M26 79H102M37 70H91M47 61H81" />
+        <path d="M64 8L73 19L64 30L55 19Z" />
+        <path d="M13 47L23 57L13 67L3 57Z" />
+        <path d="M115 47L125 57L115 67L105 57Z" />
+        <path d="M64 40L77 53L64 66L51 53Z" />
+        <path d="M27 88V77M101 88V77" />
+        <circle cx="64" cy="53" r="3" />
+      </g>
+      <g className="motif-academia" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M15 80V15H113V80H15Z" />
+        <path d="M20 75V20H108V75" />
+        <path d="M26 69C39 62 52 64 64 75C76 64 89 62 102 69V38C87 29 75 32 64 42C53 32 41 29 26 38V69Z" />
+        <path d="M64 42V75M31 43C42 39 51 43 59 49M97 43C86 39 77 43 69 49" />
+        <path d="M23 14C35 4 47 5 55 14M73 14C81 5 93 4 105 14" />
+        <path d="M64 6C58 13 58 20 64 25C70 20 70 13 64 6Z" />
+        <path d="M17 29L7 21L17 18M111 29L121 21L111 18" />
+        <path d="M31 85H97" />
+      </g>
+    </svg>
+  );
+}
+
 function Panel({ title, description, action, children, className = '' }) {
   return (
     <section className={'panel ' + className}>
+      <div className="panel-engraving" aria-hidden="true"><ThemeMotif /></div>
       {(title || action) && (
         <div className="panel-heading">
-          <div>
-            {title && <h2>{title}</h2>}
+          <div className="panel-heading-copy">
+            {title && <span className="panel-kicker" aria-hidden="true"></span>}
+            {title && <div className="panel-heading-title"><ThemeMotif className="panel-title-motif" /><h2>{title}</h2></div>}
             {description && <p>{description}</p>}
           </div>
           {action}
@@ -213,7 +265,7 @@ function Panel({ title, description, action, children, className = '' }) {
 function EmptyState({ title, message }) {
   return (
     <div className="empty-state">
-      <span className="empty-mark">✳</span>
+      <span className="empty-mark"><ThemeMotif /></span>
       <strong>{title}</strong>
       <p>{message}</p>
     </div>
