@@ -5925,3 +5925,26 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   }
   .mobile-designed-screen.theme-botanical .scene-botanical { opacity:1 !important; }
 }
+
+
+/* Luxury gold text and controls keep readable contrast on white. */
+.theme-luxury,
+.mobile-designed-screen.theme-luxury {
+  --accent:#8a6215;
+}
+.theme-luxury .page-heading .eyebrow,
+.theme-luxury .mobile-page-header .brand-mark {
+  color:#8a6215 !important;
+}
+.theme-luxury .button-primary,
+.theme-luxury .finance-submit,
+.theme-luxury .text-button.primary {
+  background:linear-gradient(135deg,#805a12,#946b18) !important;
+  border-color:#805a12 !important;
+  color:#ffffff !important;
+}
+.theme-luxury .mobile-radial-item.radial-add > span {
+  background:linear-gradient(135deg,#805a12,#946b18) !important;
+  border-color:#805a12 !important;
+  color:#ffffff !important;
+}
