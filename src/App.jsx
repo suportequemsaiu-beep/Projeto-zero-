@@ -62,6 +62,22 @@ function formatDate(value, options = { day: '2-digit', month: 'short' }) {
   return new Intl.DateTimeFormat('pt-BR', options).format(date);
 }
 
+function toLocalIsoDate(date) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
+
+function shiftIsoDate(value, days) {
+  const date = new Date(value + 'T12:00:00');
+  date.setDate(date.getDate() + days);
+  return toLocalIsoDate(date);
+}
+
+function getAgendaWeekStart(value) {
+  const date = new Date(value + 'T12:00:00');
+  date.setDate(date.getDate() - date.getDay());
+  return toLocalIsoDate(date);
+}
+
 function formatMoney(value) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value) || 0);
 }
@@ -307,6 +323,24 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedLabel, setSavedLabel] = useState('Salvo neste aparelho');
   const [selectedDate, setSelectedDate] = useState(TODAY);
+  const [agendaWeekStart, setAgendaWeekStart] = useState(() => getAgendaWeekStart(TODAY));
+  const agendaDays = useMemo(() => {
+    const weekdayFormatter = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' });
+    return Array.from({ length: 7 }, (_, index) => {
+      const iso = shiftIsoDate(agendaWeekStart, index);
+      const date = new Date(iso + 'T12:00:00');
+      return { iso, weekday: weekdayFormatter.format(date).replace('.', ''), day: date.getDate() };
+    });
+  }, [agendaWeekStart]);
+  const agendaWeekLabel = useMemo(() => {
+    const end = shiftIsoDate(agendaWeekStart, 6);
+    const startDate = new Date(agendaWeekStart + 'T12:00:00');
+    const endDate = new Date(end + 'T12:00:00');
+    const sameMonth = startDate.getMonth() === endDate.getMonth() && startDate.getFullYear() === endDate.getFullYear();
+    const startLabel = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: sameMonth ? undefined : 'short' }).format(startDate);
+    const endLabel = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(endDate);
+    return startLabel + ' – ' + endLabel;
+  }, [agendaWeekStart]);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [taskPriority, setTaskPriority] = useState('normal');
   const [taskCategory, setTaskCategory] = useState('Pessoal');
@@ -708,17 +742,29 @@ function App() {
     </>
   );
 
+  const changeAgendaDate = (value) => {
+    if (!value) return;
+    setSelectedDate(value);
+    const nextWeekStart = getAgendaWeekStart(value);
+    if (nextWeekStart !== agendaWeekStart) setAgendaWeekStart(nextWeekStart);
+  };
+
+  const moveAgendaWeek = (offset) => {
+    const nextWeekStart = shiftIsoDate(agendaWeekStart, offset * 7);
+    setAgendaWeekStart(nextWeekStart);
+    setSelectedDate(shiftIsoDate(selectedDate, offset * 7));
+  };
+
   const renderAgenda = () => {
     const dayEvents = data.events.filter((item) => item.date === selectedDate)
       .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-    const agendaDays = Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(selectedDate + 'T12:00:00');
-      date.setDate(date.getDate() + index - 3);
-      const iso = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
-      return { iso, weekday: new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(date).replace('.', ''), day: date.getDate() };
-    });
     return (
       <>
+        <div className="agenda-week-toolbar">
+          <button type="button" onClick={() => moveAgendaWeek(-1)} aria-label="Semana anterior">‹</button>
+          <strong>{agendaWeekLabel}</strong>
+          <button type="button" onClick={() => moveAgendaWeek(1)} aria-label="Próxima semana">›</button>
+        </div>
         <div className="agenda-date-rail" aria-label="Escolher dia da agenda">
           {agendaDays.map((day) => (
             <button type="button" key={day.iso} className={selectedDate === day.iso ? 'selected' : ''} aria-pressed={selectedDate === day.iso} onClick={() => setSelectedDate(day.iso)}>
@@ -730,7 +776,7 @@ function App() {
           <form className="entry-form" onSubmit={addEvent}>
             <Field label="O que está marcado?"><input name="title" placeholder="Ex.: Consulta, aula, reunião..." required /></Field>
             <div className="agenda-date-time-fields">
-              <Field label="Data"><input name="date" type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} required /></Field>
+              <Field label="Data"><input name="date" type="date" value={selectedDate} onChange={(event) => changeAgendaDate(event.target.value)} required /></Field>
               <Field label="Horário"><input name="time" type="time" /></Field>
             </div>
             <Field label="Local (opcional)"><input name="location" placeholder="Onde será?" /></Field>
@@ -738,7 +784,7 @@ function App() {
           </form>
         </Panel>
         <Panel title="Seus compromissos" description="Toque em um dia para ver o que está marcado." className="mobile-agenda-list"
-          action={<Field label="Data selecionada"><input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} /></Field>}>
+          action={<Field label="Data selecionada"><input type="date" value={selectedDate} onChange={(event) => changeAgendaDate(event.target.value)} /></Field>}>
           {dayEvents.length === 0 ? <EmptyState title="Nenhum compromisso nesta data" message="Use o formulário acima para adicionar um." /> : (
             <div className="item-list">
               {dayEvents.map((item) => (
@@ -1280,38 +1326,8 @@ function App() {
     }
   };
 
-  return (
-    <div className={'app-shell theme-' + data.theme + ' mobile-designed-screen' + (activeView === 'finance' ? ' finance-screen' : '')}>
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark"><span>Z</span></div>
-          <div><strong>Projeto Zero</strong><small>organize seu mundo</small></div>
-        </div>
-        <div className="sidebar-label">ESPAÇO PESSOAL</div>
-        <nav className="main-nav" aria-label="Navegação principal">
-          {NAV_ITEMS.map((item) => (
-            <button type="button" key={item.id} className={'nav-item ' + (activeView === item.id ? 'active' : '')} onClick={() => setActiveView(item.id)}>
-              <span className="nav-icon">{item.icon}</span><span>{item.label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <span className="local-indicator"></span>
-          <div><strong>{savedLabel}</strong><small>modo de teste pessoal</small></div>
-        </div>
-      </aside>
-
-      <main className="main-content">
-        <header className="finance-mobile-header mobile-page-header">
-          <button type="button" className="finance-mobile-back" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Abrir menu">☰</button>
-          <div className="finance-mobile-brand">
-            <span className="brand-mark">Z</span>
-            <span><strong>Projeto Zero</strong><small>{currentNav.label}</small></span>
-          </div>
-          <button type="button" className="finance-mobile-home" onClick={() => setActiveView('overview')} aria-label="Início">⌂</button>
-        </header>
-        <div className="theme-atmosphere" aria-hidden="true">
-          <svg className="theme-scenery-art" viewBox="0 0 390 844" preserveAspectRatio="none" focusable="false">
+  const themeScenery = useMemo(() => (
+    <svg className="theme-scenery-art" viewBox="0 0 390 844" preserveAspectRatio="none" focusable="false">
             <defs>
               <symbol id="scene-leaf" viewBox="-35 -50 70 90">
                 <path d="M0 0C-19-10-31-28-30-47C-10-42 1-24 0 0Z"/>
@@ -1409,7 +1425,40 @@ function App() {
               <path className="academia-book" d="M8 378H51V433H8ZM12 384H47M12 392H47M12 400H47M12 408H47M12 416H47M339 386H382V441H339ZM343 392H378M343 400H378M343 408H378M343 416H378M343 424H378"/>
               <path className="academia-seal" d="M195 27L204 38L195 49L186 38Z M195 795L204 806L195 817L186 806Z"/>
             </g>
-          </svg>
+  ), [data.theme]);
+
+  return (
+    <div className={'app-shell theme-' + data.theme + ' mobile-designed-screen' + (activeView === 'finance' ? ' finance-screen' : '')}>
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-mark"><span>Z</span></div>
+          <div><strong>Projeto Zero</strong><small>organize seu mundo</small></div>
+        </div>
+        <div className="sidebar-label">ESPAÇO PESSOAL</div>
+        <nav className="main-nav" aria-label="Navegação principal">
+          {NAV_ITEMS.map((item) => (
+            <button type="button" key={item.id} className={'nav-item ' + (activeView === item.id ? 'active' : '')} onClick={() => setActiveView(item.id)}>
+              <span className="nav-icon">{item.icon}</span><span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <span className="local-indicator"></span>
+          <div><strong>{savedLabel}</strong><small>modo de teste pessoal</small></div>
+        </div>
+      </aside>
+
+      <main className="main-content">
+        <header className="finance-mobile-header mobile-page-header">
+          <button type="button" className="finance-mobile-back" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Abrir menu">☰</button>
+          <div className="finance-mobile-brand">
+            <span className="brand-mark">Z</span>
+            <span><strong>Projeto Zero</strong><small>{currentNav.label}</small></span>
+          </div>
+          <button type="button" className="finance-mobile-home" onClick={() => setActiveView('overview')} aria-label="Início">⌂</button>
+        </header>
+        <div className="theme-atmosphere" aria-hidden="true">
+          {themeScenery}    </svg>
           <span className="atmosphere-leaf leaf-one">❧</span>
           <span className="atmosphere-leaf leaf-two">❦</span>
           <span className="atmosphere-leaf leaf-three">❧</span>
