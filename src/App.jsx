@@ -115,6 +115,7 @@ function FormButton({ children = 'Adicionar' }) {
 
 function App() {
   const [data, setData] = useState(readStoredData);
+  const [clock, setClock] = useState(() => new Date());
   const [activeView, setActiveView] = useState('overview');
   const [savedLabel, setSavedLabel] = useState('Salvo neste aparelho');
   const [selectedDate, setSelectedDate] = useState(TODAY);
@@ -124,6 +125,11 @@ function App() {
   const [isInstalled, setIsInstalled] = useState(
     typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches
   );
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(new Date()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     try {
@@ -369,7 +375,7 @@ function App() {
           <span className="eyebrow">SEU ESPAÇO, NO SEU RITMO</span>
           <h2>{greeting()}.</h2>
           <p>Um lugar para organizar o que importa, sem complicar.</p>
-          <span className="welcome-date">{new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</span>
+          <span className="welcome-date">{new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(clock)} <span className="welcome-time">· {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(clock)}</span></span>
         </div>
         <div className="welcome-art" aria-hidden="true">
           <span className="art-circle art-circle-one"></span>
