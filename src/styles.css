@@ -5552,3 +5552,376 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     border-color:#c6a04f !important;
   }
 }
+
+
+/* =========================================================
+   DISTINCT THEME PALETTES — visible colour identity on every
+   section, not only the welcome card.
+   ========================================================= */
+
+/* LUXURY: clean white stationery with unmistakable gold trim. */
+.theme-luxury {
+  --page:#ffffff;
+  --surface:#ffffff;
+  --surface-soft:#ffffff;
+  --text:#37342d;
+  --muted:#665b49;
+  --line:#bd9138;
+  --accent:#a77718;
+  --accent-contrast:#ffffff;
+  --highlight:#c99b35;
+  --soft-accent:#fff5dc;
+}
+.theme-luxury .theme-atmosphere {
+  background:
+    radial-gradient(ellipse at 4% 22%,rgba(202,158,59,.14),transparent 28%),
+    radial-gradient(ellipse at 96% 72%,rgba(202,158,59,.13),transparent 30%),
+    repeating-linear-gradient(0deg,transparent 0 41px,rgba(174,127,31,.065) 41px 42px),
+    linear-gradient(180deg,#ffffff 0%,#ffffff 100%) !important;
+}
+.theme-luxury .main-content {
+  background-color:#ffffff;
+  background-image:
+    linear-gradient(rgba(174,127,31,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(174,127,31,.035) 1px,transparent 1px) !important;
+  background-size:100% 44px,44px 100%;
+}
+.theme-luxury .scene-luxury {
+  opacity:1 !important;
+  stroke:#a9771b !important;
+  stroke-width:1.8 !important;
+}
+.theme-luxury .scene-luxury .luxury-frame,
+.theme-luxury .scene-luxury .luxury-double-frame {
+  stroke:#b98b2f !important;
+  stroke-width:1.7 !important;
+  opacity:1 !important;
+}
+.theme-luxury .scene-luxury use[href="#scene-fan"] {
+  fill:#d5ae55 !important;
+  fill-opacity:.28 !important;
+  stroke:#9f741f !important;
+  stroke-width:2 !important;
+}
+.theme-luxury .scene-luxury .luxury-ray {
+  stroke:#af8126 !important;
+  stroke-width:1.8 !important;
+  opacity:.95 !important;
+}
+.theme-luxury .scene-luxury .luxury-diamond {
+  fill:#fffefa !important;
+  stroke:#a77718 !important;
+  stroke-width:2.2 !important;
+}
+.theme-luxury .welcome-card,
+.theme-luxury .stat-card,
+.theme-luxury .panel,
+.theme-luxury .habit-card,
+.theme-luxury .goal-card,
+.theme-luxury .note-card,
+.theme-luxury .task-card {
+  background:#ffffff !important;
+  border-color:#bd9138 !important;
+}
+.theme-luxury .welcome-card {
+  border-width:2px !important;
+  box-shadow:inset 0 0 0 3px rgba(191,148,55,.2),inset 0 0 0 6px #fff,0 7px 20px rgba(142,105,31,.065) !important;
+}
+.theme-luxury .stat-card {
+  border:1.5px solid #c29a46 !important;
+  border-top:3px solid #b18228 !important;
+  box-shadow:inset 0 0 0 2px rgba(195,151,57,.09),0 4px 14px rgba(122,91,32,.045) !important;
+}
+.theme-luxury .panel,
+.theme-luxury .habit-card,
+.theme-luxury .goal-card,
+.theme-luxury .note-card,
+.theme-luxury .task-card {
+  border:1.5px solid #c29a46 !important;
+  box-shadow:inset 0 0 0 2px rgba(195,151,57,.09),0 4px 14px rgba(122,91,32,.045) !important;
+}
+.theme-luxury .panel-heading {
+  border-bottom:1px solid rgba(174,127,31,.48) !important;
+}
+.theme-luxury .page-heading .eyebrow,
+.theme-luxury .panel-heading::before,
+.theme-luxury .panel-heading::after,
+.theme-luxury .page-heading::after {
+  color:#966a16 !important;
+}
+.theme-luxury .button-primary,
+.theme-luxury .finance-submit,
+.theme-luxury .text-button.primary {
+  background:linear-gradient(135deg,#a87920,#c89c3b) !important;
+  color:#ffffff !important;
+  border-color:#a87920 !important;
+}
+.theme-luxury .mobile-page-header,
+.theme-luxury .mobile-app-bottom-nav,
+.theme-luxury .finance-mobile-bottom-nav {
+  background:#ffffff !important;
+  border-color:#c29a46 !important;
+}
+.theme-luxury .field input,
+.theme-luxury .field select,
+.theme-luxury .field textarea {
+  background:#ffffff !important;
+  border-color:#c29a46 !important;
+}
+@media (max-width:760px) {
+  .mobile-designed-screen.theme-luxury {
+    --page:#ffffff;
+    --surface:#ffffff;
+    --surface-soft:#ffffff;
+    --line:#bd9138;
+    --accent:#a77718;
+    --accent-contrast:#ffffff;
+    --highlight:#c99b35;
+    --soft-accent:#fff5dc;
+    background:#ffffff !important;
+  }
+  .mobile-designed-screen.theme-luxury .theme-atmosphere {
+    background:
+      radial-gradient(ellipse at 0% 22%,rgba(202,158,59,.15),transparent 30%),
+      radial-gradient(ellipse at 100% 72%,rgba(202,158,59,.14),transparent 32%),
+      repeating-linear-gradient(0deg,transparent 0 43px,rgba(174,127,31,.07) 43px 44px),
+      linear-gradient(180deg,#ffffff 0%,#ffffff 100%) !important;
+  }
+  .mobile-designed-screen.theme-luxury .welcome-card,
+  .mobile-designed-screen.theme-luxury .stat-card,
+  .mobile-designed-screen.theme-luxury .panel,
+  .mobile-designed-screen.theme-luxury .habit-card,
+  .mobile-designed-screen.theme-luxury .goal-card,
+  .mobile-designed-screen.theme-luxury .note-card,
+  .mobile-designed-screen.theme-luxury .task-card {
+    background:#ffffff !important;
+    border-color:#bd9138 !important;
+  }
+}
+
+/* COQUETTE: rose-pink paper, visible blush surfaces and satin details. */
+.theme-coquette {
+  --page:#f3d7e1;
+  --surface:#f9e6ed;
+  --surface-soft:#f1d0dc;
+  --text:#60364a;
+  --muted:#87566b;
+  --line:#d79bb2;
+  --accent:#9d3f65;
+  --accent-contrast:#fff8fb;
+  --highlight:#ca7898;
+  --soft-accent:#efc0d1;
+}
+.theme-coquette .theme-atmosphere {
+  background:
+    radial-gradient(circle,rgba(174,73,111,.12) 1.2px,transparent 2px) 0 0/14px 14px,
+    radial-gradient(ellipse at 12% 16%,rgba(213,123,157,.22),transparent 31%),
+    radial-gradient(ellipse at 88% 80%,rgba(202,105,146,.18),transparent 34%),
+    linear-gradient(145deg,#f3d0dd 0%,#edbfd0 48%,#f7dce5 100%) !important;
+}
+.theme-coquette .main-content { background-color:#f3d7e1; }
+.theme-coquette .panel,
+.theme-coquette .stat-card,
+.theme-coquette .habit-card,
+.theme-coquette .goal-card,
+.theme-coquette .note-card,
+.theme-coquette .task-card {
+  background:linear-gradient(145deg,#fbeaf0 0%,#f4d8e3 100%) !important;
+  border-color:#d79bb2 !important;
+  box-shadow:0 5px 17px rgba(145,76,100,.09),inset 0 0 0 2px rgba(226,170,190,.12) !important;
+}
+.theme-coquette .panel { border-top:2px solid #cb7f9c !important; }
+.theme-coquette .panel-heading { border-bottom-color:rgba(174,73,111,.32) !important; }
+.theme-coquette .welcome-card {
+  background:linear-gradient(118deg,#87455e 0%,#a84f73 56%,#c76f94 100%) !important;
+}
+.theme-coquette .field input,
+.theme-coquette .field select,
+.theme-coquette .field textarea {
+  background:#fff0f4 !important;
+  border-color:#d79bb2 !important;
+  color:#60364a !important;
+}
+.theme-coquette .mobile-page-header,
+.theme-coquette .mobile-app-bottom-nav,
+.theme-coquette .finance-mobile-bottom-nav {
+  background:rgba(247,220,230,.97) !important;
+  border-color:#d79bb2 !important;
+}
+.theme-coquette .nav-item.active,
+.theme-coquette .mobile-app-bottom-nav > button.active {
+  background:#edbfd0 !important;
+  color:#823a59 !important;
+}
+.theme-coquette .scene-coquette {
+  opacity:1 !important;
+  stroke:#b95e82 !important;
+}
+.theme-coquette .scene-coquette .lace-line,
+.theme-coquette .scene-coquette .lace-scallop {
+  stroke:#b85b80 !important;
+  opacity:.92 !important;
+}
+.theme-coquette .scene-coquette use[href="#scene-bow"] {
+  fill:#df9fb6 !important;
+  fill-opacity:.5 !important;
+  stroke:#a84d70 !important;
+  stroke-width:2.2 !important;
+}
+.theme-coquette .scene-coquette use[href="#scene-heart"] {
+  fill:#e6a5bb !important;
+  fill-opacity:.52 !important;
+  stroke:#b45a7c !important;
+}
+@media (max-width:760px) {
+  .mobile-designed-screen.theme-coquette {
+    --page:#f3d7e1;
+    --surface:#f9e6ed;
+    --surface-soft:#f1d0dc;
+    --text:#60364a;
+    --muted:#87566b;
+    --line:#d79bb2;
+    --accent:#9d3f65;
+    --accent-contrast:#fff8fb;
+    --highlight:#ca7898;
+    --soft-accent:#efc0d1;
+    background:#f3d7e1 !important;
+  }
+  .mobile-designed-screen.theme-coquette .theme-atmosphere {
+    background:
+      radial-gradient(circle,rgba(174,73,111,.12) 1.2px,transparent 2px) 0 0/14px 14px,
+      radial-gradient(ellipse at 12% 16%,rgba(213,123,157,.22),transparent 31%),
+      radial-gradient(ellipse at 88% 80%,rgba(202,105,146,.18),transparent 34%),
+      linear-gradient(145deg,#f3d0dd 0%,#edbfd0 48%,#f7dce5 100%) !important;
+  }
+  .mobile-designed-screen.theme-coquette .panel,
+  .mobile-designed-screen.theme-coquette .stat-card,
+  .mobile-designed-screen.theme-coquette .habit-card,
+  .mobile-designed-screen.theme-coquette .goal-card,
+  .mobile-designed-screen.theme-coquette .note-card,
+  .mobile-designed-screen.theme-coquette .task-card {
+    background:linear-gradient(145deg,#fbeaf0 0%,#f4d8e3 100%) !important;
+    border-color:#d79bb2 !important;
+  }
+  .mobile-designed-screen.theme-coquette .mobile-page-header,
+  .mobile-designed-screen.theme-coquette .mobile-app-bottom-nav,
+  .mobile-designed-screen.theme-coquette .finance-mobile-bottom-nav {
+    background:rgba(247,220,230,.98) !important;
+    border-color:#d79bb2 !important;
+  }
+  .mobile-designed-screen.theme-coquette .scene-coquette { opacity:1 !important; }
+}
+
+/* BOTANICAL: visible herbarium sage, leaf-green paper and illustrated foliage. */
+.theme-botanical {
+  --page:#e2eadb;
+  --surface:#edf4e7;
+  --surface-soft:#dfe9d8;
+  --text:#304634;
+  --muted:#60795f;
+  --line:#a9c09e;
+  --accent:#3e6245;
+  --accent-contrast:#f9fff4;
+  --highlight:#789862;
+  --soft-accent:#d4e4cc;
+}
+.theme-botanical .theme-atmosphere {
+  background:
+    radial-gradient(ellipse at 5% 15%,rgba(82,124,76,.27),transparent 30%),
+    radial-gradient(ellipse at 95% 82%,rgba(100,142,91,.25),transparent 34%),
+    radial-gradient(circle,rgba(74,111,70,.09) 1px,transparent 2px) 0 0/15px 15px,
+    linear-gradient(145deg,#dce8d6 0%,#d0e0cd 52%,#e5ecd9 100%) !important;
+}
+.theme-botanical .main-content { background-color:#e2eadb; }
+.theme-botanical .panel,
+.theme-botanical .stat-card,
+.theme-botanical .habit-card,
+.theme-botanical .goal-card,
+.theme-botanical .note-card,
+.theme-botanical .task-card {
+  background:linear-gradient(145deg,#edf4e7 0%,#e0eadb 100%) !important;
+  border-color:#a9c09e !important;
+  box-shadow:0 5px 16px rgba(54,77,49,.09),inset 0 0 0 2px rgba(95,132,80,.1) !important;
+}
+.theme-botanical .panel { border-top:2px solid #78966c !important; }
+.theme-botanical .panel-heading { border-bottom-color:rgba(72,111,69,.34) !important; }
+.theme-botanical .field input,
+.theme-botanical .field select,
+.theme-botanical .field textarea {
+  background:#f2f7ec !important;
+  border-color:#a9c09e !important;
+  color:#304634 !important;
+}
+.theme-botanical .mobile-page-header,
+.theme-botanical .mobile-app-bottom-nav,
+.theme-botanical .finance-mobile-bottom-nav {
+  background:rgba(226,236,218,.97) !important;
+  border-color:#9fb794 !important;
+}
+.theme-botanical .nav-item.active,
+.theme-botanical .mobile-app-bottom-nav > button.active {
+  background:#d1e1c8 !important;
+  color:#34563a !important;
+}
+.theme-botanical .scene-botanical {
+  opacity:1 !important;
+  stroke:#54784d !important;
+  stroke-width:1.6 !important;
+}
+.theme-botanical .scene-botanical .botanical-stem {
+  stroke:#557b50 !important;
+  stroke-width:2.5 !important;
+}
+.theme-botanical .scene-botanical use {
+  fill:#91b181 !important;
+  fill-opacity:.55 !important;
+  stroke:#52784b !important;
+  stroke-width:1.5 !important;
+}
+.theme-botanical .scene-botanical .leaf-vein {
+  stroke:#456d46 !important;
+  stroke-width:1.15 !important;
+  opacity:.95 !important;
+}
+.theme-botanical .scene-botanical .botanical-berry {
+  fill:#829b60 !important;
+  stroke:#4e7048 !important;
+}
+@media (max-width:760px) {
+  .mobile-designed-screen.theme-botanical {
+    --page:#e2eadb;
+    --surface:#edf4e7;
+    --surface-soft:#dfe9d8;
+    --text:#304634;
+    --muted:#60795f;
+    --line:#a9c09e;
+    --accent:#3e6245;
+    --accent-contrast:#f9fff4;
+    --highlight:#789862;
+    --soft-accent:#d4e4cc;
+    background:#e2eadb !important;
+  }
+  .mobile-designed-screen.theme-botanical .theme-atmosphere {
+    background:
+      radial-gradient(ellipse at 5% 15%,rgba(82,124,76,.27),transparent 30%),
+      radial-gradient(ellipse at 95% 82%,rgba(100,142,91,.25),transparent 34%),
+      radial-gradient(circle,rgba(74,111,70,.09) 1px,transparent 2px) 0 0/15px 15px,
+      linear-gradient(145deg,#dce8d6 0%,#d0e0cd 52%,#e5ecd9 100%) !important;
+  }
+  .mobile-designed-screen.theme-botanical .panel,
+  .mobile-designed-screen.theme-botanical .stat-card,
+  .mobile-designed-screen.theme-botanical .habit-card,
+  .mobile-designed-screen.theme-botanical .goal-card,
+  .mobile-designed-screen.theme-botanical .note-card,
+  .mobile-designed-screen.theme-botanical .task-card {
+    background:linear-gradient(145deg,#edf4e7 0%,#e0eadb 100%) !important;
+    border-color:#a9c09e !important;
+  }
+  .mobile-designed-screen.theme-botanical .mobile-page-header,
+  .mobile-designed-screen.theme-botanical .mobile-app-bottom-nav,
+  .mobile-designed-screen.theme-botanical .finance-mobile-bottom-nav {
+    background:rgba(226,236,218,.98) !important;
+    border-color:#9fb794 !important;
+  }
+  .mobile-designed-screen.theme-botanical .scene-botanical { opacity:1 !important; }
+}
