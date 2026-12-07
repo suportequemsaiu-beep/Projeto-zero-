@@ -304,6 +304,7 @@ function App() {
   const [data, setData] = useState(readStoredData);
   const [clock, setClock] = useState(() => new Date());
   const [activeView, setActiveView] = useState('overview');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedLabel, setSavedLabel] = useState('Salvo neste aparelho');
   const [selectedDate, setSelectedDate] = useState(TODAY);
   const [habitFrequency, setHabitFrequency] = useState('Diário');
@@ -1245,7 +1246,7 @@ function App() {
   };
 
   return (
-    <div className={'app-shell theme-' + data.theme + (activeView === 'finance' ? ' finance-screen' : '')}>
+    <div className={'app-shell theme-' + data.theme + ' mobile-designed-screen' + (activeView === 'finance' ? ' finance-screen' : '')}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark"><span>Z</span></div>
@@ -1266,8 +1267,8 @@ function App() {
       </aside>
 
       <main className="main-content">
-        <header className="finance-mobile-header">
-          <button type="button" className="finance-mobile-back" onClick={() => setActiveView('overview')} aria-label="Voltar">‹</button>
+        <header className="finance-mobile-header mobile-page-header">
+          <button type="button" className="finance-mobile-back" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Abrir menu">☰</button>
           <div className="finance-mobile-brand">
             <span className="brand-mark">Z</span>
             <span><strong>Projeto Zero</strong><small>Organize seu mundo</small></span>
@@ -1275,6 +1276,13 @@ function App() {
           <button type="button" className="finance-mobile-home" onClick={() => setActiveView('overview')} aria-label="Início">⌂</button>
         </header>
         <div className="theme-atmosphere" aria-hidden="true">
+          <svg className="botanical-branch-art" viewBox="0 0 390 844" preserveAspectRatio="none" focusable="false">
+            <defs><g id="botanical-leaf"><path d="M0 0 C-18 -12 -31 -28 -32 -45 C-12 -42 2 -25 0 0Z"/><path d="M0 0 C18 -13 32 -28 34 -45 C13 -42 -2 -25 0 0Z"/><path d="M0 0 C-14 8 -25 22 -24 35 C-8 31 1 17 0 0Z"/><path d="M0 0 C15 8 27 22 25 35 C9 31 -1 17 0 0Z"/></g></defs>
+            <g className="branch branch-left"><path className="branch-stem" d="M-14 5 C38 94 13 160 72 244 S39 390 91 480 S51 637 108 835"/><use href="#botanical-leaf" x="27" y="75" transform="rotate(-35 27 75)"/><use href="#botanical-leaf" x="43" y="128" transform="rotate(28 43 128)"/><use href="#botanical-leaf" x="35" y="195" transform="rotate(-42 35 195)"/><use href="#botanical-leaf" x="66" y="270" transform="rotate(36 66 270)"/><use href="#botanical-leaf" x="54" y="346" transform="rotate(-38 54 346)"/><use href="#botanical-leaf" x="81" y="427" transform="rotate(32 81 427)"/><use href="#botanical-leaf" x="66" y="516" transform="rotate(-40 66 516)"/><use href="#botanical-leaf" x="94" y="605" transform="rotate(33 94 605)"/><use href="#botanical-leaf" x="77" y="704" transform="rotate(-37 77 704)"/></g>
+            <g className="branch branch-right"><path className="branch-stem" d="M408 28 C344 104 378 190 316 278 S359 429 300 518 S351 680 278 848"/><use href="#botanical-leaf" x="359" y="94" transform="rotate(38 359 94)"/><use href="#botanical-leaf" x="340" y="163" transform="rotate(-30 340 163)"/><use href="#botanical-leaf" x="331" y="245" transform="rotate(40 331 245)"/><use href="#botanical-leaf" x="304" y="333" transform="rotate(-34 304 333)"/><use href="#botanical-leaf" x="322" y="414" transform="rotate(38 322 414)"/><use href="#botanical-leaf" x="286" y="505" transform="rotate(-35 286 505)"/><use href="#botanical-leaf" x="306" y="600" transform="rotate(39 306 600)"/><use href="#botanical-leaf" x="274" y="700" transform="rotate(-36 274 700)"/></g>
+            <g className="branch-sprig"><path className="branch-stem" d="M105 8 C138 42 161 56 199 70"/><use href="#botanical-leaf" x="132" y="33" transform="rotate(-40 132 33)"/><use href="#botanical-leaf" x="159" y="49" transform="rotate(38 159 49)"/><use href="#botanical-leaf" x="184" y="64" transform="rotate(-35 184 64)"/></g>
+            <g className="branch-sprig"><path className="branch-stem" d="M288 842 C256 808 235 791 201 775"/><use href="#botanical-leaf" x="263" y="815" transform="rotate(35 263 815)"/><use href="#botanical-leaf" x="238" y="795" transform="rotate(-40 238 795)"/><use href="#botanical-leaf" x="216" y="780" transform="rotate(33 216 780)"/></g>
+          </svg>
           <span className="atmosphere-leaf leaf-one">❧</span>
           <span className="atmosphere-leaf leaf-two">❦</span>
           <span className="atmosphere-leaf leaf-three">❧</span>
@@ -1303,12 +1311,16 @@ function App() {
           {renderView()}
         </div>
         <footer className="app-footer"><span>Projeto Zero · versão de teste pessoal</span><span>Seus dados ficam neste aparelho</span></footer>
+        {mobileMenuOpen && <div className="mobile-menu-drawer" role="dialog" aria-label="Todas as seções">
+          <div className="mobile-menu-title"><strong>Seu espaço</strong><button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Fechar menu">×</button></div>
+          {NAV_ITEMS.map((item) => <button type="button" key={item.id} className={activeView === item.id ? 'active' : ''} onClick={() => { setActiveView(item.id); setMobileMenuOpen(false); }}><span>{item.icon}</span>{item.label}<span className="mobile-menu-arrow">›</span></button>)}
+        </div>}
         <nav className="finance-mobile-bottom-nav" aria-label="Navegação do celular">
           <button type="button" onClick={() => setActiveView('agenda')} aria-label="Agenda"><span>▦</span><small>Agenda</small></button>
           <button type="button" onClick={() => setActiveView('tasks')} aria-label="Tarefas"><span>✓</span><small>Tarefas</small></button>
-          <button type="button" className="finance-mobile-add" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Novo lançamento"><span>＋</span></button>
-          <button type="button" onClick={() => setActiveView('overview')} aria-label="Estatísticas"><span>▥</span><small>Estatísticas</small></button>
-          <button type="button" onClick={() => setActiveView('appearance')} aria-label="Configurações"><span>⚙</span><small>Configurações</small></button>
+          <button type="button" className="finance-mobile-add" onClick={() => setActiveView('finance')} aria-label="Novo lançamento"><span>＋</span></button>
+          <button type="button" onClick={() => setActiveView('overview')} aria-label="Visão geral"><span>▥</span><small>Resumo</small></button>
+          <button type="button" onClick={() => setActiveView('appearance')} aria-label="Configurações"><span>⚙</span><small>Temas</small></button>
         </nav>
       </main>
     </div>
