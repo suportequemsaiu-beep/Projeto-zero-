@@ -4893,3 +4893,232 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     background:linear-gradient(118deg,#87455e 0%,#93536e 58%,#9a5670 100%) !important;
   }
 }
+
+
+/* =========================================================
+   MOBILE RADIAL "MORE" MENU — replaces the old fifth tab.
+   The five quick destinations rise in an arc around the
+   central launcher; Goals now occupies the fifth nav slot.
+   ========================================================= */
+@media (max-width:760px) {
+  .mobile-designed-screen .finance-mobile-bottom-nav {
+    z-index:40;
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.radial-menu-trigger {
+    position:relative;
+    z-index:41;
+    border:3px double color-mix(in srgb,var(--highlight) 76%,var(--surface));
+    background:linear-gradient(140deg,var(--accent),color-mix(in srgb,var(--accent) 72%,var(--highlight)));
+    color:var(--accent-contrast);
+    box-shadow:0 4px 13px rgba(40,35,25,.2);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .22s ease;
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.radial-menu-trigger > span {
+    display:grid;
+    place-items:center;
+    width:100%;
+    height:29px;
+    font:300 29px/1 'DM Sans',sans-serif;
+    transition:transform .28s cubic-bezier(.2,.8,.2,1);
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.radial-menu-trigger > small {
+    color:inherit;
+    font-size:7px;
+    font-weight:700;
+    letter-spacing:.035em;
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.radial-menu-trigger.is-open {
+    transform:rotate(45deg);
+    box-shadow:0 5px 17px rgba(40,35,25,.25);
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.radial-menu-trigger.is-open > small {
+    transform:rotate(-45deg);
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button:not(.radial-menu-trigger).active {
+    color:var(--accent);
+    background:var(--soft-accent);
+    font-weight:700;
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button:not(.radial-menu-trigger).active > span {
+    color:var(--accent);
+  }
+
+  .mobile-radial-backdrop {
+    position:fixed;
+    z-index:38;
+    inset:0;
+    width:100%;
+    height:100%;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:rgba(22,20,18,.16);
+    backdrop-filter:blur(2px);
+    -webkit-backdrop-filter:blur(2px);
+    opacity:1;
+    cursor:default;
+    animation:radial-backdrop-in .2s ease both;
+  }
+  .mobile-radial-menu {
+    position:fixed;
+    z-index:46;
+    left:50%;
+    bottom:calc(72px + env(safe-area-inset-bottom));
+    width:min(340px,calc(100vw - 20px));
+    height:164px;
+    transform:translateX(-50%);
+    pointer-events:none;
+  }
+  .mobile-radial-item {
+    position:absolute;
+    display:grid;
+    grid-template-rows:43px auto;
+    justify-items:center;
+    align-content:start;
+    gap:3px;
+    width:64px;
+    min-width:0;
+    min-height:62px;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    color:var(--text);
+    opacity:0;
+    pointer-events:none;
+    transform:translateY(46px) scale(.58);
+    transform-origin:center bottom;
+    transition:
+      opacity .2s ease,
+      transform .34s cubic-bezier(.18,.86,.32,1.22);
+    transition-delay:0s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mobile-radial-item > span {
+    display:grid;
+    place-items:center;
+    width:42px;
+    height:42px;
+    border:1px solid color-mix(in srgb,var(--highlight) 72%,var(--line));
+    border-radius:50%;
+    background:color-mix(in srgb,var(--surface) 96%,transparent);
+    color:var(--accent);
+    box-shadow:0 4px 13px rgba(35,30,20,.16),inset 0 0 0 2px color-mix(in srgb,var(--highlight) 14%,transparent);
+    font-size:19px;
+    line-height:1;
+  }
+  .mobile-radial-item > small {
+    display:block;
+    max-width:72px;
+    padding:3px 5px;
+    border:1px solid color-mix(in srgb,var(--line) 80%,transparent);
+    border-radius:8px;
+    background:color-mix(in srgb,var(--surface) 96%,transparent);
+    color:var(--text);
+    box-shadow:0 2px 7px rgba(30,25,20,.08);
+    font-size:7px;
+    font-weight:700;
+    line-height:1.15;
+    white-space:nowrap;
+  }
+  .mobile-radial-menu.is-open {
+    pointer-events:none;
+  }
+  .mobile-radial-menu.is-open .mobile-radial-item {
+    opacity:1;
+    pointer-events:auto;
+    transform:translateY(0) scale(1);
+  }
+  .mobile-radial-menu.is-open .radial-overview { transition-delay:.02s; }
+  .mobile-radial-menu.is-open .radial-notes { transition-delay:.055s; }
+  .mobile-radial-menu.is-open .radial-add { transition-delay:.09s; }
+  .mobile-radial-menu.is-open .radial-finance { transition-delay:.125s; }
+  .mobile-radial-menu.is-open .radial-appearance { transition-delay:.16s; }
+  .mobile-radial-menu:not(.is-open) .radial-overview { transition-delay:.12s; }
+  .mobile-radial-menu:not(.is-open) .radial-notes { transition-delay:.09s; }
+  .mobile-radial-menu:not(.is-open) .radial-add { transition-delay:.06s; }
+  .mobile-radial-menu:not(.is-open) .radial-finance { transition-delay:.03s; }
+  .mobile-radial-menu:not(.is-open) .radial-appearance { transition-delay:0s; }
+
+  .mobile-radial-item.radial-overview {
+    left:0;
+    bottom:5px;
+  }
+  .mobile-radial-item.radial-notes {
+    left:calc(25% - 32px);
+    bottom:60px;
+  }
+  .mobile-radial-item.radial-add {
+    left:calc(50% - 32px);
+    bottom:88px;
+  }
+  .mobile-radial-item.radial-finance {
+    left:calc(75% - 32px);
+    bottom:60px;
+  }
+  .mobile-radial-item.radial-appearance {
+    right:0;
+    bottom:5px;
+  }
+  .mobile-radial-item.radial-add > span {
+    background:linear-gradient(140deg,var(--accent),color-mix(in srgb,var(--accent) 70%,var(--highlight)));
+    border:2px solid var(--highlight);
+    color:var(--accent-contrast);
+    font-size:21px;
+  }
+
+  .mobile-designed-screen.theme-luxury .mobile-radial-item > span {
+    border-color:#bd974e;
+    background:#fffefa;
+    color:#9b7534;
+  }
+  .mobile-designed-screen.theme-luxury .mobile-radial-item.radial-add > span {
+    background:linear-gradient(140deg,#a47a35,#cfaa5b);
+    color:#fffdf8;
+  }
+  .mobile-designed-screen.theme-coquette .mobile-radial-item > span {
+    border-color:#d799ae;
+    background:#fff8fa;
+    color:#a34f6c;
+  }
+  .mobile-designed-screen.theme-coquette .mobile-radial-item.radial-add > span {
+    background:linear-gradient(140deg,#a6506e,#cf819d);
+    color:#fff9fb;
+  }
+  .mobile-designed-screen.theme-botanical .mobile-radial-item > span {
+    border-color:#91aa7c;
+    background:#f8fbf3;
+    color:#3e6245;
+  }
+  .mobile-designed-screen.theme-botanical .mobile-radial-item.radial-add > span {
+    background:linear-gradient(140deg,#36583d,#66845b);
+    color:#f9fff4;
+  }
+  .mobile-designed-screen.theme-dark-academia .mobile-radial-item > span {
+    border-color:#bd9269;
+    background:#3d2b31;
+    color:#f0d9b8;
+  }
+  .mobile-designed-screen.theme-dark-academia .mobile-radial-item > small {
+    background:#3d2b31;
+    color:#f5eade;
+    border-color:#805a4e;
+  }
+  .mobile-designed-screen.theme-dark-academia .mobile-radial-item.radial-add > span {
+    background:linear-gradient(140deg,#692532,#963e49);
+    color:#fff1e5;
+  }
+}
+@keyframes radial-backdrop-in {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mobile-radial-item,
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.radial-menu-trigger,
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.radial-menu-trigger > span,
+  .mobile-radial-backdrop {
+    transition:none !important;
+    animation:none !important;
+  }
+}
