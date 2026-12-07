@@ -1932,3 +1932,26 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media (prefers-reduced-motion:reduce) {
   .nav-item::after { transition:none; }
 }
+
+
+/* Use the same bespoke engraving for the current section masthead. */
+.page-heading::after { content:none !important; }
+.page-heading-motif {
+  position:absolute;
+  z-index:0;
+  top:-5px;
+  right:2px;
+  width:112px;
+  height:88px;
+  color:var(--highlight-ink);
+  opacity:.23;
+  pointer-events:none;
+}
+.theme-botanical .page-heading-motif { color:#5d8257; opacity:.27; }
+.theme-coquette .page-heading-motif { color:#bd7893; opacity:.26; }
+.theme-luxury .page-heading-motif { color:#9c7b44; opacity:.25; }
+.theme-dark-academia .page-heading-motif { color:#d0a477; opacity:.25; }
+@media (max-width:760px) {
+  .page-heading-motif { width:76px; height:60px; right:0; top:0; opacity:.17; }
+  .page-heading > div { max-width:calc(100% - 66px); }
+}
