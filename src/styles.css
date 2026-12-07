@@ -7196,3 +7196,61 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .mobile-designed-screen .mobile-page-header,
   .mobile-designed-screen .mobile-app-bottom-nav { position:relative; z-index:2; }
 }
+
+
+/* =========================================================
+   COLLECTION CONTRAST FINISH — keep each new palette legible
+   on action buttons, welcome heroes and small supporting text.
+   ========================================================= */
+.theme-celestial {
+  --accent:#7553aa; --accent-strong:#5a3e8d; --accent-contrast:#fffaff;
+}
+.theme-mediterranean { --muted:#596b80; --accent-strong:#19477f; }
+.theme-retro-70s { --muted:#6e5742; --accent:#a94426; --accent-strong:#84371f; }
+.theme-y2k-chrome-pop { --muted:#626382; --accent-strong:#5d3db6; }
+.theme-enchanted-forest { --accent:#76542f; --accent-strong:#5d411f; }
+.theme-scandinavian-folk { --muted:#596371; --accent-strong:#244765; }
+.theme-pixel-quest { --accent:#679f54; --accent-strong:#4f8244; --accent-contrast:#172033; }
+.theme-art-deco { --accent:#8b6828; --accent-strong:#6d4f1f; }
+.theme-ocean-atelier { --muted:#55737a; --accent:#28727a; --accent-strong:#1e5a62; }
+.theme-dark-fairytale { --accent-strong:#63384e; }
+.theme-paper-collage { --muted:#6f5c4d; --accent:#99513a; --accent-strong:#793c2e; }
+.theme-marine-life { --muted:#4c7174; --accent-strong:#075d64; }
+
+.theme-celestial .welcome-card { background:linear-gradient(120deg,#25294d,#38345f 58%,#1c2745) !important; }
+.theme-mediterranean .welcome-card { background:linear-gradient(120deg,#194a86,#23558c 58%,#244a69) !important; }
+.theme-retro-70s .welcome-card { background:linear-gradient(120deg,#873b25,#a44b27 58%,#245955) !important; }
+.theme-y2k-chrome-pop .welcome-card { background:linear-gradient(120deg,#51328b,#6848a0 58%,#286f7c) !important; }
+.theme-enchanted-forest .welcome-card { background:linear-gradient(120deg,#1d392b,#36543c 58%,#59462c) !important; }
+.theme-scandinavian-folk .welcome-card { background:linear-gradient(120deg,#254968,#315a83 58%,#8f3d32) !important; }
+.theme-pixel-quest .welcome-card { background:linear-gradient(120deg,#263a43,#3e6246 58%,#51417e) !important; }
+.theme-art-deco .welcome-card { background:linear-gradient(120deg,#10352e,#285047 58%,#604d2e) !important; }
+.theme-ocean-atelier .welcome-card { background:linear-gradient(120deg,#1f626c,#2e7e85 58%,#436b65) !important; }
+.theme-dark-fairytale .welcome-card { background:linear-gradient(120deg,#30233c,#633b58 58%,#3d365d) !important; }
+.theme-paper-collage .welcome-card { background:linear-gradient(120deg,#8d4a37,#a65a42 58%,#315459) !important; }
+.theme-marine-life .welcome-card { background:linear-gradient(120deg,#07565e,#08747a 58%,#78433f) !important; }
+
+.theme-celestial .button-primary,.theme-celestial .finance-submit,.theme-celestial .mobile-radial-item.radial-add > span,
+.theme-mediterranean .button-primary,.theme-mediterranean .finance-submit,.theme-mediterranean .mobile-radial-item.radial-add > span,
+.theme-retro-70s .button-primary,.theme-retro-70s .finance-submit,.theme-retro-70s .mobile-radial-item.radial-add > span,
+.theme-y2k-chrome-pop .button-primary,.theme-y2k-chrome-pop .finance-submit,.theme-y2k-chrome-pop .mobile-radial-item.radial-add > span,
+.theme-enchanted-forest .button-primary,.theme-enchanted-forest .finance-submit,.theme-enchanted-forest .mobile-radial-item.radial-add > span,
+.theme-scandinavian-folk .button-primary,.theme-scandinavian-folk .finance-submit,.theme-scandinavian-folk .mobile-radial-item.radial-add > span,
+.theme-pixel-quest .button-primary,.theme-pixel-quest .finance-submit,.theme-pixel-quest .mobile-radial-item.radial-add > span,
+.theme-art-deco .button-primary,.theme-art-deco .finance-submit,.theme-art-deco .mobile-radial-item.radial-add > span,
+.theme-ocean-atelier .button-primary,.theme-ocean-atelier .finance-submit,.theme-ocean-atelier .mobile-radial-item.radial-add > span,
+.theme-dark-fairytale .button-primary,.theme-dark-fairytale .finance-submit,.theme-dark-fairytale .mobile-radial-item.radial-add > span,
+.theme-paper-collage .button-primary,.theme-paper-collage .finance-submit,.theme-paper-collage .mobile-radial-item.radial-add > span,
+.theme-marine-life .button-primary,.theme-marine-life .finance-submit,.theme-marine-life .mobile-radial-item.radial-add > span {
+  background:linear-gradient(135deg,var(--accent),var(--accent-strong)) !important;
+  border-color:var(--accent-strong) !important;
+  color:var(--accent-contrast) !important;
+}
+.theme-y2k-chrome-pop .welcome-card h2,
+.theme-y2k-chrome-pop .welcome-card .eyebrow,
+.theme-y2k-chrome-pop .welcome-card p,
+.theme-marine-life .welcome-card h2,
+.theme-marine-life .welcome-card .eyebrow,
+.theme-marine-life .welcome-card p {
+  color:#ffffff !important;
+}
