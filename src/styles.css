@@ -1508,3 +1508,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .habit-card .habit-base-time-editor .button {
   justify-self: start;
 }
+
+
+/* Narrow phones: give habit cards enough room for schedule controls and date labels. */
+@media (max-width: 460px) {
+  .habit-grid { grid-template-columns: minmax(0, 1fr); }
+}
