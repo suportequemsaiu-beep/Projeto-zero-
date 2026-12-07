@@ -1715,10 +1715,10 @@ function App() {
               <path className="marine-depth" d="M0 150C54 130 95 164 145 148S240 132 290 150S355 165 390 146V205H0Z"/>
               <path className="marine-reef" d="M0 844V760C18 748 23 712 34 694C45 717 47 745 57 760C70 738 75 699 89 680C104 719 100 751 116 774C133 748 140 705 153 690C170 720 166 766 186 785V844Z"/>
               <path className="marine-reef" d="M390 844V772C367 751 365 719 353 697C338 720 339 750 328 772C310 750 304 711 289 691C274 724 279 760 262 782C245 755 238 717 225 701C209 735 215 772 197 791V844Z"/>
-              <g className="marine-swimmer marine-swimmer-fish"><use href="#scene-fish" x="-10" y="285" width="74" height="48"/></g>
-              <g className="marine-swimmer marine-swimmer-whale"><use href="#scene-whale" x="5" y="468" width="138" height="85"/></g>
-              <g className="marine-swimmer marine-swimmer-turtle"><use href="#scene-turtle" x="20" y="625" width="98" height="76"/></g>
-              <g className="marine-swimmer marine-swimmer-jelly"><use href="#scene-jellyfish" x="295" y="365" width="70" height="90"/></g>
+              <g className="marine-swimmer marine-swimmer-fish"><use href="#scene-fish" x="-10" y="385" width="74" height="48"/></g>
+              <g className="marine-swimmer marine-swimmer-whale"><use href="#scene-whale" x="5" y="500" width="138" height="85"/></g>
+              <g className="marine-swimmer marine-swimmer-turtle"><use href="#scene-turtle" x="20" y="650" width="98" height="76"/></g>
+              <g className="marine-swimmer marine-swimmer-jelly"><use href="#scene-jellyfish" x="295" y="420" width="70" height="90"/></g>
               <use href="#scene-fish" x="305" y="220" width="66" height="42" className="marine-fish-static"/>
               <use href="#scene-shell" x="10" y="724" width="54" height="48" className="marine-shell"/>
               <path className="marine-bubbles" d="M70 350C56 329 77 320 66 300M86 370C100 348 85 335 97 318M280 520C264 500 282 486 271 468M300 535C314 513 300 499 312 482"/>
