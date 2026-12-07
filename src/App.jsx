@@ -15,10 +15,25 @@ const NAV_ITEMS = [
 ];
 
 const THEMES = [
-  { id: 'luxury', name: 'Luxury', note: 'Neutro, bege e dourado', swatches: ['#f5f0e7', '#c3a574', '#354139'] },
-  { id: 'coquette', name: 'Coquette', note: 'Rosa suave e delicado', swatches: ['#fbf0f2', '#d79eae', '#714957'] },
+  { id: 'luxury', name: 'Luxury', note: 'Branco luminoso, dourado e papelaria refinada', swatches: ['#ffffff', '#c99b35', '#37342d'] },
+  { id: 'coquette', name: 'Coquette', note: 'Rosa blush, laços e renda', swatches: ['#f3d7e1', '#d79bb2', '#60364a'] },
   { id: 'dark-academia', name: 'Dark Academia', note: 'Carvão, vinho e atmosfera de biblioteca', swatches: ['#211b20', '#642f43', '#a85a68'] },
-  { id: 'botanical', name: 'Botanical', note: 'Verde natural e leve', swatches: ['#eef2e9', '#8ca17e', '#354b3a'] }
+  { id: 'botanical', name: 'Botanical', note: 'Verde herbário e folhagens ilustradas', swatches: ['#e2eadb', '#789862', '#304634'] },
+
+  { id: 'celestial', name: 'Celestial', note: 'Constelações, fases lunares e órbitas', swatches: ['#191b38', '#a98ad8', '#e4d6ff'] },
+  { id: 'mediterranean', name: 'Mediterranean', note: 'Azulejos, limões e cerâmica azul-cobalto', swatches: ['#f3eddb', '#2356a2', '#e6b83f'] },
+  { id: 'retro-70s', name: 'Retro 70s', note: 'Flower Power, ondas e cores setentistas', swatches: ['#e8c98d', '#c65d32', '#276c69'] },
+  { id: 'y2k-chrome-pop', name: 'Y2K Chrome Pop', note: 'Cromado, pixels e cultura digital dos anos 2000', swatches: ['#dfe2f5', '#9b83e8', '#52cbd7'] },
+
+  { id: 'enchanted-forest', name: 'Enchanted Forest', note: 'Cogumelos, lanternas e floresta encantada', swatches: ['#23372d', '#9a7545', '#d0b67a'] },
+  { id: 'scandinavian-folk', name: 'Scandinavian Folk', note: 'Arte popular nórdica, flores e pássaros', swatches: ['#f0e7d4', '#315a83', '#b94f42'] },
+  { id: 'pixel-quest', name: 'Pixel Quest', note: 'Pixel art, mapas e interface de RPG retrô', swatches: ['#171d32', '#8bdf82', '#9279db'] },
+  { id: 'art-deco', name: 'Art Deco', note: 'Geometria arquitetônica, esmeralda e ouro', swatches: ['#102f2a', '#c39a4d', '#e7d6ac'] },
+
+  { id: 'ocean-atelier', name: 'Ocean Atelier', note: 'Paisagens costeiras, conchas e aquarela', swatches: ['#d7eeee', '#3f9da0', '#d7b58c'] },
+  { id: 'dark-fairytale', name: 'Dark Fairytale', note: 'Contos góticos, mariposas e espinhos', swatches: ['#241d2e', '#864d69', '#c8b7d7'] },
+  { id: 'paper-collage', name: 'Paper Collage', note: 'Scrapbook, recortes, fitas e carimbos', swatches: ['#efe1c9', '#bd7857', '#405c62'] },
+  { id: 'marine-life', name: 'Marine Life', note: 'Animais marinhos e vida subaquática ilustrada', swatches: ['#c9e5e1', '#16838a', '#ec9277'] }
 ];
 
 const INITIAL_DATA = {
@@ -254,6 +269,89 @@ function ThemeMotif({ className = '' }) {
         <path d="M64 6C58 13 58 20 64 25C70 20 70 13 64 6Z" />
         <path d="M17 29L7 21L17 18M111 29L121 21L111 18" />
         <path d="M31 85H97" />
+      <g className="motif-celestial" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="64" cy="48" r="27"/><ellipse cx="64" cy="48" rx="52" ry="15" transform="rotate(-28 64 48)"/>
+        <path d="M64 9L67 19L78 22L67 25L64 36L61 25L50 22L61 19Z"/>
+        <path d="M20 72L22 78L29 80L22 82L20 89L18 82L11 80L18 78Z"/>
+        <path d="M104 13L106 19L112 21L106 23L104 29L102 23L96 21L102 19Z"/>
+        <path d="M86 75C76 65 78 52 91 43C86 58 91 69 102 76C95 78 90 77 86 75Z"/>
+      </g>
+      <g className="motif-mediterranean" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M64 6L77 19L64 32L51 19Z M64 64L77 77L64 90L51 77Z M9 48L22 35L35 48L22 61Z M93 48L106 35L119 48L106 61Z"/>
+        <circle cx="64" cy="48" r="20"/><path d="M64 28V68M44 48H84M50 34L78 62M78 34L50 62"/>
+        <path d="M28 18C41 12 49 19 49 29C38 34 28 29 28 18Z M79 68C90 61 101 67 100 79C88 85 79 79 79 68Z"/>
+        <path d="M35 20L43 13M86 72L94 65"/>
+      </g>
+      <g className="motif-retro-70s" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M7 19C22 2 39 36 54 19S85 2 101 19S119 30 122 18"/>
+        <path d="M7 78C22 61 39 95 54 78S85 61 101 78S119 89 122 77"/>
+        <path d="M64 32C54 20 39 24 39 37C39 47 52 51 64 40C76 51 89 47 89 37C89 24 74 20 64 32Z"/>
+        <circle cx="64" cy="42" r="6"/><path d="M64 10V20M64 64V75M30 42H40M88 42H98"/>
+      </g>
+      <g className="motif-y2k" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="15" y="14" width="98" height="68" rx="12"/>
+        <path d="M15 29H113M28 21H29M39 21H40M50 21H51"/>
+        <path d="M65 36L70 49L84 52L70 56L65 69L60 56L46 52L60 49Z"/>
+        <path d="M24 43L27 49L34 51L27 53L24 60L21 53L14 51L21 49Z M102 57L105 63L112 65L105 67L102 74L99 67L92 65L99 63Z"/>
+      </g>
+      <g className="motif-enchanted-forest" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 83L36 49L54 83ZM24 65L36 39L48 65ZM76 83L94 49L112 83ZM82 65L94 39L106 65Z"/>
+        <path d="M56 82C55 68 62 57 73 53C82 64 78 77 68 83Z"/>
+        <path d="M57 49C49 39 54 28 65 27C77 27 81 39 72 49Z"/>
+        <path d="M54 27Q65 14 78 27M57 27L53 42M75 27L79 42M65 18V11"/>
+        <circle cx="13" cy="18" r="3"/><circle cx="106" cy="16" r="2.5"/><circle cx="93" cy="31" r="2"/>
+      </g>
+      <g className="motif-scandinavian-folk" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M64 48C48 30 24 35 25 53C26 70 48 75 64 56C80 75 102 70 103 53C104 35 80 30 64 48Z"/>
+        <circle cx="64" cy="51" r="8"/><circle cx="64" cy="51" r="2"/>
+        <path d="M64 13V33M64 69V89M25 51H45M83 51H103"/>
+        <path d="M17 25C30 18 38 22 40 31C31 38 22 36 17 25Z M111 77C98 84 90 80 88 71C97 64 106 66 111 77Z"/>
+        <path d="M40 31L32 23M88 71L96 79"/>
+        <path d="M10 48L17 41L24 48L17 55Z M104 54L111 47L118 54L111 61Z"/>
+      </g>
+      <g className="motif-pixel-quest" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter">
+        <path d="M18 18H39V25H46V46H39V53H18V46H11V25H18Z"/>
+        <path d="M82 43H96V50H103V64H96V71H82V64H75V50H82Z"/>
+        <path d="M54 12H68V26H54Z M47 26H75V40H47Z M54 40H68V54H54Z"/>
+        <path d="M18 72H32V79H18Z M39 65H53V72H39Z M68 75H82V82H68Z M96 18H110V25H96Z"/>
+      </g>
+      <g className="motif-art-deco" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16 86V48C16 20 38 8 64 8S112 20 112 48V86"/>
+        <path d="M25 86V49C25 27 42 17 64 17S103 27 103 49V86"/>
+        <path d="M36 86V50C36 34 47 27 64 27S92 34 92 50V86"/>
+        <path d="M16 86H112M25 77H103M36 68H92M47 59H81"/>
+        <path d="M64 7L72 18L64 29L56 18Z M16 38L24 46L16 54L8 46Z M112 38L120 46L112 54L104 46Z"/>
+      </g>
+      <g className="motif-ocean-atelier" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M8 34C20 22 33 22 45 34S70 46 82 34S108 22 120 34M8 49C20 37 33 37 45 49S70 61 82 49S108 37 120 49M8 64C20 52 33 52 45 64S70 76 82 64S108 52 120 64"/>
+        <path d="M64 8C49 26 45 37 64 52C83 37 79 26 64 8Z"/>
+        <path d="M64 22C57 31 56 39 64 45C72 39 71 31 64 22Z"/>
+        <path d="M64 52V83M54 83H74"/>
+        <circle cx="18" cy="15" r="3"/><circle cx="109" cy="18" r="4"/>
+      </g>
+      <g className="motif-dark-fairytale" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 86V45C14 20 35 8 64 8S114 20 114 45V86"/>
+        <path d="M25 86V47C25 27 42 18 64 18S103 27 103 47V86"/>
+        <path d="M13 73C32 59 36 89 54 72S83 56 99 77S113 74 118 67"/>
+        <path d="M24 29L17 19L30 21L34 9L42 20M104 29L111 19L98 21L94 9L86 20"/>
+        <path d="M64 29C52 20 45 30 51 39L64 48L77 39C83 30 76 20 64 29Z"/>
+        <path d="M64 48V72M56 83L64 75L72 83"/>
+        <circle cx="64" cy="58" r="3"/>
+      </g>
+      <g className="motif-paper-collage" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16 12H112L108 22L114 32L107 42L113 53L107 64L112 84H16L20 73L14 62L20 51L14 40L20 29L15 20Z"/>
+        <path d="M28 25H98V74H28Z M34 31H92V66H34Z"/>
+        <path d="M43 58L57 43L70 54L81 42M39 69H86"/>
+        <path d="M42 9L86 9L82 23L46 23Z"/>
+        <path d="M21 15L33 15M95 78L108 78"/>
+      </g>
+      <g className="motif-marine-life" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 62C25 49 38 49 51 62S77 75 90 62S116 49 126 62"/>
+        <path d="M64 22C49 22 40 33 40 45C40 58 54 66 64 58C74 66 88 58 88 45C88 33 79 22 64 22Z"/>
+        <path d="M48 32L36 25M80 32L92 25M49 50L37 59M79 50L91 59"/>
+        <path d="M64 58V80M56 80H72"/>
+        <circle cx="16" cy="22" r="4"/><circle cx="108" cy="29" r="3"/><circle cx="101" cy="16" r="1.5"/>
+      </g>
       </g>
     </svg>
   );
@@ -1358,6 +1456,57 @@ function App() {
                 <path d="M-75-86Q0-164 75-86M-62-69Q0-135 62-69M-47-52Q0-106 47-52M-31-34Q0-79 31-34"/>
                 <path d="M-84-96Q-91-65-74-42Q-48-10 0 0Q48-10 74-42Q91-65 84-96"/>
                 <path d="M-5-3L0-18L5-3L0 5Z"/>
+              <symbol id="scene-flower" viewBox="-40 -40 80 80">
+                <g><ellipse cx="0" cy="-20" rx="9" ry="17"/><ellipse cx="0" cy="-20" rx="9" ry="17" transform="rotate(60)"/><ellipse cx="0" cy="-20" rx="9" ry="17" transform="rotate(120)"/><ellipse cx="0" cy="-20" rx="9" ry="17" transform="rotate(180)"/><ellipse cx="0" cy="-20" rx="9" ry="17" transform="rotate(240)"/><ellipse cx="0" cy="-20" rx="9" ry="17" transform="rotate(300)"/><circle r="9"/></g>
+              </symbol>
+              <symbol id="scene-mushroom" viewBox="-42 -48 84 96">
+                <path d="M-34-4C-31-29-14-43 0-43S31-29 34-4Z"/><path d="M-13-4L-17 42Q0 49 17 42L13-4Z"/><path d="M-20-21L-12-15M3-30L8-20M20-19L15-12M-4 9L-2 36"/>
+              </symbol>
+              <symbol id="scene-fish" viewBox="-44 -28 88 56">
+                <path d="M-31 0C-14-24 18-24 31 0C18 24-14 24-31 0Z"/><path d="M29 0L43-17L43 17Z"/><path d="M-5-19L4-28L13-18M-5 19L4 28L13 18"/><circle cx="17" cy="-5" r="2.5"/><path d="M-7-15C2-5 2 5-7 15" className="fish-stripe"/>
+              </symbol>
+              <symbol id="scene-whale" viewBox="-78 -48 156 96">
+                <path d="M-68 3C-58-34-9-47 31-30C49-22 58-8 61 3C67-6 76-13 77-13C75 2 75 14 78 23C66 17 59 10 57 8C43 35 8 42-26 31C-49 24-63 14-68 3Z"/>
+                <path d="M-9 29L-19 44L5 35M-28-5C-14 0-6 7-1 18"/><circle cx="36" cy="-3" r="3"/>
+                <path d="M43-31C38-43 48-45 46-55M53-29C52-42 63-44 62-54"/>
+              </symbol>
+              <symbol id="scene-turtle" viewBox="-58 -45 116 90">
+                <path d="M-34-4C-28-37 17-42 36-12C44 5 34 30 3 34C-26 35-43 17-34-4Z"/>
+                <path d="M-4-30L7-17L-7-5L-22-17M7-17L24-26M-7-5L-22 11M-7-5L8 12L24 4"/>
+                <path d="M33-5C47-22 63-15 57-1C53 10 43 12 34 8Z"/>
+                <path d="M-30-20L-47-32L-43-8L-30-3M-26 21L-42 37L-19 31M19 25L32 42L38 21"/>
+                <circle cx="48" cy="-5" r="2"/>
+              </symbol>
+              <symbol id="scene-jellyfish" viewBox="-45 -58 90 116">
+                <path d="M-36 0C-36-26-20-49 0-49S36-26 36 0C20 13-20 13-36 0Z"/>
+                <path d="M-25 8C-29 28-18 31-19 48M-8 9C-10 30-2 32-4 55M9 9C9 29 18 34 16 49M26 8C33 27 25 34 31 45"/>
+                <circle cx="-13" cy="-8" r="2"/><circle cx="13" cy="-8" r="2"/>
+              </symbol>
+              <symbol id="scene-shell" viewBox="-50 -44 100 88">
+                <path d="M-42 28C-41-12-19-37 0-37S41-12 42 28C22 40-22 40-42 28Z"/>
+                <path d="M0 28V-34M-25 32L-19-21M25 32L19-21M-12 33L-8-31M12 33L8-31M-38 25L-31-8M38 25L31-8"/>
+                <path d="M-42 28Q0 50 42 28"/>
+              </symbol>
+              <symbol id="scene-moth" viewBox="-58 -42 116 84">
+                <path d="M-7 0C-52-54-62-4-35 25C-20 38-9 22-3 7ZM7 0C52-54 62-4 35 25C20 38 9 22 3 7Z"/>
+                <path d="M0-20V27M0-15L-9-28M0-15L9-28M-35 4L-16 9M35 4L16 9"/>
+                <circle cx="-29" cy="0" r="5"/><circle cx="29" cy="0" r="5"/>
+              </symbol>
+              <symbol id="scene-lemon" viewBox="-44 -34 88 68">
+                <path d="M-31 0C-24-22 24-22 31 0C24 22-24 22-31 0Z"/>
+                <path d="M-31 0L-40-6L-34 5M31 0L40-6L34 5"/>
+                <path d="M0-20C8-33 24-33 32-22C18-13 7-14 0-20Z"/>
+                <path d="M7-20L25-25"/>
+              </symbol>
+              <symbol id="scene-bird" viewBox="-46 -40 92 80">
+                <path d="M-34 12C-25-14-4-26 15-18C29-12 35 3 28 16C16 32-16 34-34 12Z"/>
+                <path d="M-8-10C2-29 24-26 27-8C13-3 2 0-8-10Z"/>
+                <path d="M27-9L44-2L27 3M-33 12L-44 19M-8 29L-12 39M12 29L16 39"/>
+                <circle cx="19" cy="-8" r="2"/>
+              </symbol>
+              <symbol id="scene-pixel-star" viewBox="0 0 24 24">
+                <path d="M8 0H16V8H24V16H16V24H8V16H0V8H8Z"/>
+              </symbol>
               </symbol>
             </defs>
             <g className="scene-botanical">
@@ -1426,6 +1575,145 @@ function App() {
               <path className="academia-vine" d="M0 240C48 205 28 168 72 150M390 340C342 307 365 267 324 246M0 600C46 563 29 532 73 508M390 560C347 531 367 491 323 466"/>
               <path className="academia-book" d="M8 378H51V433H8ZM12 384H47M12 392H47M12 400H47M12 408H47M12 416H47M339 386H382V441H339ZM343 392H378M343 400H378M343 408H378M343 416H378M343 424H378"/>
               <path className="academia-seal" d="M195 27L204 38L195 49L186 38Z M195 795L204 806L195 817L186 806Z"/>
+            </g>
+            <g className="scene-celestial">
+              <path className="celestial-orbit" d="M-30 155C40 25 350 30 420 160S350 400 10 415"/>
+              <path className="celestial-orbit" d="M-10 570C75 455 320 455 410 590"/>
+              <circle className="celestial-moon" cx="315" cy="102" r="38"/>
+              <path className="celestial-moon-cut" d="M326 65C293 83 294 127 328 140C298 149 270 126 273 98C276 70 304 54 326 65Z"/>
+              <circle className="celestial-planet" cx="65" cy="280" r="24"/>
+              <ellipse className="celestial-ring" cx="65" cy="280" rx="43" ry="11" transform="rotate(-23 65 280)"/>
+              <use href="#scene-pixel-star" x="24" y="75" width="17" height="17" className="celestial-star"/>
+              <use href="#scene-pixel-star" x="342" y="250" width="13" height="13" className="celestial-star"/>
+              <use href="#scene-pixel-star" x="82" y="610" width="14" height="14" className="celestial-star"/>
+              <path d="M195 18V42M183 30H207M195 802V826M183 814H207" className="celestial-cross"/>
+              <circle cx="35" cy="455" r="3" className="celestial-dot"/><circle cx="360" cy="520" r="2.5" className="celestial-dot"/><circle cx="284" cy="705" r="3" className="celestial-dot"/>
+            </g>
+
+            <g className="scene-mediterranean">
+              <path className="med-tile-frame" d="M8 20H58V70H8ZM332 20H382V70H332ZM8 774H58V824H8ZM332 774H382V824H332Z"/>
+              <path className="med-tile-star" d="M33 27L40 39L53 45L40 51L33 64L26 51L13 45L26 39Z M357 27L364 39L377 45L364 51L357 64L350 51L337 45L350 39Z M33 781L40 793L53 799L40 805L33 818L26 805L13 799L26 793Z M357 781L364 793L377 799L364 805L357 818L350 805L337 799L350 793Z"/>
+              <path className="med-arch" d="M-12 250V120Q40 54 92 120V250M298 250V120Q350 54 402 120V250"/>
+              <path className="med-vine" d="M0 320C48 280 24 238 73 210M390 470C344 438 366 400 317 370M0 620C42 578 30 548 75 520M390 700C350 663 365 631 320 605"/>
+              <use href="#scene-lemon" x="10" y="286" width="56" height="44" className="med-lemon"/>
+              <use href="#scene-lemon" x="323" y="450" width="55" height="43" className="med-lemon"/>
+              <use href="#scene-lemon" x="28" y="650" width="45" height="36" className="med-lemon"/>
+              <path className="med-leaf" d="M30 286C12 265 15 248 36 249C45 265 41 278 30 286ZM48 285C55 260 73 258 78 275C69 289 58 292 48 285ZM340 450C323 426 331 412 348 416C356 432 351 444 340 450Z"/>
+              <path className="med-tile-lines" d="M0 95H390M0 100H390M0 744H390M0 749H390"/>
+            </g>
+
+            <g className="scene-retro-70s">
+              <path className="retro-wave" d="M-20 100C30 60 80 140 130 100S230 60 280 100S380 140 420 100M-20 118C30 78 80 158 130 118S230 78 280 118S380 158 420 118"/>
+              <path className="retro-wave" d="M-20 735C30 695 80 775 130 735S230 695 280 735S380 775 420 735M-20 753C30 713 80 793 130 753S230 713 280 753S380 793 420 753"/>
+              <use href="#scene-flower" x="10" y="185" width="72" height="72" className="retro-flower"/>
+              <use href="#scene-flower" x="306" y="298" width="64" height="64" className="retro-flower"/>
+              <use href="#scene-flower" x="22" y="535" width="60" height="60" className="retro-flower"/>
+              <use href="#scene-flower" x="321" y="625" width="72" height="72" className="retro-flower"/>
+              <circle className="retro-sun" cx="195" cy="90" r="23"/>
+              <path className="retro-ray" d="M195 54V42M195 138V126M159 90H147M243 90H231M170 65L161 56M220 115L229 124M220 65L229 56M170 115L161 124"/>
+              <path className="retro-squiggle" d="M0 390C18 365 36 415 54 390S90 365 108 390S144 415 162 390M228 450C246 425 264 475 282 450S318 425 336 450S372 475 390 450"/>
+            </g>
+
+            <g className="scene-y2k-chrome-pop">
+              <rect className="y2k-window" x="12" y="115" width="88" height="66" rx="12"/>
+              <path className="y2k-window-bar" d="M13 132H99M25 123H26M36 123H37M47 123H48"/>
+              <rect className="y2k-window" x="292" y="610" width="86" height="70" rx="12"/>
+              <path className="y2k-window-bar" d="M293 628H377"/>
+              <circle className="y2k-chrome" cx="335" cy="245" r="34"/>
+              <circle className="y2k-chrome-highlight" cx="324" cy="234" r="11"/>
+              <path className="y2k-spark" d="M52 260L59 282L82 289L59 296L52 319L45 296L22 289L45 282Z M270 70L275 86L291 91L275 96L270 112L265 96L249 91L265 86Z"/>
+              <path className="y2k-pixel" d="M14 485H28V499H42V513H28V527H14V513H0V499H14ZM336 430H350V444H364V458H350V472H336V458H322V444H336Z"/>
+              <path className="y2k-chrome-line" d="M0 750C40 710 75 790 115 750S190 710 230 750S305 790 345 750"/>
+            </g>
+
+            <g className="scene-enchanted-forest">
+              <path className="forest-ground" d="M0 215C45 180 68 238 110 210S184 180 220 212S310 245 390 195V270H0Z"/>
+              <path className="forest-tree" d="M-20 320L35 220L90 320H68L102 380H-2L29 320ZM330 280L365 210L402 280H386L415 328H315L346 280Z"/>
+              <path className="forest-tree" d="M-12 720L28 645L68 720H52L82 770H-2L13 720ZM337 715L372 640L407 715H390L420 765H320L352 715Z"/>
+              <use href="#scene-mushroom" x="14" y="400" width="70" height="82" className="forest-mushroom"/>
+              <use href="#scene-mushroom" x="300" y="500" width="76" height="86" className="forest-mushroom"/>
+              <use href="#scene-mushroom" x="70" y="690" width="52" height="60" className="forest-mushroom"/>
+              <path className="forest-lantern" d="M290 300V350M277 350H303V395H277Z M274 350Q290 333 306 350"/>
+              <path className="forest-light" d="M290 360L267 407H313Z"/>
+              <circle className="forest-firefly" cx="115" cy="325" r="3"/><circle className="forest-firefly" cx="245" cy="448" r="2.5"/><circle className="forest-firefly" cx="180" cy="678" r="3"/>
+            </g>
+
+            <g className="scene-scandinavian-folk">
+              <path className="folk-border" d="M0 42H390M0 50H390M0 794H390M0 802H390"/>
+              <path className="folk-rosette" d="M195 28C174 7 156 27 176 45C153 63 176 82 195 62C214 82 237 63 214 45C234 27 216 7 195 28Z"/>
+              <circle className="folk-center" cx="195" cy="45" r="7"/>
+              <use href="#scene-bird" x="8" y="185" width="72" height="62" className="folk-bird"/>
+              <use href="#scene-bird" x="310" y="555" width="72" height="62" className="folk-bird"/>
+              <use href="#scene-flower" x="20" y="380" width="52" height="52" className="folk-flower"/>
+              <use href="#scene-flower" x="320" y="265" width="54" height="54" className="folk-flower"/>
+              <path className="folk-vine" d="M0 330C40 290 22 265 58 240M390 470C352 435 369 405 330 378M0 655C42 620 28 592 66 565M390 710C351 672 367 644 330 615"/>
+              <path className="folk-diamond" d="M195 735L209 749L195 763L181 749Z M195 90L209 104L195 118L181 104Z"/>
+            </g>
+
+            <g className="scene-pixel-quest">
+              <path className="pixel-frame" d="M12 90H40V78H350V90H378V165H366V679H378V754H350V766H40V754H12V679H24V165H12Z"/>
+              <path className="pixel-grid" d="M0 260H390M0 266H390M0 610H390M0 616H390"/>
+              <path className="pixel-path" d="M42 415H90V390H140V430H190V390H240V430H290V400H350"/>
+              <path className="pixel-chest" d="M25 530H72V564H25Z M25 523H72V535H25Z M45 530V564"/>
+              <path className="pixel-spark" d="M300 190H314V204H328V218H314V232H300V218H286V204H300Z M92 680H106V694H120V708H106V722H92V708H78V694H92Z"/>
+              <path className="pixel-heart" d="M192 110H204V122H216V146H204V158H192V146H180V122H192Z"/>
+              <path className="pixel-coins" d="M330 500H344V514H330Z M344 486H358V500H344Z M358 500H372V514H358Z"/>
+            </g>
+
+            <g className="scene-art-deco">
+              <path className="deco-outer" d="M14 844V220A181 181 0 0 1 376 220V844M24 844V225A171 171 0 0 1 366 225V844"/>
+              <path className="deco-fan" d="M195 190L65 55M195 190L105 30M195 190L145 15M195 190V8M195 190L245 15M195 190L285 30M195 190L325 55"/>
+              <path className="deco-steps" d="M45 844H345M55 834H335M70 820H320M85 804H305M105 786H285"/>
+              <path className="deco-lines" d="M0 470H92M298 470H390M0 486H70M320 486H390"/>
+              <path className="deco-diamond" d="M195 405L211 421L195 437L179 421Z M195 690L211 706L195 722L179 706Z"/>
+              <circle cx="195" cy="421" r="4" className="deco-dot"/>
+            </g>
+
+            <g className="scene-ocean-atelier">
+              <path className="ocean-wave" d="M-20 170C40 130 100 210 160 170S280 130 340 170S400 210 430 170M-20 190C40 150 100 230 160 190S280 150 340 190S400 230 430 190"/>
+              <path className="ocean-wave" d="M-20 690C40 650 100 730 160 690S280 650 340 690S400 730 430 690M-20 710C40 670 100 750 160 710S280 670 340 710S400 750 430 710"/>
+              <use href="#scene-shell" x="12" y="310" width="75" height="66" className="ocean-shell"/>
+              <use href="#scene-shell" x="300" y="520" width="72" height="63" className="ocean-shell"/>
+              <use href="#scene-shell" x="35" y="730" width="52" height="46" className="ocean-shell"/>
+              <path className="ocean-seaglass" d="M315 300L342 281L365 301L355 333L325 335Z M55 520L73 501L91 520L84 544L60 544Z"/>
+              <circle className="ocean-bubble" cx="102" cy="245" r="5"/><circle className="ocean-bubble" cx="116" cy="220" r="3"/><circle className="ocean-bubble" cx="270" cy="610" r="4"/>
+              <path className="ocean-foam" d="M0 400C30 380 60 420 90 400S150 380 180 400M210 455C240 435 270 475 300 455S360 435 390 455"/>
+            </g>
+
+            <g className="scene-dark-fairytale">
+              <path className="fairytale-arch" d="M-20 844V190Q195-32 410 190V844M-2 844V205Q195 6 392 205V844"/>
+              <path className="fairytale-thorn" d="M-10 270C48 245 18 210 70 180S115 140 100 100M400 405C342 380 372 340 320 310S275 270 290 230M-5 660C42 624 22 590 74 560M395 735C350 696 374 665 323 632"/>
+              <path className="fairytale-thorn-leaf" d="M37 221L17 194L51 202ZM70 180L91 148L94 185ZM352 362L373 334L340 342ZM323 310L300 278L298 314Z"/>
+              <use href="#scene-moth" x="8" y="340" width="82" height="60" className="fairytale-moth"/>
+              <use href="#scene-moth" x="300" y="570" width="78" height="58" className="fairytale-moth"/>
+              <use href="#scene-rose" x="2" y="700" width="70" height="80" className="fairytale-rose"/>
+              <use href="#scene-rose" x="322" y="110" width="58" height="66" className="fairytale-rose"/>
+              <path className="fairytale-moon" d="M195 52C166 76 171 119 205 130C181 147 146 128 148 92C150 57 178 38 195 52Z"/>
+            </g>
+
+            <g className="scene-paper-collage">
+              <path className="collage-paper" d="M-8 120L24 114L51 121L78 115L107 122L135 116L166 122L193 116L225 123L254 116L286 122L318 115L350 123L398 116V180H-8Z"/>
+              <path className="collage-paper-alt" d="M-6 664L20 658L44 666L71 659L96 666L122 660L150 666L179 660L208 666L236 660L264 666L294 659L324 666L352 659L398 667V730H-6Z"/>
+              <path className="collage-tape" d="M36 105L105 105L98 131L29 131Z M282 642L355 642L348 669L275 669Z"/>
+              <path className="collage-photo" d="M265 250H370V380H265Z M275 260H360V346H275Z M275 355H360V369H275Z"/>
+              <path className="collage-doodle" d="M22 420C40 390 60 440 79 414S115 391 130 420M175 470C192 446 211 493 231 466S267 447 285 472"/>
+              <path className="collage-stamp" d="M25 555H91V621H25Z M34 564H82V612H34Z"/>
+              <use href="#scene-flower" x="38" y="570" width="42" height="42" className="collage-flower"/>
+              <path className="collage-pin" d="M316 212C304 195 310 178 326 178S348 195 336 212L326 226Z"/>
+              <circle className="collage-pin-dot" cx="326" cy="195" r="5"/>
+            </g>
+
+            <g className="scene-marine-life">
+              <path className="marine-depth" d="M0 150C54 130 95 164 145 148S240 132 290 150S355 165 390 146V205H0Z"/>
+              <path className="marine-reef" d="M0 844V760C18 748 23 712 34 694C45 717 47 745 57 760C70 738 75 699 89 680C104 719 100 751 116 774C133 748 140 705 153 690C170 720 166 766 186 785V844Z"/>
+              <path className="marine-reef" d="M390 844V772C367 751 365 719 353 697C338 720 339 750 328 772C310 750 304 711 289 691C274 724 279 760 262 782C245 755 238 717 225 701C209 735 215 772 197 791V844Z"/>
+              <g className="marine-swimmer marine-swimmer-fish"><use href="#scene-fish" x="-10" y="285" width="74" height="48"/></g>
+              <g className="marine-swimmer marine-swimmer-whale"><use href="#scene-whale" x="5" y="468" width="138" height="85"/></g>
+              <g className="marine-swimmer marine-swimmer-turtle"><use href="#scene-turtle" x="20" y="625" width="98" height="76"/></g>
+              <g className="marine-swimmer marine-swimmer-jelly"><use href="#scene-jellyfish" x="295" y="365" width="70" height="90"/></g>
+              <use href="#scene-fish" x="305" y="220" width="66" height="42" className="marine-fish-static"/>
+              <use href="#scene-shell" x="10" y="724" width="54" height="48" className="marine-shell"/>
+              <path className="marine-bubbles" d="M70 350C56 329 77 320 66 300M86 370C100 348 85 335 97 318M280 520C264 500 282 486 271 468M300 535C314 513 300 499 312 482"/>
             </g>
           </svg>
   ), [data.theme]);
