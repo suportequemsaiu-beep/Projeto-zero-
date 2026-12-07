@@ -7098,3 +7098,101 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-dark-academia .theme-scenery-art .scene-academia {
   display:block;
 }
+
+
+/* Illustration groups default to outlines; scene-specific shapes opt into fills. */
+.theme-celestial .scene-celestial { fill:none !important; }
+.theme-celestial { --hero-copy:#fffaff; --hero-detail:#e3d4ff; }
+.theme-celestial .welcome-card h2,
+.theme-celestial .welcome-card .eyebrow,
+.theme-celestial .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-celestial .welcome-card .welcome-date,
+.theme-celestial .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-mediterranean .scene-mediterranean { fill:none !important; }
+.theme-mediterranean { --hero-copy:#ffffff; --hero-detail:#fff0b0; }
+.theme-mediterranean .welcome-card h2,
+.theme-mediterranean .welcome-card .eyebrow,
+.theme-mediterranean .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-mediterranean .welcome-card .welcome-date,
+.theme-mediterranean .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-retro-70s .scene-retro-70s { fill:none !important; }
+.theme-retro-70s { --hero-copy:#fff9e8; --hero-detail:#f9d56e; }
+.theme-retro-70s .welcome-card h2,
+.theme-retro-70s .welcome-card .eyebrow,
+.theme-retro-70s .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-retro-70s .welcome-card .welcome-date,
+.theme-retro-70s .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-y2k-chrome-pop .scene-y2k-chrome-pop { fill:none !important; }
+.theme-y2k-chrome-pop { --hero-copy:#ffffff; --hero-detail:#e5faff; }
+.theme-y2k-chrome-pop .welcome-card h2,
+.theme-y2k-chrome-pop .welcome-card .eyebrow,
+.theme-y2k-chrome-pop .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-y2k-chrome-pop .welcome-card .welcome-date,
+.theme-y2k-chrome-pop .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-enchanted-forest .scene-enchanted-forest { fill:none !important; }
+.theme-enchanted-forest { --hero-copy:#fff9ec; --hero-detail:#f2d699; }
+.theme-enchanted-forest .welcome-card h2,
+.theme-enchanted-forest .welcome-card .eyebrow,
+.theme-enchanted-forest .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-enchanted-forest .welcome-card .welcome-date,
+.theme-enchanted-forest .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-scandinavian-folk .scene-scandinavian-folk { fill:none !important; }
+.theme-scandinavian-folk { --hero-copy:#fffaf0; --hero-detail:#f7dcac; }
+.theme-scandinavian-folk .welcome-card h2,
+.theme-scandinavian-folk .welcome-card .eyebrow,
+.theme-scandinavian-folk .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-scandinavian-folk .welcome-card .welcome-date,
+.theme-scandinavian-folk .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-pixel-quest .scene-pixel-quest { fill:none !important; }
+.theme-pixel-quest { --hero-copy:#f4ffe9; --hero-detail:#d8f2af; }
+.theme-pixel-quest .welcome-card h2,
+.theme-pixel-quest .welcome-card .eyebrow,
+.theme-pixel-quest .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-pixel-quest .welcome-card .welcome-date,
+.theme-pixel-quest .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-art-deco .scene-art-deco { fill:none !important; }
+.theme-art-deco { --hero-copy:#fff8e8; --hero-detail:#f4dfa6; }
+.theme-art-deco .welcome-card h2,
+.theme-art-deco .welcome-card .eyebrow,
+.theme-art-deco .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-art-deco .welcome-card .welcome-date,
+.theme-art-deco .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-ocean-atelier .scene-ocean-atelier { fill:none !important; }
+.theme-ocean-atelier { --hero-copy:#ffffff; --hero-detail:#f5e4c7; }
+.theme-ocean-atelier .welcome-card h2,
+.theme-ocean-atelier .welcome-card .eyebrow,
+.theme-ocean-atelier .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-ocean-atelier .welcome-card .welcome-date,
+.theme-ocean-atelier .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-dark-fairytale .scene-dark-fairytale { fill:none !important; }
+.theme-dark-fairytale { --hero-copy:#fff7fc; --hero-detail:#ead6f0; }
+.theme-dark-fairytale .welcome-card h2,
+.theme-dark-fairytale .welcome-card .eyebrow,
+.theme-dark-fairytale .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-dark-fairytale .welcome-card .welcome-date,
+.theme-dark-fairytale .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-paper-collage .scene-paper-collage { fill:none !important; }
+.theme-paper-collage { --hero-copy:#fffaf2; --hero-detail:#ffe3be; }
+.theme-paper-collage .welcome-card h2,
+.theme-paper-collage .welcome-card .eyebrow,
+.theme-paper-collage .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-paper-collage .welcome-card .welcome-date,
+.theme-paper-collage .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+.theme-marine-life .scene-marine-life { fill:none !important; }
+.theme-marine-life { --hero-copy:#ffffff; --hero-detail:#ffd8c8; }
+.theme-marine-life .welcome-card h2,
+.theme-marine-life .welcome-card .eyebrow,
+.theme-marine-life .welcome-card p { color:var(--hero-copy) !important; text-shadow:0 1px 2px rgba(20,20,20,.12); }
+.theme-marine-life .welcome-card .welcome-date,
+.theme-marine-life .welcome-card .welcome-time { color:var(--hero-detail) !important; font-weight:600; }
+
+/* Keep the animated marine scenery behind all controls and text. */
+.theme-marine-life .theme-scenery-art,
+.theme-marine-life .scene-marine-life { pointer-events:none; }
+.theme-marine-life .scene-marine-life .marine-swimmer { will-change:transform; }
+@media (max-width:760px) {
+  .mobile-designed-screen .theme-scenery-art { z-index:0; }
+  .mobile-designed-screen .page-content,
+  .mobile-designed-screen .mobile-page-header,
+  .mobile-designed-screen .mobile-app-bottom-nav { position:relative; z-index:2; }
+}
