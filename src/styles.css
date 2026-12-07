@@ -1955,3 +1955,12 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .page-heading-motif { width:76px; height:60px; right:0; top:0; opacity:.17; }
   .page-heading > div { max-width:calc(100% - 66px); }
 }
+
+
+/* Retire the older oversized text glyph watermarks now that every section
+   has its own original SVG engraving. Botanical falling leaves remain. */
+.theme-atmosphere::before,
+.theme-atmosphere::after {
+  content:none !important;
+  display:none !important;
+}
