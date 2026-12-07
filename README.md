@@ -28,3 +28,10 @@ O relatório de 1º de dezembro registra uma verificação posterior no Supabase
 O banco de desenvolvimento correto é o projeto Supabase com ref `wgqndgogxmkfnfifmxdh`. O conjunto separado de migrations 001–009 foi comparado com o histórico do banco e corresponde exatamente aos arquivos registrados. As migrations 001–008 do pacote Banco de Dados v0.7 são equivalentes em conteúdo SQL executável após normalização de comentários e espaços; a migration 009 é um ajuste posterior.
 
 Consulte o relatório de reconciliação antes de qualquer trabalho de banco. Não reescrever migrations já aplicadas: correções futuras devem ser novas migrations. Nenhuma credencial, arquivo `.env` ou chave privada deve ser versionada neste repositório.
+
+
+## Beta pessoal
+
+A branch `prototype/personal-beta` contém a primeira versão executável do planner para teste pessoal local-first. Consulte [docs/PERSONAL_BETA.md](docs/PERSONAL_BETA.md) para escopo, limitações e instruções de execução.
+
+Esta beta guarda dados no navegador e não usa o Supabase. Não inserir credenciais nem dados sensíveis. A branch é separada da `main`; não mesclar até revisar o build e testar os fluxos.
