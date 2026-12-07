@@ -307,6 +307,10 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedLabel, setSavedLabel] = useState('Salvo neste aparelho');
   const [selectedDate, setSelectedDate] = useState(TODAY);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [taskPriority, setTaskPriority] = useState('normal');
+  const [taskCategory, setTaskCategory] = useState('Pessoal');
+  const [taskCustomCategory, setTaskCustomCategory] = useState('');
   const [habitFrequency, setHabitFrequency] = useState('Diário');
   const [habitTime, setHabitTime] = useState('');
   const [weeklyHabitDays, setWeeklyHabitDays] = useState([]);
@@ -395,16 +399,22 @@ function App() {
     const form = new FormData(event.currentTarget);
     const title = String(form.get('title') || '').trim();
     if (!title) return;
+    const category = taskCategory === 'Outra'
+      ? String(form.get('categoryCustom') || '').trim() || 'Pessoal'
+      : taskCategory;
     updateList('tasks', (items) => [{
       id: makeId(),
       title,
       dueDate: String(form.get('dueDate') || ''),
-      priority: String(form.get('priority') || 'normal'),
-      category: String(form.get('category') || 'Pessoal'),
+      priority: taskPriority,
+      category,
       done: false,
       createdAt: new Date().toISOString()
     }, ...items]);
     event.currentTarget.reset();
+    setTaskPriority('normal');
+    setTaskCategory('Pessoal');
+    setTaskCustomCategory('');
   };
 
   const addEvent = (event) => {
