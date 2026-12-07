@@ -285,6 +285,21 @@ function FormButton({ children = 'Adicionar' }) {
   return <button className="button button-primary" type="submit">{children}</button>;
 }
 
+function FinanceCategoryIcon({ value }) {
+  const shared = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.65, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false, className: 'finance-category-icon' };
+  if (['Alimentação'].includes(value)) return <svg {...shared}><path d="M6 3v7M9 3v7M6 7h3M7.5 10v11M16 3c-2 3-2 7 0 9h2V3M17 12v9" /></svg>;
+  if (['Compras','Vendas'].includes(value)) return <svg {...shared}><path d="M4 8h16l-1.4 12H5.4L4 8Z" /><path d="M8 9V6a4 4 0 0 1 8 0v3M9 13h6" /></svg>;
+  if (['Transporte'].includes(value)) return <svg {...shared}><path d="m4 13 1.7-5h12.6l1.7 5v5H4v-5Z" /><path d="M6 13h12M7 18v2M17 18v2M7 8l1-3h8l1 3" /><circle cx="7.5" cy="15.5" r="1" /><circle cx="16.5" cy="15.5" r="1" /></svg>;
+  if (['Moradia'].includes(value)) return <svg {...shared}><path d="m3 11 9-7 9 7M5.5 10v10h13V10M10 20v-6h4v6" /></svg>;
+  if (['Saúde'].includes(value)) return <svg {...shared}><path d="M12 20s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11Z" /><path d="M12 8v6M9 11h6" /></svg>;
+  if (['Estudos','Benefício'].includes(value)) return <svg {...shared}><path d="m3 8 9-4 9 4-9 4-9-4Z" /><path d="M7 10v5c3 2 7 2 10 0v-5M21 8v6" /><path d="M19 16h4" /></svg>;
+  if (['Lazer','Extra','Prêmio'].includes(value)) return <svg {...shared}><path d="m12 2 2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3L12 2Z" /><path d="m19 2 .7 2.3L22 5l-2.3.7L19 8l-.7-2.3L16 5l2.3-.7L19 2Z" /></svg>;
+  if (['Salário'].includes(value)) return <svg {...shared}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" /></svg>;
+  if (['Presente'].includes(value)) return <svg {...shared}><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15" /><path d="M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5V6ZM12 6h4.5A2.5 2.5 0 1 0 14 3.5V6Z" /></svg>;
+  if (['Reembolso'].includes(value)) return <svg {...shared}><path d="M4 9a8 8 0 0 1 13.7-3L20 8M20 4v4h-4M20 15a8 8 0 0 1-13.7 3L4 16m0 4v-4h4" /></svg>;
+  return <svg {...shared}><path d="M12 4v16M4 12h16" /></svg>;
+}
+
 function App() {
   const [data, setData] = useState(readStoredData);
   const [clock, setClock] = useState(() => new Date());
@@ -1104,7 +1119,12 @@ function App() {
         <div className="finance-balance-detail"><div><span>Entradas no mês</span><b className="positive">{formatMoney(monthlyIncome)}</b></div><div><span>Saídas no mês</span><b className="negative">{formatMoney(monthlyExpenses)}</b></div></div>
       </div>
       <Panel title="Novo lançamento" description="Registre uma receita ou despesa em poucos passos." className="finance-entry-panel">
+        <div className="finance-entry-engraving finance-entry-engraving-top" aria-hidden="true"><ThemeMotif /></div>
+        <div className="finance-entry-engraving finance-entry-engraving-bottom" aria-hidden="true"><ThemeMotif /></div>
         <form className="finance-entry-form" onSubmit={addTransaction}>
+          <div className="finance-entry-flourish" aria-hidden="true">
+            <span></span><ThemeMotif /><span></span>
+          </div>
           <div className="finance-kind-switch" role="group" aria-label="Tipo de lançamento">
             <button type="button" className={'finance-kind-choice income-choice ' + (financeKind === 'income' ? 'selected' : '')} aria-pressed={financeKind === 'income'} onClick={() => { setFinanceKind('income'); setFinanceCategory(''); setFinanceCustomCategory(''); }}>
               <span className="finance-kind-icon">↗</span>
@@ -1133,7 +1153,7 @@ function App() {
                     if (category.value !== 'Outra') setFinanceCustomCategory('');
                   }}
                 >
-                  <span aria-hidden="true">{category.icon}</span>
+                  <span className="finance-category-medallion"><FinanceCategoryIcon value={category.value} /></span>
                   <small>{category.value}</small>
                 </button>
               ))}
