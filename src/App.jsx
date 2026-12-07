@@ -1410,7 +1410,7 @@ function App() {
               <path className="academia-book" d="M8 378H51V433H8ZM12 384H47M12 392H47M12 400H47M12 408H47M12 416H47M339 386H382V441H339ZM343 392H378M343 400H378M343 408H378M343 416H378M343 424H378"/>
               <path className="academia-seal" d="M195 27L204 38L195 49L186 38Z M195 795L204 806L195 817L186 806Z"/>
             </g>
-          </svg>    </svg>
+          </svg>
           <span className="atmosphere-leaf leaf-one">❧</span>
           <span className="atmosphere-leaf leaf-two">❦</span>
           <span className="atmosphere-leaf leaf-three">❧</span>
