@@ -4886,3 +4886,10 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .mobile-designed-screen.theme-botanical .welcome-card .welcome-date,
   .mobile-designed-screen.theme-botanical .welcome-card .welcome-time { color:#e1efcf !important; }
 }
+
+
+@media (max-width:760px) {
+  .mobile-designed-screen.theme-coquette .welcome-card {
+    background:linear-gradient(118deg,#87455e 0%,#93536e 58%,#9a5670 100%) !important;
+  }
+}
