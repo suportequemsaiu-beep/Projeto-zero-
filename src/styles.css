@@ -38,9 +38,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   --highlight: #d79eae; --soft-accent: #f5e5ea; --danger: #aa626d;
 }
 .theme-dark-academia {
-  --page: #eee7d9; --surface: #faf6ed; --surface-soft: #f3ecdf; --text: #43382f;
-  --muted: #938271; --line: #ded2bf; --accent: #49392e; --accent-contrast: #fffaf0;
-  --highlight: #a27d55; --soft-accent: #e8ddcb; --danger: #a85d59;
+  --page: #211b20; --surface: #2d242b; --surface-soft: #382b34; --text: #eee5e8;
+  --muted: #b5a2ad; --line: #493640; --accent: #642f43; --accent-contrast: #fff0f3;
+  --highlight: #c17b89; --soft-accent: #49303d; --danger: #e18a91;
 }
 .theme-botanical {
   --page: #eef2e9; --surface: #fbfcf8; --surface-soft: #f3f6ef; --text: #35473a;
