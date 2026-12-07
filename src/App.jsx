@@ -1306,7 +1306,7 @@ function App() {
           <button type="button" className="finance-mobile-back" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Abrir menu">☰</button>
           <div className="finance-mobile-brand">
             <span className="brand-mark">Z</span>
-            <span><strong>Projeto Zero</strong><small>Organize seu mundo</small></span>
+            <span><strong>Projeto Zero</strong><small>{currentNav.label}</small></span>
           </div>
           <button type="button" className="finance-mobile-home" onClick={() => setActiveView('overview')} aria-label="Início">⌂</button>
         </header>
@@ -1350,12 +1350,23 @@ function App() {
           <div className="mobile-menu-title"><strong>Seu espaço</strong><button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Fechar menu">×</button></div>
           {NAV_ITEMS.map((item) => <button type="button" key={item.id} className={activeView === item.id ? 'active' : ''} onClick={() => { setActiveView(item.id); setMobileMenuOpen(false); }}><span>{item.icon}</span>{item.label}<span className="mobile-menu-arrow">›</span></button>)}
         </div>}
-        <nav className="finance-mobile-bottom-nav" aria-label="Navegação do celular">
-          <button type="button" onClick={() => setActiveView('agenda')} aria-label="Agenda"><span>▦</span><small>Agenda</small></button>
-          <button type="button" onClick={() => setActiveView('tasks')} aria-label="Tarefas"><span>✓</span><small>Tarefas</small></button>
-          <button type="button" className="finance-mobile-add" onClick={() => setActiveView('finance')} aria-label="Novo lançamento"><span>＋</span></button>
-          <button type="button" onClick={() => setActiveView('overview')} aria-label="Visão geral"><span>▥</span><small>Resumo</small></button>
-          <button type="button" onClick={() => setActiveView('appearance')} aria-label="Configurações"><span>⚙</span><small>Temas</small></button>
+        <nav className="finance-mobile-bottom-nav mobile-app-bottom-nav" aria-label="Navegação do celular">
+          <button type="button" className={activeView === 'agenda' ? 'active' : ''} onClick={() => { setActiveView('agenda'); setMobileMenuOpen(false); }} aria-label="Agenda"><span>▦</span><small>Agenda</small></button>
+          <button type="button" className={activeView === 'tasks' ? 'active' : ''} onClick={() => { setActiveView('tasks'); setMobileMenuOpen(false); }} aria-label="Tarefas"><span>✓</span><small>Tarefas</small></button>
+          <button type="button" className="finance-mobile-add" onClick={() => {
+            if (activeView === 'overview' || activeView === 'appearance') {
+              setActiveView('agenda');
+              setMobileMenuOpen(false);
+              return;
+            }
+            const createPanel = document.querySelector('.mobile-create-panel');
+            createPanel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const firstInput = createPanel?.querySelector('input:not([type="hidden"]),textarea,select');
+            firstInput?.focus({ preventScroll: true });
+            setMobileMenuOpen(false);
+          }} aria-label="Adicionar"><span>＋</span><small>Adicionar</small></button>
+          <button type="button" className={activeView === 'habits' ? 'active' : ''} onClick={() => { setActiveView('habits'); setMobileMenuOpen(false); }} aria-label="Hábitos"><span>❧</span><small>Hábitos</small></button>
+          <button type="button" className={mobileMenuOpen ? 'active' : ''} onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Mais seções"><span>•••</span><small>Mais</small></button>
         </nav>
       </main>
     </div>
