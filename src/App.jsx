@@ -17,7 +17,7 @@ const NAV_ITEMS = [
 const THEMES = [
   { id: 'luxury', name: 'Luxury', note: 'Neutro, bege e dourado', swatches: ['#f5f0e7', '#c3a574', '#354139'] },
   { id: 'coquette', name: 'Coquette', note: 'Rosa suave e delicado', swatches: ['#fbf0f2', '#d79eae', '#714957'] },
-  { id: 'dark-academia', name: 'Dark Academia', note: 'Terroso, profundo e clássico', swatches: ['#eee7d9', '#9a7753', '#382d26'] },
+  { id: 'dark-academia', name: 'Dark Academia', note: 'Carvão, vinho e atmosfera de biblioteca', swatches: ['#211b20', '#642f43', '#a85a68'] },
   { id: 'botanical', name: 'Botanical', note: 'Verde natural e leve', swatches: ['#eef2e9', '#8ca17e', '#354b3a'] }
 ];
 
