@@ -1040,3 +1040,25 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 
 /* Academia's soft accent remains ornamental; functional text uses the lighter ink */
 .theme-dark-academia .panel::after { color: var(--highlight-ink); }
+
+
+/* Financial figures sit on the dark balance card, so they use
+   their own high-contrast semantic colors instead of surface colors. */
+.theme-luxury {
+  --positive-on-accent: #b8dfbd;
+  --negative-on-accent: #ffb0a8;
+}
+.theme-coquette {
+  --positive-on-accent: #c5edce;
+  --negative-on-accent: #ffd0dc;
+}
+.theme-dark-academia {
+  --positive-on-accent: #d1f2d3;
+  --negative-on-accent: #ffd5d8;
+}
+.theme-botanical {
+  --positive-on-accent: #c4e7be;
+  --negative-on-accent: #ffd0c8;
+}
+.finance-balance-card .positive { color: var(--positive-on-accent) !important; }
+.finance-balance-card .negative { color: var(--negative-on-accent) !important; }
