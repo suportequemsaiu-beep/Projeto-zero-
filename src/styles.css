@@ -4572,3 +4572,38 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .mobile-designed-screen .panel-heading::before,
   .mobile-designed-screen .panel-heading::after { font-size:16px !important; }
 }
+
+
+@media (max-width:760px) {
+  /* The custom illustrated SVG replaces the old generic Unicode ornaments. */
+  .mobile-designed-screen .theme-atmosphere > .atmosphere-leaf,
+  .mobile-designed-screen .theme-atmosphere > .atmosphere-ornament {
+    display:none !important;
+  }
+  .mobile-designed-screen.theme-botanical .scene-botanical use {
+    fill:#9fb88e;
+    fill-opacity:.42;
+    stroke:#5f7d55;
+    stroke-width:1.35;
+  }
+  .mobile-designed-screen.theme-botanical .scene-botanical .leaf-vein {
+    stroke:#58764f;
+    stroke-width:1;
+  }
+  .mobile-designed-screen.theme-coquette .scene-coquette use[href="#scene-bow"] {
+    fill:#e3a3b7;
+    fill-opacity:.35;
+    stroke:#b45f7b;
+    stroke-width:2.1;
+  }
+  .mobile-designed-screen.theme-coquette .scene-coquette use[href="#scene-heart"] {
+    fill:#edb2c2;
+    fill-opacity:.42;
+    stroke:#bd6d88;
+    stroke-width:2;
+  }
+  .mobile-designed-screen.theme-coquette .scene-coquette .lace-scallop {
+    stroke-width:2.3;
+    opacity:.8;
+  }
+}
