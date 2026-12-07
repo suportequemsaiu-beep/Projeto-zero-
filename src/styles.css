@@ -38,15 +38,76 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   --highlight: #d79eae; --soft-accent: #f5e5ea; --danger: #aa626d;
 }
 .theme-dark-academia {
-  --page: #211b20; --surface: #2d242b; --surface-soft: #382b34; --text: #eee5e8;
-  --muted: #b5a2ad; --line: #493640; --accent: #642f43; --accent-contrast: #fff0f3;
-  --highlight: #c17b89; --soft-accent: #49303d; --danger: #e18a91;
+  --page: #211b20;
+  --surface: #2d242b;
+  --surface-soft: #382b34;
+  --text: #f4edf0;
+  --muted: #c7b7bf;
+  --line: #604653;
+  --accent: #824158;
+  --accent-text: #efb6c0;
+  --accent-contrast: #fff0f3;
+  --highlight: #e0a2b0;
+  --soft-accent: #49303d;
+  --danger: #ff9da5;
 }
 .theme-botanical {
   --page: #eef2e9; --surface: #fbfcf8; --surface-soft: #f3f6ef; --text: #35473a;
   --muted: #82917d; --line: #dce5d7; --accent: #415a45; --accent-contrast: #fbfff8;
   --highlight: #8ca17e; --soft-accent: #e3ebdf; --danger: #a85d59;
 }
+.theme-dark-academia .topbar {
+  background: rgba(45, 36, 43, .96);
+}
+.theme-dark-academia .nav-item.active,
+.theme-dark-academia .install-top-button,
+.theme-dark-academia .text-button,
+.theme-dark-academia .button-secondary,
+.theme-dark-academia .event-time,
+.theme-dark-academia .goal-heading > strong,
+.theme-dark-academia .theme-selected {
+  color: var(--accent-text);
+}
+.theme-dark-academia .button-secondary {
+  background: #49303d;
+  border-color: #795064;
+}
+.theme-dark-academia .button-danger {
+  background: #4b252e;
+  border-color: #a85a68;
+  color: #ffc0cb;
+}
+.theme-dark-academia .positive,
+.theme-dark-academia .income-symbol {
+  color: #a7d4ad !important;
+}
+.theme-dark-academia .negative,
+.theme-dark-academia .expense-symbol {
+  color: #ff9da5 !important;
+}
+.theme-dark-academia .welcome-card .eyebrow {
+  color: rgba(255, 240, 243, .9);
+}
+.theme-dark-academia .welcome-card p,
+.theme-dark-academia .finance-balance-card span,
+.theme-dark-academia .finance-balance-card > p {
+  color: rgba(255, 240, 243, .9);
+}
+.theme-dark-academia .icon-button {
+  color: #c7b7bf;
+}
+.theme-dark-academia .field input::placeholder,
+.theme-dark-academia .field textarea::placeholder {
+  color: #c1adb7;
+}
+.theme-dark-academia button:focus-visible,
+.theme-dark-academia input:focus-visible,
+.theme-dark-academia select:focus-visible,
+.theme-dark-academia textarea:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
 .sidebar {
   width: 252px;
   flex: 0 0 252px;
