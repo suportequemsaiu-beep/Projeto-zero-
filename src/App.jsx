@@ -323,18 +323,6 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileRadialOpen, setMobileRadialOpen] = useState(false);
 
-  const handleMobileQuickAdd = () => {
-    setMobileRadialOpen(false);
-    setMobileMenuOpen(false);
-    if (activeView === 'overview' || activeView === 'appearance') {
-      setActiveView('agenda');
-      return;
-    }
-    const createPanel = document.querySelector('.mobile-create-panel');
-    createPanel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const firstInput = createPanel?.querySelector('input:not([type="hidden"]),textarea,select');
-    firstInput?.focus({ preventScroll: true });
-  };
   const [savedLabel, setSavedLabel] = useState('Salvo neste aparelho');
   const [selectedDate, setSelectedDate] = useState(TODAY);
   const [agendaWeekStart, setAgendaWeekStart] = useState(() => getAgendaWeekStart(TODAY));
@@ -1510,7 +1498,6 @@ function App() {
         <div className={'mobile-radial-menu' + (mobileRadialOpen ? ' is-open' : '')} role="menu" aria-label="Mais opções" aria-hidden={!mobileRadialOpen}>
           <button type="button" role="menuitem" className="mobile-radial-item radial-overview" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('overview'); setMobileRadialOpen(false); }}><span>⌂</span><small>Visão geral</small></button>
           <button type="button" role="menuitem" className="mobile-radial-item radial-notes" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('notes'); setMobileRadialOpen(false); }}><span>▤</span><small>Anotações</small></button>
-          <button type="button" role="menuitem" className="mobile-radial-item radial-add" tabIndex={mobileRadialOpen ? 0 : -1} onClick={handleMobileQuickAdd}><span>✚</span><small>Adicionar</small></button>
           <button type="button" role="menuitem" className="mobile-radial-item radial-finance" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('finance'); setMobileRadialOpen(false); }}><span>◈</span><small>Financeiro</small></button>
           <button type="button" role="menuitem" className="mobile-radial-item radial-appearance" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('appearance'); setMobileRadialOpen(false); }}><span>⚙</span><small>Aparência</small></button>
         </div>
