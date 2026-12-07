@@ -7287,7 +7287,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   transform-box:view-box;
   transform-origin:0 0;
 }
-.theme-marine-life .marine-swimmer-fish { opacity:.62; }
+.theme-marine-life .marine-swimmer-fish { opacity:.62; animation-delay:-14s; }
 .theme-marine-life .marine-swimmer-whale { opacity:.48; }
 .theme-marine-life .marine-swimmer-turtle { opacity:.52; }
 .theme-marine-life .marine-swimmer-jelly { opacity:.46; }
