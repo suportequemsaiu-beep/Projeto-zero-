@@ -1425,3 +1425,70 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .theme-luxury .theme-atmosphere::after,
   .theme-dark-academia .theme-atmosphere::after { font-size: 70px; }
 }
+
+
+/* Final contrast audit: small text, calendar markers and disabled dates */
+.theme-luxury {
+  --muted: #6c6458;
+  --placeholder: #6c6458;
+  --focus-ring: #795826;
+  --calendar-marker: #795826;
+}
+.theme-coquette {
+  --focus-ring: #94576d;
+  --calendar-marker: #94576d;
+}
+.theme-dark-academia {
+  --focus-ring: #e0a2b0;
+  --calendar-marker: #e0a2b0;
+}
+.theme-botanical {
+  --focus-ring: #4f704d;
+  --calendar-marker: #4f704d;
+}
+
+.habit-calendar-day.scheduled:not(.selected) {
+  border-color: var(--calendar-marker);
+}
+.habit-calendar-dot {
+  background: var(--calendar-marker);
+}
+.habit-calendar-day:not(:disabled):hover {
+  border-color: var(--focus-ring);
+}
+.habit-calendar-day:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.habit-calendar-day:disabled {
+  opacity: .62;
+}
+.habit-calendar-nav:disabled {
+  opacity: .58;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.search-field input:focus {
+  border-color: var(--focus-ring);
+}
+.habit-day-option input:focus-visible + span {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.theme-card.selected {
+  outline: 2px solid var(--focus-ring);
+}
+.theme-luxury button:focus-visible,
+.theme-coquette button:focus-visible,
+.theme-botanical button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.theme-dark-academia button:focus-visible,
+.theme-dark-academia input:focus-visible,
+.theme-dark-academia select:focus-visible,
+.theme-dark-academia textarea:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
