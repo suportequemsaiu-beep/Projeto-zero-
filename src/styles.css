@@ -2941,3 +2941,39 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .finance-screen.theme-dark-academia .theme-atmosphere::before { content:"❦" !important; }
   .finance-screen.theme-dark-academia .theme-atmosphere::after { content:"✦" !important; }
 }
+
+
+/* Keep the balance summary available on mobile, below the approved quick-entry flow. */
+@media (max-width:760px) {
+  .finance-screen .page-content {
+    display:flex;
+    flex-direction:column;
+  }
+  .finance-screen .finance-entry-panel { order:1; }
+  .finance-screen .finance-balance-card {
+    display:block !important;
+    order:2;
+    padding:13px 15px;
+    margin:10px 0 12px;
+    border-radius:14px;
+  }
+  .finance-screen .finance-balance-card > strong {
+    font-size:24px;
+    margin:4px 0;
+  }
+  .finance-screen .finance-balance-card > p {
+    margin:0 0 10px;
+    font-size:8px;
+    line-height:1.35;
+  }
+  .finance-screen .finance-balance-detail {
+    gap:12px;
+    justify-content:space-between;
+    padding-top:9px;
+  }
+  .finance-screen .finance-balance-detail div { gap:3px; }
+  .finance-screen .finance-balance-detail span { font-size:8px; }
+  .finance-screen .finance-balance-detail b { font-size:12px; }
+  .finance-screen .finance-entry-panel + .panel { order:3; }
+  .finance-screen .disclaimer { order:4; }
+}
