@@ -302,6 +302,9 @@ function App() {
   const [editingHabitBaseTime, setEditingHabitBaseTime] = useState('');
   const [editingHabitDate, setEditingHabitDate] = useState('');
   const [editingHabitTime, setEditingHabitTime] = useState('');
+  const [financeKind, setFinanceKind] = useState('expense');
+  const [financeCategory, setFinanceCategory] = useState('');
+  const [financeCustomCategory, setFinanceCustomCategory] = useState('');
   const [noteSearch, setNoteSearch] = useState('');
   const [editingNoteId, setEditingNoteId] = useState(null);
   const [installPrompt, setInstallPrompt] = useState(null);
@@ -484,18 +487,24 @@ function App() {
   const addTransaction = (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const description = String(form.get('description') || '').trim();
     const amount = Number(form.get('amount'));
-    if (!description || !Number.isFinite(amount) || amount <= 0) return;
+    const category = financeCategory === 'Outra'
+      ? String(form.get('categoryCustom') || '').trim() || 'Geral'
+      : financeCategory || 'Geral';
+    const description = String(form.get('description') || '').trim() || category;
+    if (!Number.isFinite(amount) || amount <= 0) return;
     updateList('transactions', (items) => [{
       id: makeId(),
       description,
       amount: Math.round(amount * 100) / 100,
-      kind: String(form.get('kind') || 'expense'),
-      category: String(form.get('category') || 'Geral'),
+      kind: financeKind,
+      category,
       date: String(form.get('date') || TODAY)
     }, ...items].sort((a, b) => b.date.localeCompare(a.date)));
     event.currentTarget.reset();
+    setFinanceKind('expense');
+    setFinanceCategory('');
+    setFinanceCustomCategory('');
   };
 
   const toggleTask = (id) => updateList('tasks', (items) =>
@@ -1064,6 +1073,28 @@ function App() {
     );
   };
 
+  const FINANCE_CATEGORIES = financeKind === 'income'
+    ? [
+        { value: 'Salário', icon: '↗' },
+        { value: 'Extra', icon: '✧' },
+        { value: 'Vendas', icon: '◇' },
+        { value: 'Presente', icon: '♡' },
+        { value: 'Reembolso', icon: '↺' },
+        { value: 'Benefício', icon: '✦' },
+        { value: 'Prêmio', icon: '☆' },
+        { value: 'Outra', icon: '+' }
+      ]
+    : [
+        { value: 'Alimentação', icon: '⌁' },
+        { value: 'Compras', icon: '◇' },
+        { value: 'Transporte', icon: '↗' },
+        { value: 'Moradia', icon: '⌂' },
+        { value: 'Saúde', icon: '♡' },
+        { value: 'Estudos', icon: '▤' },
+        { value: 'Lazer', icon: '✧' },
+        { value: 'Outra', icon: '+' }
+      ];
+
   const renderFinance = () => (
     <>
       <div className="finance-balance-card">
@@ -1072,14 +1103,64 @@ function App() {
         <p>Calculado com base nas entradas e saídas que você cadastrar aqui.</p>
         <div className="finance-balance-detail"><div><span>Entradas no mês</span><b className="positive">{formatMoney(monthlyIncome)}</b></div><div><span>Saídas no mês</span><b className="negative">{formatMoney(monthlyExpenses)}</b></div></div>
       </div>
-      <Panel title="Novo lançamento" description="Registre uma receita ou despesa manualmente.">
-        <form className="entry-form finance-form" onSubmit={addTransaction}>
-          <Field label="Descrição"><input name="description" placeholder="Ex.: Mesada, transporte..." required /></Field>
-          <Field label="Valor (R$)"><input name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required /></Field>
-          <Field label="Tipo"><select name="kind"><option value="expense">Despesa</option><option value="income">Receita</option></select></Field>
-          <Field label="Categoria"><input name="category" placeholder="Geral" defaultValue="Geral" /></Field>
-          <Field label="Data"><input name="date" type="date" defaultValue={TODAY} required /></Field>
-          <FormButton />
+      <Panel title="Novo lançamento" description="Registre uma receita ou despesa em poucos passos." className="finance-entry-panel">
+        <form className="finance-entry-form" onSubmit={addTransaction}>
+          <div className="finance-kind-switch" role="group" aria-label="Tipo de lançamento">
+            <button type="button" className={'finance-kind-choice income-choice ' + (financeKind === 'income' ? 'selected' : '')} aria-pressed={financeKind === 'income'} onClick={() => { setFinanceKind('income'); setFinanceCategory(''); setFinanceCustomCategory(''); }}>
+              <span className="finance-kind-icon">↗</span>
+              <span><strong>Receita</strong><small>Dinheiro que entra</small></span>
+            </button>
+            <button type="button" className={'finance-kind-choice expense-choice ' + (financeKind === 'expense' ? 'selected' : '')} aria-pressed={financeKind === 'expense'} onClick={() => { setFinanceKind('expense'); setFinanceCategory(''); setFinanceCustomCategory(''); }}>
+              <span className="finance-kind-icon">↘</span>
+              <span><strong>Despesa</strong><small>Dinheiro que sai</small></span>
+            </button>
+          </div>
+
+          <section className="finance-category-section" aria-label="Categoria do lançamento">
+            <div className="finance-section-heading">
+              <strong>Categoria</strong>
+              <small>Escolha a que melhor representa este lançamento.</small>
+            </div>
+            <div className="finance-category-grid">
+              {FINANCE_CATEGORIES.map((category) => (
+                <button
+                  type="button"
+                  key={category.value}
+                  className={'finance-category-chip ' + (financeCategory === category.value ? 'selected' : '')}
+                  aria-pressed={financeCategory === category.value}
+                  onClick={() => {
+                    setFinanceCategory(category.value);
+                    if (category.value !== 'Outra') setFinanceCustomCategory('');
+                  }}
+                >
+                  <span aria-hidden="true">{category.icon}</span>
+                  <small>{category.value}</small>
+                </button>
+              ))}
+            </div>
+            {financeCategory === 'Outra' && (
+              <Field label="Nome da categoria">
+                <input name="categoryCustom" value={financeCustomCategory} onChange={(event) => setFinanceCustomCategory(event.target.value)} placeholder="Digite a categoria" />
+              </Field>
+            )}
+          </section>
+
+          <div className="finance-main-fields">
+            <Field label="Valor">
+              <div className="finance-amount-wrap">
+                <span aria-hidden="true">R$</span>
+                <input name="amount" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="0,00" required />
+              </div>
+            </Field>
+            <Field label="Data">
+              <input name="date" type="date" defaultValue={TODAY} required />
+            </Field>
+          </div>
+
+          <Field label="Descrição (opcional)">
+            <input name="description" placeholder={financeKind === 'income' ? 'Ex.: Pagamento recebido...' : 'Ex.: Compra no mercado...'} />
+          </Field>
+          <button className="button button-primary finance-submit" type="submit">✓ <span>Adicionar lançamento</span></button>
         </form>
       </Panel>
       <Panel title="Movimentações" description={data.transactions.length + ' lançamentos registrados'}>
@@ -1100,7 +1181,7 @@ function App() {
     </>
   );
 
-  const renderAppearance = () => (
+    const renderAppearance = () => (
     <>
       <Panel title="Temas incluídos" description="A aparência muda sem alterar seus dados.">
         <div className="theme-grid">
