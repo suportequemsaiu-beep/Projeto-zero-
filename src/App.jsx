@@ -711,18 +711,33 @@ function App() {
   const renderAgenda = () => {
     const dayEvents = data.events.filter((item) => item.date === selectedDate)
       .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    const agendaDays = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(selectedDate + 'T12:00:00');
+      date.setDate(date.getDate() + index - 3);
+      const iso = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+      return { iso, weekday: new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(date).replace('.', ''), day: date.getDate() };
+    });
     return (
       <>
-        <Panel title="Novo compromisso" description="Registre um evento na sua agenda.">
+        <div className="agenda-date-rail" aria-label="Escolher dia da agenda">
+          {agendaDays.map((day) => (
+            <button type="button" key={day.iso} className={selectedDate === day.iso ? 'selected' : ''} aria-pressed={selectedDate === day.iso} onClick={() => setSelectedDate(day.iso)}>
+              <small>{day.weekday}</small><strong>{day.day}</strong>
+            </button>
+          ))}
+        </div>
+        <Panel title="Novo compromisso" description="Guarde um horário importante." className="mobile-create-panel mobile-agenda-compose">
           <form className="entry-form" onSubmit={addEvent}>
-            <Field label="Título"><input name="title" placeholder="Ex.: Consulta, aula, reunião..." required /></Field>
-            <Field label="Data"><input name="date" type="date" defaultValue={selectedDate} required /></Field>
-            <Field label="Horário"><input name="time" type="time" /></Field>
+            <Field label="O que está marcado?"><input name="title" placeholder="Ex.: Consulta, aula, reunião..." required /></Field>
+            <div className="agenda-date-time-fields">
+              <Field label="Data"><input name="date" type="date" defaultValue={selectedDate} required /></Field>
+              <Field label="Horário"><input name="time" type="time" /></Field>
+            </div>
             <Field label="Local (opcional)"><input name="location" placeholder="Onde será?" /></Field>
-            <FormButton />
+            <FormButton>Salvar compromisso</FormButton>
           </form>
         </Panel>
-        <Panel title="Compromissos" description="Escolha uma data para consultar sua agenda."
+        <Panel title="Seus compromissos" description="Toque em um dia para ver o que está marcado." className="mobile-agenda-list"
           action={<Field label="Data selecionada"><input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} /></Field>}>
           {dayEvents.length === 0 ? <EmptyState title="Nenhum compromisso nesta data" message="Use o formulário acima para adicionar um." /> : (
             <div className="item-list">
@@ -742,20 +757,31 @@ function App() {
 
   const renderTasks = () => (
     <>
-      <Panel title="Adicionar tarefa" description="Registre o que precisa ser feito.">
+      <Panel title="Nova tarefa" description="Anote o próximo passo e siga no seu ritmo." className="mobile-create-panel mobile-task-compose">
         <form className="entry-form" onSubmit={addTask}>
-          <Field label="Tarefa"><input name="title" placeholder="O que você precisa fazer?" required /></Field>
-          <Field label="Prazo"><input name="dueDate" type="date" /></Field>
-          <Field label="Prioridade">
-            <select name="priority" defaultValue="normal">
-              <option value="urgent">Urgente</option><option value="high">Alta</option><option value="normal">Normal</option><option value="low">Baixa</option>
-            </select>
-          </Field>
-          <Field label="Categoria"><input name="category" placeholder="Pessoal, estudo..." defaultValue="Pessoal" /></Field>
-          <FormButton />
+          <Field label="O que você precisa fazer?"><input name="title" placeholder="Ex.: Estudar, comprar, resolver..." required /></Field>
+          <Field label="Prazo (opcional)"><input name="dueDate" type="date" /></Field>
+          <div className="task-choice-group">
+            <strong>Prioridade</strong>
+            <div className="task-choice-chips">
+              {[{value:'low',label:'Baixa'},{value:'normal',label:'Normal'},{value:'high',label:'Alta'},{value:'urgent',label:'Urgente'}].map((item) => (
+                <button type="button" key={item.value} className={'task-choice-chip priority-choice priority-' + item.value + (taskPriority === item.value ? ' selected' : '')} aria-pressed={taskPriority === item.value} onClick={() => setTaskPriority(item.value)}>{item.label}</button>
+              ))}
+            </div>
+          </div>
+          <div className="task-choice-group">
+            <strong>Área</strong>
+            <div className="task-choice-chips">
+              {['Pessoal','Estudos','Trabalho','Casa','Outra'].map((item) => (
+                <button type="button" key={item} className={'task-choice-chip ' + (taskCategory === item ? 'selected' : '')} aria-pressed={taskCategory === item} onClick={() => setTaskCategory(item)}>{item}</button>
+              ))}
+            </div>
+            {taskCategory === 'Outra' && <Field label="Nome da área"><input name="categoryCustom" value={taskCustomCategory} onChange={(event) => setTaskCustomCategory(event.target.value)} placeholder="Ex.: Saúde, projeto..." /></Field>}
+          </div>
+          <FormButton>Adicionar à lista</FormButton>
         </form>
       </Panel>
-      <Panel title="Sua lista de tarefas" description={activeTasks.length + ' em aberto · ' + (data.tasks.length - activeTasks.length) + ' concluídas'}>
+      <Panel title="Sua lista" description={activeTasks.length + ' em aberto · ' + (data.tasks.length - activeTasks.length) + ' concluídas'} className="mobile-task-list">
         {data.tasks.length === 0 ? <EmptyState title="Nenhuma tarefa cadastrada" message="Adicione sua primeira tarefa no formulário acima." /> : (
           <div className="item-list">
             {data.tasks.map((task) => (
