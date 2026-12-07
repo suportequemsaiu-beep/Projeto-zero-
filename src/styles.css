@@ -7210,7 +7210,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .theme-y2k-chrome-pop { --muted:#626382; --accent-strong:#5d3db6; }
 .theme-enchanted-forest { --accent:#76542f; --accent-strong:#5d411f; }
 .theme-scandinavian-folk { --muted:#596371; --accent-strong:#244765; }
-.theme-pixel-quest { --accent:#679f54; --accent-strong:#4f8244; --accent-contrast:#172033; }
+.theme-pixel-quest { --accent:#679f54; --accent-strong:#6caf5a; --accent-contrast:#172033; }
 .theme-art-deco { --accent:#8b6828; --accent-strong:#6d4f1f; }
 .theme-ocean-atelier { --muted:#55737a; --accent:#28727a; --accent-strong:#1e5a62; }
 .theme-dark-fairytale { --accent-strong:#63384e; }
