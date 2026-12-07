@@ -2923,3 +2923,21 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     .finance-screen .finance-mobile-bottom-nav { min-height:62px; }
   }
 }
+
+
+/* Ensure the full-viewport theme illustrations remain visible above the app paper. */
+@media (max-width:760px) {
+  .finance-screen .theme-atmosphere { z-index:0; }
+  .finance-screen .finance-mobile-header,
+  .finance-screen .page-content,
+  .finance-screen .finance-mobile-bottom-nav { position:relative; z-index:1; }
+  .finance-screen .finance-mobile-bottom-nav { position:fixed; z-index:30; }
+  .finance-screen.theme-botanical .theme-atmosphere::before { content:"❧" !important; }
+  .finance-screen.theme-botanical .theme-atmosphere::after { content:"❧" !important; }
+  .finance-screen.theme-coquette .theme-atmosphere::before { content:"୨୧" !important; }
+  .finance-screen.theme-coquette .theme-atmosphere::after { content:"♡" !important; }
+  .finance-screen.theme-luxury .theme-atmosphere::before { content:"◇" !important; }
+  .finance-screen.theme-luxury .theme-atmosphere::after { content:"✧" !important; }
+  .finance-screen.theme-dark-academia .theme-atmosphere::before { content:"❦" !important; }
+  .finance-screen.theme-dark-academia .theme-atmosphere::after { content:"✦" !important; }
+}
