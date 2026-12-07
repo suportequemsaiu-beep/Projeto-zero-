@@ -1456,6 +1456,14 @@ function App() {
                 <path d="M-75-86Q0-164 75-86M-62-69Q0-135 62-69M-47-52Q0-106 47-52M-31-34Q0-79 31-34"/>
                 <path d="M-84-96Q-91-65-74-42Q-48-10 0 0Q48-10 74-42Q91-65 84-96"/>
                 <path d="M-5-3L0-18L5-3L0 5Z"/>
+              <linearGradient id="chrome-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="22%" stop-color="#a9a8c7"/>
+                <stop offset="43%" stop-color="#f9f8ff"/>
+                <stop offset="63%" stop-color="#8f89b6"/>
+                <stop offset="82%" stop-color="#e7faff"/>
+                <stop offset="100%" stop-color="#9b94cb"/>
+              </linearGradient>
               <symbol id="scene-flower" viewBox="-40 -40 80 80">
                 <g><ellipse cx="0" cy="-20" rx="9" ry="17"/><ellipse cx="0" cy="-20" rx="9" ry="17" transform="rotate(60)"/><ellipse cx="0" cy="-20" rx="9" ry="17" transform="rotate(120)"/><ellipse cx="0" cy="-20" rx="9" ry="17" transform="rotate(180)"/><ellipse cx="0" cy="-20" rx="9" ry="17" transform="rotate(240)"/><ellipse cx="0" cy="-20" rx="9" ry="17" transform="rotate(300)"/><circle r="9"/></g>
               </symbol>
