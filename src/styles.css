@@ -93,6 +93,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .welcome-card h2 { margin: 9px 0 7px; font: 600 35px var(--font-display); }
 .welcome-card p { margin: 0 0 19px; font-size: 12px; color: rgba(255,255,255,.76); }
 .welcome-date { color: var(--highlight); font-size: 11px; text-transform: capitalize; }
+.welcome-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .welcome-art { position: relative; width: 200px; height: 130px; display: grid; place-items: center; margin-right: 22px; }
 .art-circle { position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,.24); }
 .art-circle-one { width: 124px; height: 124px; }
