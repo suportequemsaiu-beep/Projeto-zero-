@@ -1964,3 +1964,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   content:none !important;
   display:none !important;
 }
+
+
+/* Keep the destructive-action label readable against its pale warning surface. */
+.theme-luxury .button-danger { color:#8f403b; }
+.theme-coquette .button-danger { color:#853949; }
+.theme-botanical .button-danger { color:#843e3b; }
