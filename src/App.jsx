@@ -1245,7 +1245,7 @@ function App() {
   };
 
   return (
-    <div className={'app-shell theme-' + data.theme}>
+    <div className={'app-shell theme-' + data.theme + (activeView === 'finance' ? ' finance-screen' : '')}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark"><span>Z</span></div>
@@ -1266,6 +1266,14 @@ function App() {
       </aside>
 
       <main className="main-content">
+        <header className="finance-mobile-header">
+          <button type="button" className="finance-mobile-back" onClick={() => setActiveView('overview')} aria-label="Voltar">‹</button>
+          <div className="finance-mobile-brand">
+            <span className="brand-mark">Z</span>
+            <span><strong>Projeto Zero</strong><small>Organize seu mundo</small></span>
+          </div>
+          <button type="button" className="finance-mobile-home" onClick={() => setActiveView('overview')} aria-label="Início">⌂</button>
+        </header>
         <div className="theme-atmosphere" aria-hidden="true">
           <span className="atmosphere-leaf leaf-one">❧</span>
           <span className="atmosphere-leaf leaf-two">❦</span>
@@ -1295,6 +1303,13 @@ function App() {
           {renderView()}
         </div>
         <footer className="app-footer"><span>Projeto Zero · versão de teste pessoal</span><span>Seus dados ficam neste aparelho</span></footer>
+        <nav className="finance-mobile-bottom-nav" aria-label="Navegação do celular">
+          <button type="button" onClick={() => setActiveView('agenda')} aria-label="Agenda"><span>▦</span><small>Agenda</small></button>
+          <button type="button" onClick={() => setActiveView('tasks')} aria-label="Tarefas"><span>✓</span><small>Tarefas</small></button>
+          <button type="button" className="finance-mobile-add" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Novo lançamento"><span>＋</span></button>
+          <button type="button" onClick={() => setActiveView('overview')} aria-label="Estatísticas"><span>▥</span><small>Estatísticas</small></button>
+          <button type="button" onClick={() => setActiveView('appearance')} aria-label="Configurações"><span>⚙</span><small>Configurações</small></button>
+        </nav>
       </main>
     </div>
   );
