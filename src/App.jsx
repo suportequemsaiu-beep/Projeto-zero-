@@ -975,7 +975,7 @@ function App() {
         <div className="theme-grid">
           {THEMES.map((theme) => (
             <button type="button" key={theme.id} className={'theme-card ' + (data.theme === theme.id ? 'selected' : '')} onClick={() => setData((current) => ({ ...current, theme: theme.id }))}>
-              <div className="theme-preview" style={{ background: theme.swatches[0] }}><span style={{ background: theme.swatches[1] }}></span><span style={{ background: theme.swatches[2] }}></span><span style={{ background: theme.swatches[1] }}></span></div>
+              <div className={'theme-preview theme-preview-' + theme.id} style={{ background: theme.swatches[0] }}><span style={{ background: theme.swatches[1] }}></span><span style={{ background: theme.swatches[2] }}></span><span style={{ background: theme.swatches[1] }}></span></div>
               <strong>{theme.name}</strong><small>{theme.note}</small>
               {data.theme === theme.id && <span className="theme-selected">Selecionado</span>}
             </button>
