@@ -4785,3 +4785,104 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     gap:8px;
   }
 }
+
+
+/* =========================================================
+   MOBILE OVERVIEW HERO — restore theme backgrounds and readable
+   white text. A generic mobile surface override used to make
+   these cards light while leaving their light hero copy intact.
+   ========================================================= */
+@media (max-width:760px) {
+  .mobile-designed-screen .welcome-card {
+    position:relative;
+    isolation:isolate;
+    display:flex;
+    align-items:center;
+    min-height:156px;
+    padding:19px 16px;
+    border-radius:17px;
+    overflow:hidden;
+  }
+  .mobile-designed-screen .welcome-card > div:first-child {
+    position:relative;
+    z-index:2;
+    max-width:calc(100% - 8px);
+  }
+  .mobile-designed-screen .welcome-card .eyebrow,
+  .mobile-designed-screen .welcome-card p,
+  .mobile-designed-screen .welcome-card .welcome-date,
+  .mobile-designed-screen .welcome-card .welcome-time {
+    opacity:1;
+  }
+  .mobile-designed-screen .welcome-card h2 {
+    color:#fffdf8 !important;
+    text-shadow:0 1px 2px rgba(35,25,20,.16);
+  }
+  .mobile-designed-screen .welcome-card .eyebrow {
+    color:rgba(255,255,255,.94) !important;
+    letter-spacing:.14em;
+  }
+  .mobile-designed-screen .welcome-card p {
+    color:rgba(255,255,255,.96) !important;
+  }
+  .mobile-designed-screen .welcome-card .welcome-date,
+  .mobile-designed-screen .welcome-card .welcome-time {
+    color:#fff0ce !important;
+    font-weight:600;
+    text-shadow:0 1px 2px rgba(35,25,20,.16);
+  }
+  .mobile-designed-screen .welcome-card::after {
+    z-index:1;
+    opacity:.8;
+    pointer-events:none;
+  }
+
+  /* Luxury: deep green, antique gold and a bright ivory frame. */
+  .mobile-designed-screen.theme-luxury .welcome-card {
+    background:linear-gradient(116deg,#263b32 0%,#3c5141 62%,#7d6336 100%) !important;
+    border:1px solid #c4a15f;
+    box-shadow:inset 0 0 0 3px rgba(255,249,230,.12),0 7px 19px rgba(102,78,38,.12);
+  }
+  .mobile-designed-screen.theme-luxury .welcome-card::after {
+    color:rgba(244,214,157,.8);
+  }
+
+  /* Coquette: rose satin with pale pink lettering details. */
+  .mobile-designed-screen.theme-coquette .welcome-card {
+    background:linear-gradient(118deg,#87455e 0%,#a85f79 57%,#c77d98 100%) !important;
+    border:1px solid #dfadbf;
+    box-shadow:inset 0 0 0 3px rgba(255,249,251,.16),0 7px 20px rgba(143,70,99,.13);
+  }
+  .mobile-designed-screen.theme-coquette .welcome-card::after {
+    color:rgba(255,230,238,.82);
+  }
+
+  /* Dark Academia: oxblood leather and warm bookplate gold. */
+  .mobile-designed-screen.theme-dark-academia .welcome-card {
+    background:linear-gradient(118deg,#2d2028 0%,#552b3b 59%,#773c46 100%) !important;
+    border:1px solid #bd9269;
+    box-shadow:inset 0 0 0 3px rgba(222,183,135,.1),0 8px 22px rgba(17,10,13,.24);
+  }
+  .mobile-designed-screen.theme-dark-academia .welcome-card::after {
+    color:rgba(222,183,135,.76);
+  }
+
+  /* Botanical: forest green, pressed-leaf green and herbarium gold. */
+  .mobile-designed-screen.theme-botanical .welcome-card {
+    background:linear-gradient(118deg,#2c4834 0%,#426447 60%,#687c50 100%) !important;
+    border:1px solid #98b181;
+    box-shadow:inset 0 0 0 3px rgba(245,255,239,.13),0 7px 20px rgba(48,77,47,.13);
+  }
+  .mobile-designed-screen.theme-botanical .welcome-card::after {
+    color:rgba(222,238,204,.83);
+  }
+
+  .mobile-designed-screen.theme-luxury .welcome-card .welcome-date,
+  .mobile-designed-screen.theme-luxury .welcome-card .welcome-time { color:#ffe7b1 !important; }
+  .mobile-designed-screen.theme-coquette .welcome-card .welcome-date,
+  .mobile-designed-screen.theme-coquette .welcome-card .welcome-time { color:#ffe7ef !important; }
+  .mobile-designed-screen.theme-dark-academia .welcome-card .welcome-date,
+  .mobile-designed-screen.theme-dark-academia .welcome-card .welcome-time { color:#f4d4a5 !important; }
+  .mobile-designed-screen.theme-botanical .welcome-card .welcome-date,
+  .mobile-designed-screen.theme-botanical .welcome-card .welcome-time { color:#e1efcf !important; }
+}
