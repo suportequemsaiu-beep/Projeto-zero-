@@ -5122,3 +5122,16 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     animation:none !important;
   }
 }
+
+
+@media (max-width:760px) {
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.radial-menu-trigger.is-open {
+    transform:scale(.94);
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.radial-menu-trigger.is-open > span {
+    transform:rotate(0deg) scale(1.04);
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.radial-menu-trigger.is-open > small {
+    transform:none;
+  }
+}
