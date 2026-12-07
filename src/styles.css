@@ -5177,3 +5177,20 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .mobile-radial-item.radial-appearance { right:0; left:auto; bottom:0; }
   .mobile-radial-item > small { font-size:8px; max-width:78px; }
 }
+
+/* Final geometry: semicircle closes at the top edge of the primary navigation bar */
+@media (max-width:760px) {
+  .mobile-radial-menu {
+    height:174px;
+    bottom:calc(76px + env(safe-area-inset-bottom));
+  }
+  .mobile-radial-menu::before {
+    height:158px;
+    border-radius:180px 180px 0 0;
+  }
+  .mobile-radial-item.radial-overview { bottom:0; }
+  .mobile-radial-item.radial-notes { bottom:106px; }
+  .mobile-radial-item.radial-add { bottom:150px; }
+  .mobile-radial-item.radial-finance { bottom:106px; }
+  .mobile-radial-item.radial-appearance { bottom:0; }
+}
