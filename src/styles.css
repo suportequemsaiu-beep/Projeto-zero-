@@ -7254,3 +7254,49 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .theme-marine-life .welcome-card p {
   color:#ffffff !important;
 }
+
+
+/* FINAL ACCESSIBILITY AND MARINE MOTION AUDIT
+   Keep small text readable and let the approved sea creatures
+   remain softly visible as they pass behind glass-like surfaces. */
+.theme-botanical {
+  --muted:#536d54;
+  --placeholder:#536d54;
+}
+
+.theme-marine-life {
+  --muted:#42696b;
+  --placeholder:#42696b;
+}
+
+.theme-marine-life .stat-card,
+.theme-marine-life .panel,
+.theme-marine-life .habit-card,
+.theme-marine-life .goal-card,
+.theme-marine-life .note-card,
+.theme-marine-life .task-card,
+.theme-marine-life .mobile-create-panel {
+  background:rgba(237,247,241,.8) !important;
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+}
+
+/* Use the SVG viewBox as the path length so swimmers cross the
+   full visible scene on both phone and desktop aspect ratios. */
+.theme-marine-life .marine-swimmer {
+  transform-box:view-box;
+  transform-origin:0 0;
+}
+.theme-marine-life .marine-swimmer-fish { opacity:.62; }
+.theme-marine-life .marine-swimmer-whale { opacity:.48; }
+.theme-marine-life .marine-swimmer-turtle { opacity:.52; }
+.theme-marine-life .marine-swimmer-jelly { opacity:.46; }
+
+@keyframes marine-swim-right {
+  from { transform:translateX(-45%); }
+  to { transform:translateX(135%); }
+}
+@keyframes marine-swim-left {
+  from { transform:translateX(135%); }
+  to { transform:translateX(-45%); }
+}
