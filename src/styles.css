@@ -2977,3 +2977,550 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .finance-screen .finance-entry-panel + .panel { order:3; }
   .finance-screen .disclaimer { order:4; }
 }
+
+
+/* =========================================================
+   APPROVED MOBILE DESIGN SYSTEM — all planner sections.
+   Preserve desktop layout; mobile gets the compact masthead,
+   themed stationery surfaces and persistent app navigation.
+   ========================================================= */
+@media (max-width:760px) {
+  .mobile-designed-screen {
+    width:100%;
+    min-width:320px;
+    overflow-x:clip;
+    background:var(--page);
+  }
+  .mobile-designed-screen .sidebar,
+  .mobile-designed-screen .topbar,
+  .mobile-designed-screen .app-footer { display:none !important; }
+  .mobile-designed-screen .main-content {
+    width:100%;
+    min-width:0;
+    min-height:100svh;
+    position:relative;
+    isolation:isolate;
+    background:transparent;
+    overflow-x:clip;
+  }
+  .mobile-designed-screen .theme-atmosphere {
+    display:block;
+    position:fixed;
+    z-index:0;
+    inset:0;
+    width:100vw;
+    height:100svh;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .mobile-designed-screen .mobile-page-header {
+    display:grid !important;
+    grid-template-columns:38px minmax(0,1fr) 38px;
+    align-items:center;
+    gap:8px;
+    position:sticky;
+    top:0;
+    z-index:35;
+    width:100%;
+    min-height:66px;
+    padding:8px 14px;
+    border-bottom:1px solid var(--line);
+    background:color-mix(in srgb,var(--page) 89%,transparent);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+  }
+  .mobile-designed-screen .mobile-page-header > button {
+    display:grid;
+    place-items:center;
+    width:36px;
+    height:36px;
+    padding:0;
+    border:1px solid var(--line);
+    border-radius:50%;
+    background:var(--surface);
+    color:var(--accent);
+    font-size:17px;
+    line-height:1;
+  }
+  .mobile-designed-screen .finance-mobile-back { font-size:15px !important; }
+  .mobile-designed-screen .finance-mobile-brand {
+    min-width:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+  }
+  .mobile-designed-screen .finance-mobile-brand .brand-mark {
+    width:34px;
+    height:34px;
+    flex:0 0 34px;
+    border-radius:10px;
+    font-size:21px;
+    outline:1px solid color-mix(in srgb,var(--highlight) 70%,transparent);
+    outline-offset:2px;
+  }
+  .mobile-designed-screen .finance-mobile-brand > span:last-child { display:grid; gap:1px; min-width:0; }
+  .mobile-designed-screen .finance-mobile-brand strong {
+    color:var(--text);
+    font:600 16px/1.1 'Cormorant Garamond',Georgia,serif;
+    white-space:nowrap;
+  }
+  .mobile-designed-screen .finance-mobile-brand small {
+    color:var(--muted);
+    font-size:7px;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .mobile-designed-screen .page-content {
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:none;
+    min-width:0;
+    margin:0;
+    padding:17px 13px calc(92px + env(safe-area-inset-bottom));
+  }
+  .mobile-designed-screen:not(.finance-screen) .page-heading {
+    display:block !important;
+    margin:0 0 14px;
+    padding:7px 0 11px 12px;
+    border-left:2px solid var(--highlight);
+  }
+  .mobile-designed-screen .page-heading h1 {
+    margin:0;
+    color:var(--text);
+    font:600 25px/1.12 'Cormorant Garamond',Georgia,serif;
+    letter-spacing:.01em;
+  }
+  .mobile-designed-screen .page-heading p {
+    margin:4px 0 0;
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.4;
+  }
+  .mobile-designed-screen .page-heading-motif { display:none; }
+
+  /* Panels feel like themed planner pages, not admin form boxes. */
+  .mobile-designed-screen .panel {
+    position:relative;
+    overflow:hidden;
+    margin:0 0 14px;
+    padding:16px 13px;
+    border:1px solid var(--line);
+    border-top:2px solid color-mix(in srgb,var(--highlight) 72%,var(--line));
+    border-radius:15px;
+    background:color-mix(in srgb,var(--surface) 89%,transparent);
+    box-shadow:0 5px 18px rgba(30,35,25,.045);
+  }
+  .mobile-designed-screen .panel-heading {
+    position:relative;
+    z-index:1;
+    margin:0 0 13px;
+    padding:0 0 9px;
+    border-bottom:1px solid color-mix(in srgb,var(--line) 78%,transparent);
+  }
+  .mobile-designed-screen .panel-heading h2 {
+    color:var(--text);
+    font:600 20px/1.18 'Cormorant Garamond',Georgia,serif;
+    letter-spacing:.01em;
+  }
+  .mobile-designed-screen .panel-heading p {
+    margin:4px 0 0;
+    color:var(--muted);
+    font-size:9px;
+    line-height:1.4;
+  }
+  .mobile-designed-screen .panel-kicker {
+    font-size:7px;
+    letter-spacing:.16em;
+    color:var(--accent);
+    opacity:.8;
+  }
+  .mobile-designed-screen .panel-engraving {
+    width:72px;
+    height:55px;
+    right:-4px;
+    top:-4px;
+    opacity:.12;
+  }
+  .mobile-designed-screen .panel-title-motif { width:24px; height:23px; flex-basis:24px; }
+
+  .mobile-designed-screen .entry-form,
+  .mobile-designed-screen .note-form,
+  .mobile-designed-screen .goal-form,
+  .mobile-designed-screen .habit-form {
+    display:grid;
+    gap:11px;
+  }
+  .mobile-designed-screen .field {
+    display:grid;
+    gap:5px;
+    min-width:0;
+    color:var(--text);
+    font-size:10px;
+    font-weight:600;
+  }
+  .mobile-designed-screen .field > span {
+    color:var(--text);
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.015em;
+  }
+  .mobile-designed-screen .field input,
+  .mobile-designed-screen .field select,
+  .mobile-designed-screen .field textarea,
+  .mobile-designed-screen .search-field input {
+    width:100%;
+    min-width:0;
+    min-height:43px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:color-mix(in srgb,var(--surface) 88%,transparent);
+    color:var(--text);
+    font-size:12px;
+    box-shadow:none;
+  }
+  .mobile-designed-screen .field textarea { min-height:104px; resize:vertical; }
+  .mobile-designed-screen .field input::placeholder,
+  .mobile-designed-screen .field textarea::placeholder {
+    color:var(--muted);
+    opacity:.95;
+  }
+  .mobile-designed-screen .button,
+  .mobile-designed-screen .form-button,
+  .mobile-designed-screen .form-actions .button {
+    min-height:43px;
+    border-radius:12px;
+    font-size:11px;
+    font-weight:600;
+  }
+  .mobile-designed-screen .form-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .mobile-designed-screen .form-actions > * { flex:1 1 auto; }
+  .mobile-designed-screen .habit-custom-days,
+  .mobile-designed-screen .habit-date-picker {
+    padding:12px;
+    border:1px dashed color-mix(in srgb,var(--highlight) 68%,var(--line));
+    border-radius:13px;
+    background:color-mix(in srgb,var(--surface-soft) 82%,transparent);
+  }
+  .mobile-designed-screen .habit-inline-calendar {
+    padding:10px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:var(--surface);
+  }
+  .mobile-designed-screen .habit-calendar-grid { gap:3px; }
+  .mobile-designed-screen .habit-calendar-day { min-height:34px; border-radius:9px; }
+  .mobile-designed-screen .habit-date-add-row { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+  .mobile-designed-screen .habit-selected-dates { display:flex; flex-wrap:wrap; gap:5px; }
+  .mobile-designed-screen .habit-date-chip { max-width:100%; font-size:9px; }
+  .mobile-designed-screen .habit-grid,
+  .mobile-designed-screen .goal-grid,
+  .mobile-designed-screen .notes-grid,
+  .mobile-designed-screen .task-grid { grid-template-columns:minmax(0,1fr) !important; gap:9px; }
+  .mobile-designed-screen .habit-card,
+  .mobile-designed-screen .goal-card,
+  .mobile-designed-screen .note-card,
+  .mobile-designed-screen .task-card {
+    min-width:0;
+    padding:13px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:color-mix(in srgb,var(--surface) 91%,transparent);
+    box-shadow:0 3px 12px rgba(30,35,25,.035);
+  }
+  .mobile-designed-screen .habit-card h3,
+  .mobile-designed-screen .goal-card h3,
+  .mobile-designed-screen .note-card > strong,
+  .mobile-designed-screen .task-card h3 {
+    font:600 17px/1.2 'Cormorant Garamond',Georgia,serif;
+    color:var(--text);
+  }
+  .mobile-designed-screen .item-list { display:grid; gap:0; }
+  .mobile-designed-screen .item-row,
+  .mobile-designed-screen .transaction-row,
+  .mobile-designed-screen .event-row {
+    min-width:0;
+    gap:8px;
+    padding:10px 0;
+    border-bottom:1px solid color-mix(in srgb,var(--line) 78%,transparent);
+  }
+  .mobile-designed-screen .item-copy { min-width:0; }
+  .mobile-designed-screen .item-copy strong { font-size:11px; overflow-wrap:anywhere; }
+  .mobile-designed-screen .item-copy span { font-size:8px; line-height:1.4; }
+  .mobile-designed-screen .empty-state { padding:19px 12px; }
+  .mobile-designed-screen .empty-state strong { font:600 18px 'Cormorant Garamond',Georgia,serif; }
+  .mobile-designed-screen .search-field { min-width:0; margin-bottom:10px; }
+  .mobile-designed-screen .search-field input { font-size:11px; }
+  .mobile-designed-screen .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .mobile-designed-screen .stat-card { min-width:0; padding:12px; border-radius:13px; }
+  .mobile-designed-screen .stat-card strong { font:600 22px 'Cormorant Garamond',Georgia,serif; overflow-wrap:anywhere; }
+  .mobile-designed-screen .welcome-card {
+    padding:17px 14px;
+    border-radius:16px;
+    background:color-mix(in srgb,var(--surface) 88%,transparent);
+  }
+  .mobile-designed-screen .welcome-card h2 {
+    font:600 25px/1.12 'Cormorant Garamond',Georgia,serif;
+  }
+  .mobile-designed-screen .welcome-card p { font-size:10px; line-height:1.5; }
+  .mobile-designed-screen .theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .mobile-designed-screen .theme-card { min-width:0; padding:9px; border-radius:13px; }
+  .mobile-designed-screen .theme-card strong { font:600 16px 'Cormorant Garamond',Georgia,serif; }
+  .mobile-designed-screen .theme-card small { font-size:8px; line-height:1.4; }
+
+  .mobile-designed-screen .finance-mobile-bottom-nav {
+    display:grid !important;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:center;
+    gap:2px;
+    position:fixed;
+    z-index:40;
+    left:0;
+    right:0;
+    bottom:0;
+    min-height:66px;
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);
+    background:color-mix(in srgb,var(--page) 91%,transparent);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    min-width:0;
+    min-height:46px;
+    padding:3px 1px;
+    border:0;
+    border-radius:11px;
+    background:transparent;
+    color:var(--muted);
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button > span { font-size:18px; line-height:1.1; }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button > small { font-size:7px; line-height:1.1; white-space:nowrap; }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.finance-mobile-add {
+    justify-self:center;
+    display:grid;
+    place-items:center;
+    width:48px;
+    height:48px;
+    min-height:48px;
+    margin-top:-17px;
+    border:3px double color-mix(in srgb,var(--highlight) 72%,var(--surface));
+    border-radius:50%;
+    background:var(--accent);
+    color:var(--accent-contrast);
+    box-shadow:0 4px 12px rgba(30,35,25,.18);
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button.finance-mobile-add > span { font:300 28px/1 'DM Sans',sans-serif; }
+
+  .mobile-menu-drawer {
+    display:grid;
+    gap:4px;
+    position:fixed;
+    z-index:50;
+    top:72px;
+    left:12px;
+    right:12px;
+    max-height:calc(100svh - 160px);
+    overflow:auto;
+    padding:12px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:var(--surface);
+    box-shadow:0 16px 50px rgba(20,20,15,.22);
+  }
+  .mobile-menu-title { display:flex; align-items:center; justify-content:space-between; padding:2px 4px 9px; border-bottom:1px solid var(--line); color:var(--text); }
+  .mobile-menu-title strong { font:600 20px 'Cormorant Garamond',Georgia,serif; }
+  .mobile-menu-title button { width:32px; height:32px; border:1px solid var(--line); border-radius:50%; background:var(--surface-soft); color:var(--text); font-size:20px; }
+  .mobile-menu-drawer > button { display:flex; align-items:center; gap:10px; width:100%; min-height:43px; padding:8px 10px; border:0; border-radius:10px; background:transparent; color:var(--text); text-align:left; font-size:11px; }
+  .mobile-menu-drawer > button.active { background:var(--soft-accent); color:var(--accent); font-weight:700; }
+  .mobile-menu-drawer > button > span:first-child { width:22px; text-align:center; font-size:16px; }
+  .mobile-menu-arrow { margin-left:auto; color:var(--muted); font-size:18px; }
+
+  /* Theme identity continues through every page, not only the launch form. */
+  .mobile-designed-screen.theme-botanical .theme-atmosphere {
+    background:
+      radial-gradient(ellipse at 0% 25%,rgba(142,168,125,.2),transparent 40%),
+      radial-gradient(ellipse at 100% 72%,rgba(160,180,144,.18),transparent 40%),
+      repeating-linear-gradient(0deg,rgba(91,119,82,.028) 0 1px,transparent 1px 5px),
+      linear-gradient(155deg,#f5f3e9 0%,#eaf1e7 55%,#f5f1e5 100%);
+  }
+  .mobile-designed-screen.theme-botanical .botanical-branch-art {
+    display:block;
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    overflow:visible;
+    opacity:.63;
+  }
+  .mobile-designed-screen.theme-botanical .botanical-branch-art .branch-stem {
+    fill:none;
+    stroke:#6e8b62;
+    stroke-width:2.1;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+  .mobile-designed-screen.theme-botanical .botanical-branch-art use {
+    fill:#91ad7f;
+    fill-opacity:.17;
+    stroke:#66865c;
+    stroke-width:1.15;
+    stroke-linejoin:round;
+  }
+  .mobile-designed-screen.theme-botanical .botanical-branch-art .branch-sprig { opacity:.68; }
+  .mobile-designed-screen.theme-botanical .atmosphere-leaf {
+    color:#6f966a;
+    opacity:.23;
+    text-shadow:none;
+  }
+  .mobile-designed-screen.theme-botanical .panel,
+  .mobile-designed-screen.theme-botanical .habit-card,
+  .mobile-designed-screen.theme-botanical .goal-card,
+  .mobile-designed-screen.theme-botanical .note-card,
+  .mobile-designed-screen.theme-botanical .task-card {
+    border-color:#c7d7bd;
+    background:rgba(250,253,246,.86);
+  }
+  .mobile-designed-screen.theme-botanical .panel {
+    border-top-color:#8ba77a;
+  }
+  .mobile-designed-screen.theme-botanical .panel-heading::after {
+    content:"❧";
+    position:absolute;
+    right:0;
+    bottom:1px;
+    color:#77986a;
+    font:normal 23px/1 'Cormorant Garamond',Georgia,serif;
+    opacity:.72;
+  }
+  .mobile-designed-screen.theme-botanical .page-heading::after {
+    content:"❧  ❀  ❧";
+    display:block;
+    margin-top:6px;
+    color:#739367;
+    font:normal 15px/1 'Cormorant Garamond',Georgia,serif;
+    letter-spacing:.12em;
+  }
+  .mobile-designed-screen.theme-botanical .finance-mobile-bottom-nav,
+  .mobile-designed-screen.theme-botanical .mobile-page-header {
+    border-color:#c6d8bf;
+    background:rgba(241,247,237,.9);
+  }
+
+  .mobile-designed-screen.theme-coquette .theme-atmosphere {
+    background:
+      radial-gradient(circle,rgba(194,116,147,.12) 1px,transparent 1.8px) 0 0/14px 14px,
+      radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.8),transparent 48%),
+      linear-gradient(160deg,#fff5f7,#f6e2e9 62%,#fff6f7);
+  }
+  .mobile-designed-screen.theme-coquette .panel,
+  .mobile-designed-screen.theme-coquette .habit-card,
+  .mobile-designed-screen.theme-coquette .goal-card,
+  .mobile-designed-screen.theme-coquette .note-card,
+  .mobile-designed-screen.theme-coquette .task-card {
+    border-color:#e8c5d1;
+    background:rgba(255,250,252,.88);
+  }
+  .mobile-designed-screen.theme-coquette .panel-heading::after {
+    content:"୨୧";
+    position:absolute;
+    right:0;
+    bottom:0;
+    color:#c985a1;
+    font:normal 22px/1 'Cormorant Garamond',Georgia,serif;
+  }
+  .mobile-designed-screen.theme-coquette .page-heading::after {
+    content:"♡  ୨୧  ♡";
+    display:block;
+    margin-top:6px;
+    color:#c985a1;
+    font:normal 14px/1 'Cormorant Garamond',Georgia,serif;
+    letter-spacing:.12em;
+  }
+  .mobile-designed-screen.theme-coquette .finance-mobile-bottom-nav,
+  .mobile-designed-screen.theme-coquette .mobile-page-header { border-color:#e8c5d1; background:rgba(255,246,249,.91); }
+
+  .mobile-designed-screen.theme-luxury .theme-atmosphere {
+    background:
+      repeating-conic-gradient(from 0deg at 50% -12%,rgba(174,137,77,.055) 0deg 1deg,transparent 1deg 8deg),
+      radial-gradient(ellipse at 50% 0%,#fffdf7 0%,transparent 48%),
+      linear-gradient(155deg,#f7f0e4,#efe4d1 58%,#f8f2e7);
+  }
+  .mobile-designed-screen.theme-luxury .panel,
+  .mobile-designed-screen.theme-luxury .habit-card,
+  .mobile-designed-screen.theme-luxury .goal-card,
+  .mobile-designed-screen.theme-luxury .note-card,
+  .mobile-designed-screen.theme-luxury .task-card { border-color:#d9c8a8; background:rgba(255,253,248,.88); }
+  .mobile-designed-screen.theme-luxury .panel-heading::after {
+    content:"◇  ✧";
+    position:absolute;
+    right:0;
+    bottom:0;
+    color:#a8874e;
+    font:normal 18px/1 'Cinzel',Georgia,serif;
+  }
+  .mobile-designed-screen.theme-luxury .page-heading::after {
+    content:"◇  ───  ✧";
+    display:block;
+    margin-top:6px;
+    color:#a8874e;
+    font:normal 13px/1 'Cinzel',Georgia,serif;
+  }
+  .mobile-designed-screen.theme-luxury .finance-mobile-bottom-nav,
+  .mobile-designed-screen.theme-luxury .mobile-page-header { border-color:#d9c8a8; background:rgba(248,241,229,.92); }
+
+  .mobile-designed-screen.theme-dark-academia .theme-atmosphere {
+    background:
+      radial-gradient(ellipse at 10% 0%,rgba(115,44,61,.42),transparent 45%),
+      radial-gradient(ellipse at 100% 100%,rgba(109,49,60,.26),transparent 42%),
+      repeating-linear-gradient(135deg,rgba(220,185,147,.025) 0 1px,transparent 1px 7px),
+      linear-gradient(155deg,#21191e,#302029 56%,#21191e);
+  }
+  .mobile-designed-screen.theme-dark-academia .panel,
+  .mobile-designed-screen.theme-dark-academia .habit-card,
+  .mobile-designed-screen.theme-dark-academia .goal-card,
+  .mobile-designed-screen.theme-dark-academia .note-card,
+  .mobile-designed-screen.theme-dark-academia .task-card {
+    border-color:#765565;
+    background:rgba(54,39,48,.91);
+  }
+  .mobile-designed-screen.theme-dark-academia .panel-heading::after {
+    content:"❦";
+    position:absolute;
+    right:0;
+    bottom:0;
+    color:#d0a477;
+    font:normal 23px/1 'Cormorant Garamond',Georgia,serif;
+  }
+  .mobile-designed-screen.theme-dark-academia .page-heading::after {
+    content:"✦  ❦  ✦";
+    display:block;
+    margin-top:6px;
+    color:#d0a477;
+    font:normal 13px/1 'Cormorant Garamond',Georgia,serif;
+    letter-spacing:.14em;
+  }
+  .mobile-designed-screen.theme-dark-academia .finance-mobile-bottom-nav,
+  .mobile-designed-screen.theme-dark-academia .mobile-page-header { border-color:#765565; background:rgba(40,29,36,.93); }
+
+  @media (max-width:350px) {
+    .mobile-designed-screen .mobile-page-header { min-height:60px; padding:7px 10px; }
+    .mobile-designed-screen .page-content { padding:13px 10px calc(88px + env(safe-area-inset-bottom)); }
+    .mobile-designed-screen .panel { padding:13px 10px; }
+    .mobile-designed-screen .stat-grid { gap:6px; }
+    .mobile-designed-screen .finance-mobile-bottom-nav { min-height:62px; }
+    .mobile-designed-screen .finance-mobile-bottom-nav > button > small { font-size:6.5px; }
+  }
+}
