@@ -1514,3 +1514,421 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media (max-width: 460px) {
   .habit-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* =========================================================
+   FULL-PAGE ART DIRECTION — ornament follows the user into
+   every section, card, list, empty state and utility screen.
+   All illustrations are original inline vector line art.
+   ========================================================= */
+
+.theme-motif { display:block; overflow:visible; color:var(--highlight-ink); }
+.theme-motif g { display:none; }
+.theme-botanical .theme-motif .motif-botanical,
+.theme-coquette .theme-motif .motif-coquette,
+.theme-luxury .theme-motif .motif-luxury,
+.theme-dark-academia .theme-motif .motif-academia { display:block; }
+
+/* The page itself behaves like a different material in each theme. */
+.theme-botanical .theme-atmosphere {
+  background-image:
+    repeating-radial-gradient(ellipse at 75% 20%, transparent 0 28px, rgba(87,126,80,.035) 29px 30px, transparent 31px 54px),
+    repeating-linear-gradient(0deg, rgba(107,133,96,.018) 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at 8% 58%, rgba(159,180,139,.12), transparent 44%);
+}
+.theme-coquette .theme-atmosphere {
+  background-image:
+    radial-gradient(circle, rgba(196,133,160,.09) 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(255,255,255,.72) 1px, transparent 2px);
+  background-size: 18px 18px, 36px 36px;
+  background-position: 0 0, 9px 9px;
+}
+.theme-luxury .theme-atmosphere {
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 42px, rgba(164,132,77,.032) 43px 44px, transparent 45px 86px),
+    repeating-linear-gradient(-45deg, transparent 0 42px, rgba(164,132,77,.026) 43px 44px, transparent 45px 86px),
+    radial-gradient(ellipse at 85% 15%, rgba(213,190,148,.13), transparent 36%);
+}
+.theme-dark-academia .theme-atmosphere {
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 34px, rgba(213,176,138,.025) 35px 36px),
+    radial-gradient(ellipse at 88% 8%, rgba(135,70,91,.16), transparent 42%),
+    radial-gradient(ellipse at 12% 78%, rgba(171,127,88,.08), transparent 36%);
+}
+
+/* Section title plates */
+.panel {
+  position:relative;
+  isolation:isolate;
+}
+.panel > *:not(.panel-engraving) {
+  position:relative;
+  z-index:1;
+}
+.panel-engraving {
+  position:absolute;
+  z-index:0;
+  right:5px;
+  bottom:-6px;
+  width:122px;
+  height:92px;
+  opacity:.2;
+  pointer-events:none;
+  user-select:none;
+}
+.panel-engraving .theme-motif { width:100%; height:100%; }
+.panel-heading { align-items:center; }
+.panel-heading-copy { flex:1; min-width:0; }
+.panel-kicker {
+  display:block;
+  min-height:10px;
+  margin:0 0 3px 1px;
+  color:var(--highlight-ink);
+  font-size:7px;
+  font-weight:700;
+  letter-spacing:.19em;
+  line-height:1.2;
+  text-transform:uppercase;
+}
+.panel-kicker::before { content:"CADERNO DE TRABALHO"; }
+.panel-heading-title {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.panel-title-motif { width:35px; height:27px; flex:0 0 35px; }
+.panel-heading-title h2 { min-width:0; }
+.theme-botanical .panel {
+  border:1px solid #cbd8c4;
+  border-radius:5px;
+  box-shadow:inset 0 0 0 4px rgba(120,151,108,.045), 0 6px 20px rgba(69,94,65,.045);
+}
+.theme-botanical .panel-heading { padding-bottom:14px; border-bottom:1px solid rgba(112,144,102,.3); }
+.theme-botanical .panel-kicker::before { content:"HERBÁRIO  /  CADERNO DE CAMPO"; }
+.theme-botanical .panel-heading-title h2 { font-family:'Cormorant Garamond',Georgia,serif; font-weight:600; letter-spacing:.015em; }
+.theme-coquette .panel {
+  border:1px solid #e8c5d1;
+  border-radius:19px 19px 19px 7px;
+  box-shadow:0 8px 24px rgba(150,83,111,.045), inset 0 0 0 1px rgba(255,255,255,.62);
+}
+.theme-coquette .panel::before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:5px;
+  border:1px dashed rgba(200,133,160,.28);
+  border-radius:15px 15px 15px 5px;
+  pointer-events:none;
+}
+.theme-coquette .panel-heading { padding-bottom:13px; border-bottom:1px dotted rgba(177,106,135,.42); }
+.theme-coquette .panel-kicker::before { content:"CARNÊ  /  PEQUENOS REGISTROS"; }
+.theme-coquette .panel-heading-title h2 { font-family:'Cormorant Garamond',Georgia,serif; font-weight:600; }
+.theme-luxury .panel {
+  border:1px solid #d7c49f;
+  border-radius:5px;
+  box-shadow:inset 0 0 0 1px rgba(178,141,84,.12), inset 0 0 0 5px rgba(178,141,84,.035), 0 7px 22px rgba(82,67,42,.04);
+}
+.theme-luxury .panel-heading { padding-bottom:13px; border-bottom:1px solid rgba(178,141,84,.35); }
+.theme-luxury .panel-heading::after {
+  content:"";
+  display:block;
+  position:absolute;
+  left:21px;
+  right:21px;
+  bottom:-4px;
+  border-bottom:1px solid rgba(178,141,84,.18);
+}
+.theme-luxury .panel-kicker::before { content:"ATELIÊ  /  COLEÇÃO PARTICULAR"; }
+.theme-luxury .panel-heading-title h2 { font-family:'Cinzel','Playfair Display',Georgia,serif; font-size:16px; letter-spacing:.035em; }
+.theme-dark-academia .panel {
+  border:1px solid #725364;
+  border-radius:5px;
+  box-shadow:inset 0 0 0 4px rgba(166,126,91,.055), 0 8px 25px rgba(0,0,0,.12);
+  background:
+    linear-gradient(135deg, rgba(167,125,88,.035), transparent 38%),
+    var(--surface);
+}
+.theme-dark-academia .panel::before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:5px;
+  border:1px solid rgba(192,154,113,.16);
+  pointer-events:none;
+}
+.theme-dark-academia .panel-heading { padding-bottom:13px; border-bottom:1px solid rgba(192,154,113,.28); }
+.theme-dark-academia .panel-kicker::before { content:"ARCHIVUM  /  FOLHA DE REGISTRO"; }
+.theme-dark-academia .panel-heading-title h2 { font-family:'Cormorant Garamond',Georgia,serif; letter-spacing:.035em; }
+
+/* The panel art sits in open space and never receives pointer events. */
+.theme-botanical .panel-engraving { color:#587b51; opacity:.23; }
+.theme-coquette .panel-engraving { color:#bc7894; opacity:.23; }
+.theme-luxury .panel-engraving { color:#9c7b44; opacity:.24; }
+.theme-dark-academia .panel-engraving { color:#d0a477; opacity:.22; }
+
+/* A page-wide identity stamp accompanies the current section, not only Home. */
+.page-heading { position:relative; isolation:isolate; }
+.page-heading > div { position:relative; z-index:1; }
+.page-heading::after {
+  position:absolute;
+  z-index:0;
+  right:7px;
+  bottom:2px;
+  font-size:58px;
+  line-height:1;
+  opacity:.18;
+  pointer-events:none;
+}
+.theme-botanical .page-heading::after { content:"❧"; color:#648a5d; transform:rotate(-22deg); }
+.theme-coquette .page-heading::after { content:"୨୧"; color:#c985a1; font-size:52px; }
+.theme-luxury .page-heading::after { content:"◇"; color:#a8874e; font-size:66px; }
+.theme-dark-academia .page-heading::after { content:"❦"; color:#c28a91; transform:rotate(-18deg); }
+.theme-botanical .page-heading { border-bottom:1px solid rgba(111,150,106,.34); }
+.theme-coquette .page-heading { border-bottom:1px dashed #dfb6c6; }
+.theme-luxury .page-heading { border-bottom:1px solid #d2bf99; }
+.theme-dark-academia .page-heading { border-bottom:1px double #765061; }
+
+/* The navigation's active marker carries the same visual vocabulary. */
+.nav-item { position:relative; }
+.nav-item::after {
+  content:"";
+  margin-left:auto;
+  opacity:0;
+  transform:scale(.8);
+  transition:opacity .18s ease, transform .18s ease;
+  font-size:13px;
+}
+.nav-item.active::after { opacity:1; transform:scale(1); }
+.theme-botanical .nav-item.active::after { content:"❧"; color:var(--highlight-ink); }
+.theme-coquette .nav-item.active::after { content:"♡"; color:var(--highlight-ink); }
+.theme-luxury .nav-item.active::after { content:"◇"; color:var(--highlight-ink); }
+.theme-dark-academia .nav-item.active::after { content:"✦"; color:var(--highlight-ink); }
+
+/* Dashboard counters become small keepsake / specimen plates. */
+.stat-card { position:relative; overflow:hidden; }
+.stat-card::after {
+  position:absolute;
+  top:10px;
+  right:13px;
+  font-size:22px;
+  line-height:1;
+  opacity:.34;
+  pointer-events:none;
+}
+.theme-botanical .stat-card { border-radius:4px; border-color:#ccd9c5; background:linear-gradient(145deg,#fffdf8,var(--surface)); }
+.theme-botanical .stat-card::after { content:"❧"; color:#678860; }
+.theme-coquette .stat-card { border-radius:17px 17px 17px 6px; border-color:#e9c8d3; background:linear-gradient(145deg,#fffafd,#fbf0f4); }
+.theme-coquette .stat-card::after { content:"୨୧"; color:#bf7995; }
+.theme-luxury .stat-card { border-radius:4px; border-color:#d6c49f; box-shadow:inset 0 0 0 3px rgba(178,141,84,.045); }
+.theme-luxury .stat-card::after { content:"✧"; color:#a8874e; }
+.theme-dark-academia .stat-card { border-radius:4px; border-color:#765565; background:linear-gradient(135deg,rgba(169,124,90,.055),var(--surface)); }
+.theme-dark-academia .stat-card::after { content:"❦"; color:#d0a477; }
+
+/* Lists gain material, rhythm and small illustrative signatures. */
+.theme-botanical .task-row,
+.theme-botanical .event-row,
+.theme-botanical .transaction-row { border-bottom-style:dotted; border-bottom-color:#c7d5c0; }
+.theme-botanical .event-time { display:inline-flex; align-items:center; justify-content:center; min-height:29px; border:1px solid #c8d6c0; background:#f2f6ee; border-radius:3px; }
+.theme-botanical .check-button { border-color:#86a37b; }
+.theme-coquette .task-row,
+.theme-coquette .event-row,
+.theme-coquette .transaction-row { border-bottom-style:dotted; border-bottom-color:#e4becb; }
+.theme-coquette .event-time { padding:7px 9px; border:1px solid #e8c4d0; border-radius:10px 10px 10px 3px; background:#fcf0f4; }
+.theme-coquette .check-button { border-color:#c985a1; border-radius:8px 8px 8px 3px; }
+.theme-luxury .task-row,
+.theme-luxury .event-row,
+.theme-luxury .transaction-row { border-bottom-color:#d9c8a8; }
+.theme-luxury .event-time { border:1px solid #d4c09b; padding:7px 9px; border-radius:3px; background:#f7f1e6; }
+.theme-luxury .check-button { border-color:#a98b57; border-radius:3px; }
+.theme-dark-academia .item-list { counter-reset:archive-line; }
+.theme-dark-academia .task-row,
+.theme-dark-academia .event-row,
+.theme-dark-academia .transaction-row { counter-increment:archive-line; border-bottom-color:rgba(192,154,113,.22); }
+.theme-dark-academia .task-row::before,
+.theme-dark-academia .event-row::before,
+.theme-dark-academia .transaction-row::before {
+  content:counter(archive-line,decimal-leading-zero);
+  color:#d0a477;
+  font:500 9px 'Cormorant Garamond',Georgia,serif;
+  letter-spacing:.04em;
+  padding-right:4px;
+  border-right:1px solid rgba(192,154,113,.28);
+}
+.theme-dark-academia .event-time { color:#f0c7a3; border:1px solid rgba(192,154,113,.35); padding:7px 8px; border-radius:3px; background:#3b2c35; }
+.theme-dark-academia .check-button { border-color:#b38a62; border-radius:3px; }
+
+/* Habit cards feel like specimens, diary clippings, stationery, or archive cards. */
+.theme-botanical .habit-card {
+  border:1px solid #c8d6c0;
+  border-top:3px solid #86a37b;
+  border-radius:4px 4px 13px 4px;
+  background:linear-gradient(145deg,#fffdf8,#f3f6ee);
+}
+.theme-botanical .habit-card-top { border-bottom:1px dashed rgba(103,136,96,.28); padding-bottom:8px; }
+.theme-botanical .habit-symbol { color:#557b4f; }
+.theme-coquette .habit-card {
+  border:1px solid #e7c2cf;
+  border-radius:18px 18px 18px 6px;
+  background:linear-gradient(145deg,#fffafd,#fbf0f4);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.55);
+}
+.theme-coquette .habit-card-top { border-bottom:1px dotted rgba(177,106,135,.35); padding-bottom:8px; }
+.theme-coquette .habit-symbol { color:#a75e7a; }
+.theme-luxury .habit-card {
+  border:1px solid #d4c09b;
+  border-radius:4px;
+  background:linear-gradient(145deg,#fffdf8,#f5efe4);
+  box-shadow:inset 0 0 0 4px rgba(178,141,84,.055);
+}
+.theme-luxury .habit-card-top { border-bottom:1px solid rgba(178,141,84,.27); padding-bottom:8px; }
+.theme-luxury .habit-symbol { color:#8c6b37; }
+.theme-dark-academia .habit-card {
+  border:1px solid #765565;
+  border-radius:4px;
+  background:linear-gradient(145deg,#332832,#2a2229);
+  box-shadow:inset 0 0 0 4px rgba(192,154,113,.055);
+}
+.theme-dark-academia .habit-card-top { border-bottom:1px solid rgba(192,154,113,.25); padding-bottom:8px; }
+.theme-dark-academia .habit-symbol { color:#e0a2b0; }
+
+/* Goals: progress lives inside a framed record rather than a generic box. */
+.theme-botanical .goal-card { border-color:#c8d6c0; border-radius:4px 4px 12px 4px; background:linear-gradient(130deg,#fffdf8,#f1f5ec); }
+.theme-coquette .goal-card { border-color:#e7c2cf; border-radius:17px 17px 17px 6px; background:linear-gradient(130deg,#fffafd,#fbf0f4); }
+.theme-luxury .goal-card { border-color:#d4c09b; border-radius:4px; box-shadow:inset 0 0 0 3px rgba(178,141,84,.05); }
+.theme-dark-academia .goal-card { border-color:#765565; border-radius:4px; background:linear-gradient(130deg,#342832,#2a2229); box-shadow:inset 0 0 0 3px rgba(192,154,113,.05); }
+.theme-botanical .progress-slider { accent-color:#52764b; }
+.theme-coquette .progress-slider { accent-color:#a75e7a; }
+.theme-luxury .progress-slider { accent-color:#8c6b37; }
+.theme-dark-academia .progress-slider { accent-color:#d0a477; }
+
+/* Notes become miniature pages in four different stationery systems. */
+.theme-botanical .note-card {
+  border-color:#c8d6c0;
+  border-radius:4px 4px 16px 4px;
+  background:linear-gradient(145deg,#fffdf8,#f1f5ec);
+  box-shadow:inset 0 0 0 4px rgba(111,150,106,.045);
+}
+.theme-botanical .note-card-heading { padding-bottom:8px; border-bottom:1px dashed rgba(103,136,96,.3); }
+.theme-coquette .note-card {
+  border-color:#e7c2cf;
+  border-radius:19px 19px 19px 6px;
+  background:linear-gradient(145deg,#fffafd,#fbf0f4);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.5);
+}
+.theme-coquette .note-card-heading { padding-bottom:8px; border-bottom:1px dotted rgba(177,106,135,.38); }
+.theme-luxury .note-card {
+  border-color:#d4c09b;
+  border-radius:4px;
+  background:linear-gradient(145deg,#fffdf8,#f5efe4);
+  box-shadow:inset 0 0 0 4px rgba(178,141,84,.05);
+}
+.theme-luxury .note-card-heading { padding-bottom:8px; border-bottom:1px solid rgba(178,141,84,.26); }
+.theme-dark-academia .note-card {
+  border-color:#765565;
+  border-radius:4px;
+  background:linear-gradient(145deg,#342832,#282129);
+  box-shadow:inset 0 0 0 4px rgba(192,154,113,.055);
+}
+.theme-dark-academia .note-card-heading { padding-bottom:8px; border-bottom:1px solid rgba(192,154,113,.26); }
+
+/* Financial area has a different decorative language from the main dashboard. */
+.finance-balance-card { position:relative; overflow:hidden; isolation:isolate; }
+.finance-balance-card > * { position:relative; z-index:1; }
+.finance-balance-card::after {
+  content:"";
+  position:absolute;
+  z-index:0;
+  right:12px;
+  top:50%;
+  width:176px;
+  height:144px;
+  transform:translateY(-50%);
+  opacity:.22;
+  pointer-events:none;
+  border:1px solid rgba(255,255,255,.55);
+}
+.theme-botanical .finance-balance-card {
+  background:
+    radial-gradient(ellipse at 100% 20%, rgba(166,192,142,.24), transparent 42%),
+    linear-gradient(120deg,#304a38,#4a684a);
+}
+.theme-botanical .finance-balance-card::after { border-radius:52% 48% 52% 48%; box-shadow:inset 0 0 0 9px rgba(255,255,255,.045), inset 0 0 0 20px rgba(255,255,255,.035); }
+.theme-coquette .finance-balance-card {
+  background:
+    radial-gradient(circle at 90% 16%, rgba(255,220,233,.2), transparent 30%),
+    linear-gradient(120deg,#84465e,#99566f);
+}
+.theme-coquette .finance-balance-card::after { border-radius:50%; border-style:dashed; box-shadow:inset 0 0 0 8px rgba(255,255,255,.035),0 0 0 8px rgba(255,255,255,.06); }
+.theme-luxury .finance-balance-card {
+  background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 1px,transparent 1px 25px),
+    linear-gradient(120deg,#263b32,#53634c);
+}
+.theme-luxury .finance-balance-card::after { border-radius:0; transform:translateY(-50%) rotate(45deg); box-shadow:inset 0 0 0 8px rgba(255,255,255,.035),0 0 0 8px rgba(255,255,255,.055); }
+.theme-dark-academia .finance-balance-card {
+  background:
+    radial-gradient(ellipse at 95% 8%,rgba(177,105,130,.28),transparent 38%),
+    linear-gradient(120deg,#251d25,#51303e);
+}
+.theme-dark-academia .finance-balance-card::after { border-radius:50% 50% 3px 3px; border:3px double rgba(215,177,139,.42); box-shadow:inset 0 0 0 8px rgba(215,177,139,.04); }
+
+/* Calendar and date controls inherit each theme's stationery treatment. */
+.theme-botanical .habit-inline-calendar { border:1px solid #c1d2b7; border-radius:4px 4px 16px 4px; background:linear-gradient(145deg,#fffdf8,#f3f6ef); box-shadow:inset 0 0 0 4px rgba(111,150,106,.045); }
+.theme-botanical .habit-calendar-header { border-bottom:1px dashed rgba(103,136,96,.35); }
+.theme-coquette .habit-inline-calendar { border:1px solid #e5bdcb; border-radius:18px 18px 18px 6px; background:linear-gradient(145deg,#fffafd,#fbf0f4); box-shadow:inset 0 0 0 3px rgba(255,255,255,.6); }
+.theme-coquette .habit-calendar-header { border-bottom:1px dotted rgba(177,106,135,.38); }
+.theme-coquette .habit-calendar-nav { border-radius:10px 10px 10px 3px; }
+.theme-luxury .habit-inline-calendar { border:1px solid #d4c09b; border-radius:4px; background:linear-gradient(145deg,#fffdf8,#f5efe4); box-shadow:inset 0 0 0 4px rgba(178,141,84,.05); }
+.theme-luxury .habit-calendar-header { border-bottom:1px solid rgba(178,141,84,.32); }
+.theme-luxury .habit-calendar-nav { border-radius:3px; }
+.theme-dark-academia .habit-inline-calendar { border:1px solid #765565; border-radius:4px; background:linear-gradient(145deg,#342832,#2a2229); box-shadow:inset 0 0 0 4px rgba(192,154,113,.055); }
+.theme-dark-academia .habit-calendar-header { border-bottom:1px solid rgba(192,154,113,.3); }
+.theme-dark-academia .habit-calendar-nav { border-radius:3px; }
+
+/* Theme selection previews now show a miniature pattern, not only swatches. */
+.theme-preview { position:relative; isolation:isolate; }
+.theme-preview::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:.35;
+  pointer-events:none;
+}
+.theme-preview::after {
+  z-index:1;
+  pointer-events:none;
+}
+.theme-preview-botanical::before {
+  background:
+    repeating-radial-gradient(ellipse at 80% 20%,transparent 0 7px,rgba(62,83,64,.3) 8px 9px,transparent 10px 17px),
+    linear-gradient(135deg,transparent 40%,rgba(62,83,64,.18) 41% 42%,transparent 43%);
+}
+.theme-preview-coquette::before {
+  background:
+    radial-gradient(circle,rgba(142,65,98,.35) 1px,transparent 2px) 0 0/9px 9px,
+    radial-gradient(ellipse at 50% 18%,rgba(255,255,255,.65),transparent 45%);
+}
+.theme-preview-luxury::before {
+  background:
+    repeating-linear-gradient(45deg,transparent 0 12px,rgba(135,101,48,.3) 13px 14px,transparent 15px 25px),
+    repeating-linear-gradient(-45deg,transparent 0 12px,rgba(135,101,48,.2) 13px 14px,transparent 15px 25px);
+}
+.theme-preview-dark-academia::before {
+  background:
+    repeating-linear-gradient(0deg,transparent 0 8px,rgba(239,194,160,.16) 9px 10px),
+    radial-gradient(ellipse,rgba(192,154,113,.32),transparent 58%);
+}
+
+/* Responsive spacing keeps the illustration useful rather than crowded. */
+@media (max-width:760px) {
+  .panel-title-motif { width:29px; height:23px; flex-basis:29px; }
+  .panel-engraving { width:86px; height:66px; right:0; bottom:-3px; opacity:.15; }
+  .panel-kicker { font-size:6px; letter-spacing:.14em; }
+  .panel-heading-title h2 { overflow-wrap:anywhere; }
+  .page-heading::after { right:3px; font-size:40px; }
+  .stat-card::after { top:8px; right:9px; font-size:17px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .nav-item::after { transition:none; }
+}
