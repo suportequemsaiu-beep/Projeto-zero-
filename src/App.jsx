@@ -84,25 +84,37 @@ function getWeekKey(dateValue) {
 }
 
 function isHabitDone(habit) {
-  const dates = habit.completedDates || [];
-  if (habit.frequency === 'Semanal') {
-    const currentWeek = getWeekKey(TODAY);
-    return dates.some((date) => getWeekKey(date) === currentWeek);
-  }
-  return dates.includes(TODAY);
+  return (habit.completedDates || []).includes(TODAY);
 }
 
 function isHabitScheduledToday(habit) {
-  if (habit.frequency !== 'Personalizada') return true;
-  // Habits created before day selection was added remain usable until recreated.
-  if (!Array.isArray(habit.days) || habit.days.length === 0) return true;
   const weekday = new Date(TODAY + 'T12:00:00').getDay();
-  return habit.days.includes(weekday);
+  if (habit.frequency === 'Semanal') {
+    // Backward compatibility: older weekly habits without selected weekdays
+    // remain available every day until the user recreates them.
+    if (!Array.isArray(habit.days) || habit.days.length === 0) return true;
+    return habit.days.includes(weekday);
+  }
+  if (habit.frequency === 'Personalizada') {
+    const customDates = Array.isArray(habit.customDates) ? habit.customDates : [];
+    // Older beta habits used weekday values for "Personalizada".
+    if (!habit.customDates && Array.isArray(habit.days) && habit.days.length) {
+      return habit.days.includes(weekday);
+    }
+    return customDates.includes(TODAY);
+  }
+  return true;
 }
 
 function getNextHabitDay(habit) {
+  if (habit.frequency === 'Personalizada') {
+    const dates = Array.isArray(habit.customDates) ? habit.customDates : [];
+    const next = dates.filter((date) => date >= TODAY).sort()[0];
+    if (next) return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(next + 'T12:00:00'));
+    return 'nenhuma data futura selecionada';
+  }
   const days = Array.isArray(habit.days) ? habit.days : [];
-  if (days.length === 0) return 'dias ainda não configurados';
+  if (days.length === 0) return 'dias não configurados';
   const today = new Date(TODAY + 'T12:00:00').getDay();
   for (let offset = 1; offset <= 7; offset += 1) {
     const nextDay = (today + offset) % 7;
@@ -114,12 +126,15 @@ function getNextHabitDay(habit) {
 }
 
 function getHabitFrequencyLabel(habit) {
-  if (habit.frequency === 'Semanal') return 'Semanal · 1 vez por semana';
+  if (habit.frequency === 'Semanal') {
+    const days = (habit.days || []).map((value) => HABIT_WEEKDAYS.find((day) => day.value === value)?.short).filter(Boolean);
+    return days.length ? 'Semanal · ' + days.join(', ') : 'Semanal';
+  }
   if (habit.frequency === 'Personalizada') {
-    const days = (habit.days || [])
-      .map((value) => HABIT_WEEKDAYS.find((day) => day.value === value)?.short)
-      .filter(Boolean);
-    return days.length ? 'Personalizada · ' + days.join(', ') : 'Personalizada · dias não configurados';
+    const dates = (habit.customDates || []).slice().sort().map((date) =>
+      new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(date + 'T12:00:00'))
+    );
+    return dates.length ? 'Datas · ' + dates.join(', ') : 'Datas personalizadas';
   }
   return 'Diário';
 }
@@ -178,7 +193,9 @@ function App() {
   const [savedLabel, setSavedLabel] = useState('Salvo neste aparelho');
   const [selectedDate, setSelectedDate] = useState(TODAY);
   const [habitFrequency, setHabitFrequency] = useState('Diário');
-  const [customHabitDays, setCustomHabitDays] = useState([]);
+  const [weeklyHabitDays, setWeeklyHabitDays] = useState([1, 3, 5]);
+  const [customHabitDate, setCustomHabitDate] = useState(TODAY);
+  const [customHabitDates, setCustomHabitDates] = useState([]);
   const [noteSearch, setNoteSearch] = useState('');
   const [editingNoteId, setEditingNoteId] = useState(null);
   const [installPrompt, setInstallPrompt] = useState(null);
@@ -289,20 +306,27 @@ function App() {
     const form = new FormData(formElement);
     const title = String(form.get('title') || '').trim();
     if (!title) return;
-    if (habitFrequency === 'Personalizada' && customHabitDays.length === 0) {
-      alert('Escolha pelo menos um dia da semana para este hábito.');
+    if (habitFrequency === 'Semanal' && weeklyHabitDays.length === 0) {
+      alert('Escolha pelo menos um dia da semana para o hábito semanal.');
+      return;
+    }
+    if (habitFrequency === 'Personalizada' && customHabitDates.length === 0) {
+      alert('Escolha pelo menos uma data no calendário e adicione-a à lista.');
       return;
     }
     updateList('habits', (items) => [{
       id: makeId(),
       title,
       frequency: habitFrequency,
-      days: habitFrequency === 'Personalizada' ? [...customHabitDays].sort((x, y) => x - y) : [],
+      days: habitFrequency === 'Semanal' ? [...weeklyHabitDays].sort((x, y) => x - y) : [],
+      customDates: habitFrequency === 'Personalizada' ? [...customHabitDates].sort() : [],
       completedDates: []
     }, ...items]);
     formElement.reset();
     setHabitFrequency('Diário');
-    setCustomHabitDays([]);
+    setWeeklyHabitDays([1, 3, 5]);
+    setCustomHabitDate(TODAY);
+    setCustomHabitDates([]);
   };
 
   const addGoal = (event) => {
@@ -612,19 +636,16 @@ function App() {
           </Field>
           <FormButton />
           {habitFrequency === 'Semanal' && (
-            <p className="habit-schedule-help">Você poderá registrar esse hábito uma vez por semana, em qualquer dia.</p>
-          )}
-          {habitFrequency === 'Personalizada' && (
             <div className="habit-custom-days">
-              <strong>Em quais dias deseja fazer esse hábito?</strong>
-              <p>Selecione um ou mais dias da semana.</p>
+              <strong>Quais dias da semana?</strong>
+              <p>O hábito ficará programado nos dias selecionados.</p>
               <div className="habit-day-options">
                 {HABIT_WEEKDAYS.map((day) => (
-                  <label className={'habit-day-option ' + (customHabitDays.includes(day.value) ? 'selected' : '')} key={day.value}>
+                  <label className={'habit-day-option ' + (weeklyHabitDays.includes(day.value) ? 'selected' : '')} key={day.value}>
                     <input
                       type="checkbox"
-                      checked={customHabitDays.includes(day.value)}
-                      onChange={(event) => setCustomHabitDays((current) => event.target.checked
+                      checked={weeklyHabitDays.includes(day.value)}
+                      onChange={(event) => setWeeklyHabitDays((current) => event.target.checked
                         ? [...current, day.value]
                         : current.filter((value) => value !== day.value)
                       )}
@@ -633,6 +654,26 @@ function App() {
                   </label>
                 ))}
               </div>
+            </div>
+          )}
+          {habitFrequency === 'Personalizada' && (
+            <div className="habit-custom-days habit-date-picker">
+              <strong>Escolha as datas no calendário</strong>
+              <p>Selecione dia, mês e ano. Você pode adicionar mais de uma data.</p>
+              <div className="habit-date-add-row">
+                <Field label="Data"><input type="date" value={customHabitDate} min={TODAY} onChange={(event) => setCustomHabitDate(event.target.value)} /></Field>
+                <button className="button button-secondary" type="button" disabled={!customHabitDate || customHabitDates.includes(customHabitDate)} onClick={() => setCustomHabitDates((current) => [...current, customHabitDate].sort())}>Adicionar data</button>
+              </div>
+              {customHabitDates.length > 0 ? (
+                <div className="habit-selected-dates">
+                  {customHabitDates.map((date) => (
+                    <span className="habit-date-chip" key={date}>
+                      {new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(date + 'T12:00:00'))}
+                      <button type="button" aria-label="Remover data" onClick={() => setCustomHabitDates((current) => current.filter((value) => value !== date))}>×</button>
+                    </span>
+                  ))}
+                </div>
+              ) : <small className="habit-date-empty">Nenhuma data adicionada ainda.</small>}
             </div>
           )}
         </form>
