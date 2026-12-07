@@ -7260,13 +7260,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
    Keep small text readable and let the approved sea creatures
    remain softly visible as they pass behind glass-like surfaces. */
 .theme-botanical {
-  --muted:#536d54;
-  --placeholder:#536d54;
+  --muted:#526a52;
+  --placeholder:#526a52;
 }
 
 .theme-marine-life {
-  --muted:#42696b;
-  --placeholder:#42696b;
+  --muted:#3f6668;
+  --placeholder:#3f6668;
 }
 
 .theme-marine-life .stat-card,
@@ -7300,3 +7300,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   from { transform:translateX(135%); }
   to { transform:translateX(-45%); }
 }
+
+/* Keep muted copy above 4.5:1 on page and soft surfaces. */
+.theme-coquette { --muted:#79485d; --placeholder:#79485d; }
+.theme-mediterranean { --muted:#4f6075; --placeholder:#4f6075; }
+.theme-y2k-chrome-pop { --muted:#555673; --placeholder:#555673; }
+.theme-ocean-atelier { --muted:#47676e; --placeholder:#47676e; }
