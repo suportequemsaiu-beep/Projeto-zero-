@@ -96,7 +96,8 @@ function getCustomHabitOccurrences(habit) {
 function isHabitScheduledToday(habit) {
   const weekday = new Date(TODAY + 'T12:00:00').getDay();
   if (habit.frequency === 'Semanal') {
-    return Array.isArray(habit.days) && habit.days.includes(weekday);
+    if (!Array.isArray(habit.days) || habit.days.length === 0) return true;
+    return habit.days.includes(weekday);
   }
   if (habit.frequency === 'Personalizada') {
     return getCustomHabitOccurrences(habit).some((item) => item.date === TODAY);
@@ -143,9 +144,24 @@ function getHabitFrequencyLabel(habit) {
   return 'Diário';
 }
 
+function getHabitTimeOnDate(habit, dateValue) {
+  if (habit.frequency === 'Personalizada') {
+    return getCustomHabitOccurrences(habit).find((item) => item.date === dateValue)?.time || '';
+  }
+  return (habit.timeOverrides || []).find((item) => item.date === dateValue)?.time || habit.time || '';
+}
+
+function formatHabitDate(dateValue) {
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    .format(new Date(dateValue + 'T12:00:00'));
+}
+
 function getHabitTimeLabel(habit) {
-  if (habit.frequency === 'Personalizada') return 'Horários definidos por data';
-  return habit.time ? 'Horário · ' + habit.time : 'Horário não definido';
+  if (habit.frequency === 'Personalizada') return 'Horário definido para cada data';
+  const todayTime = getHabitTimeOnDate(habit, TODAY);
+  const baseTime = habit.time ? 'Horário padrão · ' + habit.time : 'Horário não definido';
+  if (todayTime && todayTime !== habit.time) return baseTime + ' · Hoje: ' + todayTime;
+  return baseTime;
 }
 
 function greeting() {
@@ -207,6 +223,10 @@ function App() {
   const [customHabitDate, setCustomHabitDate] = useState(TODAY);
   const [customHabitTime, setCustomHabitTime] = useState('');
   const [customHabitOccurrences, setCustomHabitOccurrences] = useState([]);
+  const [editingHabitScheduleId, setEditingHabitScheduleId] = useState(null);
+  const [editingHabitBaseTime, setEditingHabitBaseTime] = useState('');
+  const [editingHabitDate, setEditingHabitDate] = useState('');
+  const [editingHabitTime, setEditingHabitTime] = useState('');
   const [noteSearch, setNoteSearch] = useState('');
   const [editingNoteId, setEditingNoteId] = useState(null);
   const [installPrompt, setInstallPrompt] = useState(null);
@@ -642,6 +662,72 @@ function App() {
     </>
   );
 
+  const saveHabitBaseTime = (habit) => {
+    if (!editingHabitBaseTime) {
+      alert('Escolha o novo horário padrão.');
+      return;
+    }
+    updateList('habits', (items) => items.map((item) =>
+      item.id === habit.id ? { ...item, time: editingHabitBaseTime } : item
+    ));
+  };
+
+  const saveHabitOccurrenceTime = (habit) => {
+    if (!editingHabitDate || !editingHabitTime) {
+      alert('Escolha a data e o horário.');
+      return;
+    }
+    if (editingHabitDate < TODAY) {
+      alert('Escolha uma data de hoje em diante.');
+      return;
+    }
+    if (habit.frequency === 'Semanal') {
+      const weekday = new Date(editingHabitDate + 'T12:00:00').getDay();
+      if (Array.isArray(habit.days) && habit.days.length > 0 && !habit.days.includes(weekday)) {
+        alert('Essa data não corresponde a um dia semanal selecionado para este hábito.');
+        return;
+      }
+    }
+    updateList('habits', (items) => items.map((item) => {
+      if (item.id !== habit.id) return item;
+      if (item.frequency === 'Personalizada') {
+        const occurrences = getCustomHabitOccurrences(item);
+        return {
+          ...item,
+          customOccurrences: [
+            ...occurrences.filter((occurrence) => occurrence.date !== editingHabitDate),
+            { date: editingHabitDate, time: editingHabitTime }
+          ].sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))
+        };
+      }
+      return {
+        ...item,
+        timeOverrides: [
+          ...(item.timeOverrides || []).filter((override) => override.date !== editingHabitDate),
+          { date: editingHabitDate, time: editingHabitTime }
+        ].sort((x, y) => x.date.localeCompare(y.date))
+      };
+    }));
+    setEditingHabitDate('');
+    setEditingHabitTime('');
+  };
+
+  const removeHabitScheduledTime = (habit, date) => {
+    updateList('habits', (items) => items.map((item) => {
+      if (item.id !== habit.id) return item;
+      if (item.frequency === 'Personalizada') {
+        return {
+          ...item,
+          customOccurrences: getCustomHabitOccurrences(item).filter((occurrence) => occurrence.date !== date)
+        };
+      }
+      return {
+        ...item,
+        timeOverrides: (item.timeOverrides || []).filter((override) => override.date !== date)
+      };
+    }));
+  };
+
   const renderHabits = () => (
     <>
       <Panel title="Novo hábito" description="Crie uma rotina que deseja acompanhar.">
@@ -723,6 +809,60 @@ function App() {
                   <strong>{habit.title}</strong>
                   <span>{getHabitFrequencyLabel(habit)}</span>
                   <small className="habit-time-label">{getHabitTimeLabel(habit)}</small>
+                  {habit.frequency === 'Personalizada' ? (
+                    <div className="habit-time-overrides">
+                      {getCustomHabitOccurrences(habit).map((item) => (
+                        <span className="habit-time-override" key={item.date}>
+                          {formatHabitDate(item.date)} · {item.time || 'sem horário'}
+                          <button type="button" aria-label="Remover data e horário" onClick={() => removeHabitScheduledTime(habit, item.date)}>×</button>
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="habit-time-overrides">
+                      {(habit.timeOverrides || []).slice().sort((x, y) => x.date.localeCompare(y.date)).map((item) => (
+                        <span className="habit-time-override" key={item.date}>
+                          {formatHabitDate(item.date)} · {item.time}
+                          <button type="button" aria-label="Voltar ao horário padrão" onClick={() => removeHabitScheduledTime(habit, item.date)}>×</button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    className="button button-secondary habit-edit-time"
+                    type="button"
+                    onClick={() => {
+                      const opening = editingHabitScheduleId !== habit.id;
+                      setEditingHabitScheduleId(opening ? habit.id : null);
+                      setEditingHabitBaseTime(habit.time || '');
+                      setEditingHabitDate('');
+                      setEditingHabitTime('');
+                    }}
+                  >
+                    {editingHabitScheduleId === habit.id ? 'Fechar horários' : 'Ajustar horários'}
+                  </button>
+                  {editingHabitScheduleId === habit.id && (
+                    <div className="habit-saved-time-editor">
+                      {habit.frequency !== 'Personalizada' && (
+                        <div className="habit-base-time-editor">
+                          <Field label="Horário padrão"><input type="time" value={editingHabitBaseTime} onChange={(event) => setEditingHabitBaseTime(event.target.value)} /></Field>
+                          <button className="button button-secondary" type="button" onClick={() => saveHabitBaseTime(habit)}>Salvar padrão</button>
+                        </div>
+                      )}
+                      <div className="habit-date-add-row">
+                        <Field label="Data da ocorrência"><input type="date" min={TODAY} value={editingHabitDate} onChange={(event) => setEditingHabitDate(event.target.value)} /></Field>
+                        <Field label="Horário dessa data"><input type="time" value={editingHabitTime} onChange={(event) => setEditingHabitTime(event.target.value)} /></Field>
+                        <button className="button button-primary" type="button" disabled={!editingHabitDate || !editingHabitTime} onClick={() => saveHabitOccurrenceTime(habit)}>
+                          {habit.frequency === 'Personalizada' ? 'Adicionar data' : 'Salvar exceção'}
+                        </button>
+                      </div>
+                      <small className="habit-date-empty">
+                        {habit.frequency === 'Personalizada'
+                          ? 'Adicione uma data com seu próprio horário ou altere uma data já existente.'
+                          : 'O horário escolhido vale apenas para essa data. Nas outras, vale o horário padrão.'}
+                      </small>
+                    </div>
+                  )}
                   {!scheduledToday && <small className="habit-next-day">Próximo: {getNextHabitDay(habit)}</small>}
                   <button
                     className={'button ' + (done ? 'button-secondary' : 'button-primary')}
