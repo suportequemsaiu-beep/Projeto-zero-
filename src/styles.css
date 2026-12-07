@@ -4632,3 +4632,14 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     font-family:Georgia,serif;
   }
 }
+
+
+@media (max-width:760px) {
+  /* Coquette now uses the proper satin-bow SVG scenery, not the old
+     generic ThemeMotif bow whose font/shape looked like "90". */
+  .mobile-designed-screen.theme-coquette .panel-engraving,
+  .mobile-designed-screen.theme-coquette .finance-entry-engraving,
+  .mobile-designed-screen.theme-coquette .finance-entry-flourish .theme-motif {
+    display:none !important;
+  }
+}
