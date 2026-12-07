@@ -85,6 +85,18 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .theme-dark-academia .expense-symbol {
   color: #ff9da5 !important;
 }
+.theme-dark-academia .priority-urgent {
+  color: #ffc0cb;
+  background: #4b252e;
+}
+.theme-dark-academia .priority-high {
+  color: #f2d29c;
+  background: #493a26;
+}
+.theme-dark-academia .priority-low {
+  color: #b8ddbd;
+  background: #263e31;
+}
 .theme-dark-academia .welcome-card .eyebrow {
   color: rgba(255, 240, 243, .9);
 }
