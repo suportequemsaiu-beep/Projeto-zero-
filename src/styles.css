@@ -4607,3 +4607,28 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     opacity:.8;
   }
 }
+
+
+/* Coquette ribbon lettering fallback: keep the illustrated SVG bows,
+   and avoid font fallback that can render the ୨୧ ligature as "90". */
+@media (max-width:760px) {
+  .mobile-designed-screen.theme-coquette .panel-heading::after {
+    content:"♡";
+    color:#c16f8e;
+    font-family:Georgia,serif;
+    font-size:21px;
+    line-height:1;
+  }
+  .mobile-designed-screen.theme-coquette .page-heading::after {
+    content:"♡  ·  ♡";
+    color:#c16f8e;
+    font-family:Georgia,serif;
+    font-size:14px;
+    letter-spacing:.18em;
+  }
+  .mobile-designed-screen.theme-coquette .stat-card::after,
+  .mobile-designed-screen.theme-coquette .theme-preview-coquette::after {
+    content:"♡";
+    font-family:Georgia,serif;
+  }
+}
