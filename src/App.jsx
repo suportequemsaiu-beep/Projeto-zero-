@@ -1189,6 +1189,7 @@ function App() {
         <div className="page-content">
           <div className="page-heading">
             <div><span className="eyebrow">PROJETO ZERO</span><h1>{currentNav.label}</h1><p>{activeView === 'overview' ? 'Seu dia, suas prioridades e seu espaço.' : 'Organize e acompanhe suas informações.'}</p></div>
+            <ThemeMotif className="page-heading-motif" />
           </div>
           {renderView()}
         </div>
