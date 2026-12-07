@@ -236,6 +236,108 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .habit-form { grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr) auto; }
 .habit-custom-days, .habit-schedule-help { grid-column: 1 / -1; margin: 0; }
 .habit-date-add-row .button { white-space: nowrap; }
+.habit-inline-calendar {
+  width: min(100%, 360px);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+}
+.habit-calendar-header {
+  display: grid;
+  grid-template-columns: 34px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.habit-calendar-header > strong {
+  color: var(--text);
+  text-align: center;
+  text-transform: capitalize;
+  font: 600 15px var(--font-display);
+}
+.habit-calendar-nav {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--accent);
+  font-size: 21px;
+  line-height: 1;
+}
+.habit-calendar-nav:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+.habit-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.habit-calendar-weekday {
+  display: grid;
+  min-height: 27px;
+  place-items: center;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+}
+.habit-calendar-empty { min-height: 36px; }
+.habit-calendar-day {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 36px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.habit-calendar-day:not(:disabled):hover {
+  border-color: var(--highlight);
+}
+.habit-calendar-day.selected {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.habit-calendar-day:disabled {
+  color: var(--muted);
+  opacity: .32;
+  cursor: not-allowed;
+}
+.habit-calendar-day.scheduled:not(.selected) {
+  border-color: var(--highlight);
+}
+.habit-calendar-dot {
+  position: absolute;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--highlight);
+}
+.habit-calendar-day.selected .habit-calendar-dot {
+  background: var(--accent-contrast);
+}
+.habit-calendar-selection {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.habit-calendar-selection strong { color: var(--text); }
+.habit-date-add-row-custom {
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: min(100%, 360px);
+}
 .habit-custom-days { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
 .habit-custom-days > strong { color: var(--text); font-size: 11px; }
 .habit-custom-days > p, .habit-schedule-help { color: var(--muted); font-size: 10px; }
@@ -369,6 +471,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .entry-form, .finance-form, .habit-form { grid-template-columns: 1fr; }
   .habit-custom-days, .habit-schedule-help { grid-column: 1; }
   .habit-date-add-row { grid-template-columns: 1fr; }
+  .habit-date-add-row-custom { grid-template-columns: 1fr; }
+  .habit-inline-calendar { width: 100%; }
+  .habit-calendar-day { min-height: 34px; }
   .habit-base-time-editor { grid-template-columns: 1fr; }
   .entry-form .field:first-child, .finance-form .field:first-child, .entry-form .button, .finance-form .button { grid-column: auto; }
   .habit-grid { grid-template-columns: 1fr; }
