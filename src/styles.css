@@ -7089,3 +7089,12 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .mobile-designed-screen.theme-y2k-chrome-pop .panel,
   .mobile-designed-screen.theme-y2k-chrome-pop .stat-card { border-radius:19px !important; }
 }
+
+
+/* Preserve all four original SVG page scenes on desktop as well as mobile. */
+.app-shell.theme-botanical .theme-scenery-art .scene-botanical,
+.app-shell.theme-coquette .theme-scenery-art .scene-coquette,
+.app-shell.theme-luxury .theme-scenery-art .scene-luxury,
+.app-shell.theme-dark-academia .theme-scenery-art .scene-academia {
+  display:block;
+}
