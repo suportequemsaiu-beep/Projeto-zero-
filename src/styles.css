@@ -5372,3 +5372,183 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     animation:none !important;
   }
 }
+
+
+/* =========================================================
+   LUXURY PALETTE RESET — white first, gold clearly visible.
+   Beige/cream is now only a restrained secondary accent.
+   This is scoped exclusively to Luxury on all screen sizes.
+   ========================================================= */
+.theme-luxury {
+  --page:#ffffff;
+  --surface:#ffffff;
+  --surface-soft:#ffffff;
+  --text:#38362f;
+  --muted:#665e50;
+  --line:#c6a04f;
+  --accent:#a87920;
+  --accent-contrast:#ffffff;
+  --highlight:#c79a32;
+  --soft-accent:#fff8e8;
+}
+.theme-luxury .app-shell,
+.theme-luxury .main-content,
+.theme-luxury .page-content {
+  background-color:#ffffff;
+}
+.theme-luxury .theme-atmosphere {
+  background:
+    radial-gradient(ellipse at 50% 4%,#ffffff 0%,rgba(255,255,255,.98) 48%,transparent 72%),
+    radial-gradient(ellipse at 0% 42%,rgba(197,151,48,.10),transparent 33%),
+    radial-gradient(ellipse at 100% 78%,rgba(197,151,48,.09),transparent 34%),
+    linear-gradient(180deg,#ffffff 0%,#ffffff 78%,#fffefa 100%);
+}
+.theme-luxury .main-content {
+  background-image:
+    linear-gradient(rgba(177,132,37,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(177,132,37,.025) 1px,transparent 1px);
+  background-size:100% 44px,44px 100%;
+}
+.theme-luxury .scene-luxury {
+  opacity:.98;
+  stroke:#ad8129;
+  stroke-width:1.55;
+}
+.theme-luxury .scene-luxury .luxury-frame {
+  stroke:#b98b2e;
+  stroke-width:1.5;
+  opacity:.92;
+}
+.theme-luxury .scene-luxury .luxury-double-frame {
+  stroke:#c69a3b;
+  stroke-width:1.8;
+  opacity:.9;
+}
+.theme-luxury .scene-luxury use[href="#scene-fan"] {
+  fill:#d8b45f;
+  fill-opacity:.18;
+  stroke:#a97c22;
+  stroke-width:1.8;
+}
+.theme-luxury .scene-luxury .luxury-ray {
+  stroke:#b78b32;
+  stroke-width:1.55;
+  opacity:.8;
+}
+.theme-luxury .scene-luxury .luxury-diamond {
+  fill:#fffdf6;
+  stroke:#a87920;
+  stroke-width:2;
+}
+.theme-luxury .welcome-card {
+  background:linear-gradient(135deg,#ffffff 0%,#ffffff 72%,#fffdf7 100%) !important;
+  color:#38362f !important;
+  border:1.5px solid #bd9138 !important;
+  box-shadow:
+    inset 0 0 0 3px rgba(191,148,55,.16),
+    inset 0 0 0 6px rgba(255,255,255,.96),
+    0 7px 20px rgba(142,105,31,.08) !important;
+}
+.theme-luxury .welcome-card h2 { color:#38362f !important; text-shadow:none !important; }
+.theme-luxury .welcome-card .eyebrow { color:#86621d !important; }
+.theme-luxury .welcome-card p { color:#615b50 !important; }
+.theme-luxury .welcome-card .welcome-date,
+.theme-luxury .welcome-card .welcome-time {
+  color:#76530f !important;
+  text-shadow:none !important;
+  font-weight:700;
+}
+.theme-luxury .welcome-card::after { color:rgba(165,119,27,.72) !important; }
+.theme-luxury .stat-card,
+.theme-luxury .panel,
+.theme-luxury .habit-card,
+.theme-luxury .goal-card,
+.theme-luxury .note-card,
+.theme-luxury .task-card {
+  background:#ffffff !important;
+  border-color:#c5a04f !important;
+  box-shadow:inset 0 0 0 2px rgba(195,151,57,.09),0 4px 14px rgba(122,91,32,.055);
+}
+.theme-luxury .panel-heading {
+  border-bottom-color:rgba(178,132,39,.5) !important;
+}
+.theme-luxury .panel-heading::before,
+.theme-luxury .panel-heading::after,
+.theme-luxury .page-heading::after {
+  color:#a87920 !important;
+  opacity:1 !important;
+}
+.theme-luxury .mobile-page-header,
+.theme-luxury .mobile-app-bottom-nav,
+.theme-luxury .finance-mobile-bottom-nav {
+  background:rgba(255,255,255,.98) !important;
+  border-color:#c6a04f !important;
+}
+.theme-luxury .mobile-page-header .brand-mark {
+  background:linear-gradient(145deg,#fff,#fffdf8) !important;
+  color:#a87920 !important;
+  border-color:#c49a43 !important;
+}
+.theme-luxury .button-primary,
+.theme-luxury .finance-submit,
+.theme-luxury .mobile-radial-item.radial-add > span {
+  background:linear-gradient(135deg,#a87920,#d0aa53) !important;
+  border-color:#b98a2e !important;
+  color:#ffffff !important;
+}
+.theme-luxury .field input,
+.theme-luxury .field select,
+.theme-luxury .field textarea {
+  background:#ffffff !important;
+  border-color:#c6a04f !important;
+  color:#38362f !important;
+}
+
+/* Mobile-specific rule blocks used by the earlier art direction
+   are explicitly reset here so later overrides cannot reintroduce beige. */
+@media (max-width:760px) {
+  .mobile-designed-screen.theme-luxury {
+    --page:#ffffff;
+    --surface:#ffffff;
+    --surface-soft:#ffffff;
+    --line:#c6a04f;
+    --accent:#a87920;
+    --accent-contrast:#ffffff;
+    --highlight:#c79a32;
+    --soft-accent:#fff8e8;
+    background:#ffffff !important;
+  }
+  .mobile-designed-screen.theme-luxury .theme-atmosphere {
+    background:
+      radial-gradient(ellipse at 50% 4%,#ffffff 0%,rgba(255,255,255,.98) 50%,transparent 72%),
+      radial-gradient(ellipse at 0% 42%,rgba(197,151,48,.10),transparent 33%),
+      radial-gradient(ellipse at 100% 78%,rgba(197,151,48,.09),transparent 34%),
+      linear-gradient(180deg,#ffffff 0%,#ffffff 80%,#fffefa 100%) !important;
+  }
+  .mobile-designed-screen.theme-luxury .welcome-card {
+    background:linear-gradient(135deg,#ffffff 0%,#ffffff 76%,#fffdf7 100%) !important;
+    border:1.5px solid #bd9138 !important;
+    box-shadow:inset 0 0 0 3px rgba(191,148,55,.16),inset 0 0 0 6px #fff,0 7px 20px rgba(142,105,31,.08) !important;
+  }
+  .mobile-designed-screen.theme-luxury .welcome-card h2 { color:#38362f !important; text-shadow:none !important; }
+  .mobile-designed-screen.theme-luxury .welcome-card .eyebrow { color:#86621d !important; }
+  .mobile-designed-screen.theme-luxury .welcome-card p { color:#615b50 !important; }
+  .mobile-designed-screen.theme-luxury .welcome-card .welcome-date,
+  .mobile-designed-screen.theme-luxury .welcome-card .welcome-time { color:#76530f !important; }
+  .mobile-designed-screen.theme-luxury .welcome-card::after { color:rgba(165,119,27,.72) !important; }
+  .mobile-designed-screen.theme-luxury .stat-card,
+  .mobile-designed-screen.theme-luxury .panel,
+  .mobile-designed-screen.theme-luxury .habit-card,
+  .mobile-designed-screen.theme-luxury .goal-card,
+  .mobile-designed-screen.theme-luxury .note-card,
+  .mobile-designed-screen.theme-luxury .task-card {
+    background:#ffffff !important;
+    border-color:#c5a04f !important;
+  }
+  .mobile-designed-screen.theme-luxury .mobile-page-header,
+  .mobile-designed-screen.theme-luxury .mobile-app-bottom-nav,
+  .mobile-designed-screen.theme-luxury .finance-mobile-bottom-nav {
+    background:rgba(255,255,255,.99) !important;
+    border-color:#c6a04f !important;
+  }
+}
