@@ -66,6 +66,28 @@ function formatMoney(value) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value) || 0);
 }
 
+const HABIT_CALENDAR_WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+function getHabitCalendarMonth(monthValue) {
+  const [year, month] = monthValue.split('-').map(Number);
+  const firstWeekday = new Date(year, month - 1, 1).getDay();
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const label = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
+    .format(new Date(year, month - 1, 1));
+  return { firstWeekday, daysInMonth, label };
+}
+
+function moveHabitCalendarMonth(monthValue, offset) {
+  const [year, month] = monthValue.split('-').map(Number);
+  const date = new Date(year, month - 1 + offset, 1);
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+}
+
+function getHabitCalendarDate(monthValue, day) {
+  const [year, month] = monthValue.split('-').map(Number);
+  return year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+}
+
 const HABIT_WEEKDAYS = [
   { value: 1, short: 'Seg', label: 'segunda-feira' },
   { value: 2, short: 'Ter', label: 'terça-feira' },
@@ -221,6 +243,7 @@ function App() {
   const [habitTime, setHabitTime] = useState('');
   const [weeklyHabitDays, setWeeklyHabitDays] = useState([]);
   const [customHabitDate, setCustomHabitDate] = useState(TODAY);
+  const [customCalendarMonth, setCustomCalendarMonth] = useState(TODAY.slice(0, 7));
   const [customHabitTime, setCustomHabitTime] = useState('');
   const [customHabitOccurrences, setCustomHabitOccurrences] = useState([]);
   const [editingHabitScheduleId, setEditingHabitScheduleId] = useState(null);
@@ -734,7 +757,13 @@ function App() {
         <form className="entry-form habit-form" onSubmit={addHabit}>
           <Field label="Hábito"><input name="title" placeholder="Ex.: Ler, caminhar, estudar..." required /></Field>
           <Field label="Frequência">
-            <select name="frequency" value={habitFrequency} onChange={(event) => setHabitFrequency(event.target.value)}>
+            <select name="frequency" value={habitFrequency} onChange={(event) => {
+              const nextFrequency = event.target.value;
+              setHabitFrequency(nextFrequency);
+              if (nextFrequency === 'Personalizada') {
+                setCustomCalendarMonth(customHabitDate.slice(0, 7));
+              }
+            }}>
               <option value="Diário">Diário</option>
               <option value="Semanal">Semanal</option>
               <option value="Personalizada">Personalizada</option>
@@ -769,25 +798,75 @@ function App() {
           )}
           {habitFrequency === 'Personalizada' && (
             <div className="habit-custom-days habit-date-picker">
-              <strong>Escolha data e horário no calendário</strong>
-              <p>Cada data terá seu próprio horário. Você pode adicionar várias ocasiões.</p>
-              <div className="habit-date-add-row">
-                <Field label="Data"><input type="date" value={customHabitDate} min={TODAY} onChange={(event) => setCustomHabitDate(event.target.value)} required /></Field>
-                <Field label="Horário"><input type="time" value={customHabitTime} onChange={(event) => setCustomHabitTime(event.target.value)} required /></Field>
+              <strong>Escolha as datas e horários</strong>
+              <p>O calendário já fica aberto. Selecione um dia, defina o horário e adicione a ocorrência.</p>
+              <div className="habit-inline-calendar">
+                <div className="habit-calendar-header">
+                  <button
+                    className="habit-calendar-nav"
+                    type="button"
+                    aria-label="Mês anterior"
+                    disabled={customCalendarMonth <= TODAY.slice(0, 7)}
+                    onClick={() => setCustomCalendarMonth((month) => moveHabitCalendarMonth(month, -1))}
+                  >‹</button>
+                  <strong>{getHabitCalendarMonth(customCalendarMonth).label}</strong>
+                  <button
+                    className="habit-calendar-nav"
+                    type="button"
+                    aria-label="Próximo mês"
+                    onClick={() => setCustomCalendarMonth((month) => moveHabitCalendarMonth(month, 1))}
+                  >›</button>
+                </div>
+                <div className="habit-calendar-grid">
+                  {HABIT_CALENDAR_WEEKDAYS.map((day) => (
+                    <span className="habit-calendar-weekday" key={day}>{day}</span>
+                  ))}
+                  {Array.from({ length: getHabitCalendarMonth(customCalendarMonth).firstWeekday }, (_, index) => (
+                    <span className="habit-calendar-empty" key={'blank-' + index}></span>
+                  ))}
+                  {Array.from({ length: getHabitCalendarMonth(customCalendarMonth).daysInMonth }, (_, index) => index + 1).map((day) => {
+                    const date = getHabitCalendarDate(customCalendarMonth, day);
+                    const scheduled = customHabitOccurrences.some((item) => item.date === date);
+                    const selected = customHabitDate === date;
+                    return (
+                      <button
+                        className={'habit-calendar-day ' + (selected ? 'selected' : '') + (scheduled ? ' scheduled' : '')}
+                        type="button"
+                        key={date}
+                        disabled={date < TODAY}
+                        aria-pressed={selected}
+                        aria-label={formatHabitDate(date) + (scheduled ? ', já adicionada' : '')}
+                        onClick={() => {
+                          setCustomHabitDate(date);
+                          setCustomHabitTime(customHabitOccurrences.find((item) => item.date === date)?.time || '');
+                        }}
+                      >
+                        {day}
+                        {scheduled && <span className="habit-calendar-dot"></span>}
+                      </button>
+                    );
+                  })}
+                </div>
+                <small className="habit-calendar-selection">
+                  Data selecionada: <strong>{formatHabitDate(customHabitDate)}</strong>
+                </small>
+              </div>
+              <div className="habit-date-add-row habit-date-add-row-custom">
+                <Field label="Horário dessa data"><input type="time" value={customHabitTime} onChange={(event) => setCustomHabitTime(event.target.value)} required /></Field>
                 <button
                   className="button button-secondary"
                   type="button"
                   disabled={!customHabitDate || !customHabitTime || customHabitOccurrences.some((item) => item.date === customHabitDate)}
                   onClick={() => setCustomHabitOccurrences((current) => [...current, { date: customHabitDate, time: customHabitTime }].sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time)))}
                 >
-                  Adicionar
+                  Adicionar data
                 </button>
               </div>
               {customHabitOccurrences.length > 0 ? (
                 <div className="habit-selected-dates">
                   {customHabitOccurrences.map((item) => (
                     <span className="habit-date-chip" key={item.date}>
-                      {new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(item.date + 'T12:00:00'))} · {item.time}
+                      {formatHabitDate(item.date)} · {item.time}
                       <button type="button" aria-label="Remover data" onClick={() => setCustomHabitOccurrences((current) => current.filter((value) => value.date !== item.date))}>×</button>
                     </span>
                   ))}
