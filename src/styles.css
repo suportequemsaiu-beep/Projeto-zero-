@@ -1492,3 +1492,19 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+
+/* Saved-habit editors live inside narrow cards; keep their controls readable
+   instead of forcing date, time and action into three tiny columns. */
+.habit-card .habit-date-add-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+.habit-card .habit-date-add-row .button {
+  justify-self: start;
+}
+.habit-card .habit-base-time-editor {
+  grid-template-columns: minmax(0, 1fr);
+}
+.habit-card .habit-base-time-editor .button {
+  justify-self: start;
+}
