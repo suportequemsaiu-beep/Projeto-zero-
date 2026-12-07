@@ -162,6 +162,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .habit-card .button { margin-top: auto; }
 .habit-form { grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr) auto; }
 .habit-custom-days, .habit-schedule-help { grid-column: 1 / -1; margin: 0; }
+.habit-date-add-row .button { white-space: nowrap; }
 .habit-custom-days { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
 .habit-custom-days > strong { color: var(--text); font-size: 11px; }
 .habit-custom-days > p, .habit-schedule-help { color: var(--muted); font-size: 10px; }
@@ -173,6 +174,12 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .habit-day-option.selected span { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
 .habit-day-option input:focus-visible + span { outline: 2px solid var(--highlight); outline-offset: 2px; }
 .habit-next-day { display: block; color: var(--muted); font-size: 9px; margin: -8px 0 12px; }
+.habit-date-add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.habit-date-add-row .field input[type="date"] { min-height: 38px; }
+.habit-selected-dates { display: flex; flex-wrap: wrap; gap: 7px; }
+.habit-date-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; background: var(--surface); color: var(--text); font-size: 10px; }
+.habit-date-chip button { border: 0; background: transparent; color: var(--muted); font-size: 15px; line-height: 1; padding: 0; cursor: pointer; }
+.habit-date-empty { color: var(--muted); font-size: 10px; }
 .habit-done { background: var(--soft-accent); border-color: color-mix(in srgb, var(--highlight) 45%, var(--line)); }
 .goal-list { display: grid; gap: 12px; }
 .goal-card { padding: 16px; border: 1px solid var(--line); border-radius: 13px; }
@@ -280,6 +287,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .nav-item span:last-child { font-size: 9px; }
   .entry-form, .finance-form, .habit-form { grid-template-columns: 1fr; }
   .habit-custom-days, .habit-schedule-help { grid-column: 1; }
+  .habit-date-add-row { grid-template-columns: 1fr; }
   .entry-form .field:first-child, .finance-form .field:first-child, .entry-form .button, .finance-form .button { grid-column: auto; }
   .habit-grid { grid-template-columns: 1fr; }
   .welcome-art { display: none; }
