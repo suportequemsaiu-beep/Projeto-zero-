@@ -64,4 +64,24 @@ A branch `prototype/personal-beta` já contém:
 - animações de natação/flutuação do Marine Life;
 - suporte a movimento reduzido.
 
-O commit mais recente inspecionado durante a retomada é `636684ab16c34ca75b404abc0c7f295d600aa03f` (`Improve Pixel Quest action button contrast`). O build do GitHub Actions associado a esse commit terminou com sucesso. Antes de novas alterações, repetir a verificação de regressão das 8 seções nos 16 temas.
+O commit de referência da auditoria concluída em 7 de dezembro de 2026 é `b4ba1e2ccbd416283eb59c4306646ad27a74a994`. A branch preserva as quatro identidades originais e os doze temas adicionais.
+
+
+## 6. Auditoria visual e funcional — 7 de dezembro de 2026
+
+A auditoria foi executada sobre a versão local compilada do commit `b4ba1e2ccbd416283eb59c4306646ad27a74a994`.
+
+- **Responsividade e navegação:** 16 temas × 6 larguras (320, 390, 760, 768, 1024 e 1440 px) × 8 seções = **960 verificações**. Não foram encontrados cortes laterais, controles fora da tela, cenas/motivos trocados, navegação ausente ou erros de execução.
+- **Identidade visual:** as oito seções exibem o motivo correspondente ao tema selecionado; a tela de Aparência e dados mantém os 16 cartões disponíveis.
+- **Contraste:** os textos auxiliares foram ajustados em Coquette, Botanical, Mediterranean, Y2K Chrome Pop, Ocean Atelier e Marine Life. A verificação de contraste dos textos auxiliares sobre fundo principal, cartão e superfície suave ficou acima de 4,5:1 nos 16 temas; o menor resultado medido foi 4,57:1. Os botões principais testados também ficaram acima de 4,5:1.
+- **Marine Life:** os percursos dos animais foram reposicionados para que os movimentos apareçam por trás de cartões/painéis translúcidos, em vez de ficarem escondidos pelo cartão de boas-vindas. Foram testadas cinco larguras (320, 390, 768, 1280 e 1440 px); peixe, baleia, tartaruga e água-viva apresentaram movimento. Todos os quatro movimentos são desativados quando `prefers-reduced-motion: reduce` está ativo. A camada SVG e os nadadores não interceptam cliques.
+- **Build:** `npm run build` passou com Vite 8.4.1; os checks do GitHub Actions associados ao commit de referência terminaram com sucesso.
+- **Publicação:** a auditoria e as correções estão salvas na branch `prototype/personal-beta`. A prévia da Vercel não foi criada nesta rodada porque a API de implantação retornou limite temporário de chamadas. A produção não foi alterada por esta auditoria.
+
+Correções de contraste e movimento registradas nos commits seguintes:
+- `d88eb5f` — contraste de Botanical e superfícies translúcidas/percurso da vida marinha;
+- `0b5d5cb` — reposicionamento dos quatro nadadores;
+- `ae9c772` — entrada inicial do peixe na trajetória visível;
+- `b4ba1e2` — contraste final dos textos auxiliares de cinco temas.
+
+Antes de qualquer nova mudança visual, repetir a auditoria das 8 seções nos 16 temas e preservar os resultados de referência.
