@@ -4742,3 +4742,46 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     transition:none !important;
   }
 }
+
+
+/* Week controls share the planner's visual language on desktop and mobile. */
+.agenda-week-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 2px 7px;
+}
+.agenda-week-toolbar strong {
+  flex:1 1 auto;
+  color:var(--muted);
+  text-align:center;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.04em;
+  text-transform:capitalize;
+  font-variant-numeric:tabular-nums;
+}
+.agenda-week-toolbar button {
+  display:grid;
+  place-items:center;
+  flex:0 0 32px;
+  width:32px;
+  height:32px;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:50%;
+  background:var(--surface);
+  color:var(--accent);
+  font:500 21px/1 'Cormorant Garamond',Georgia,serif;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.agenda-week-toolbar button:hover { background:var(--soft-accent); }
+@media (max-width:760px) {
+  .mobile-designed-screen .agenda-week-toolbar {
+    display:grid;
+    grid-template-columns:32px minmax(0,1fr) 32px;
+    gap:8px;
+  }
+}
