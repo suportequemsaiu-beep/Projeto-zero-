@@ -4041,3 +4041,12 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .mobile-designed-screen .task-choice-chip { padding:6px 7px; font-size:7px; }
   .mobile-designed-screen .habit-frequency-options button { font-size:7px; }
 }
+
+
+/* Agenda weekday abbreviations are small labels; keep them at the main text ink. */
+.mobile-designed-screen .agenda-date-rail button:not(.selected) {
+  color:var(--text);
+}
+.mobile-designed-screen .agenda-date-rail button:not(.selected) small {
+  color:var(--text);
+}
