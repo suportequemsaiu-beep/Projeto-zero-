@@ -524,10 +524,16 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   margin: 0 8px;
 }
 .theme-luxury .welcome-card {
-  background: linear-gradient(118deg, #263b32 0%, #3d5244 65%, #6a5a3e 100%);
-  border: 1px solid #b28d54;
-  box-shadow: inset 0 0 0 4px rgba(255,250,240,.08);
+  background: linear-gradient(132deg, #fffefa 0%, #f7f1e5 58%, #eadfc8 100%);
+  color: #514838;
+  border: 1px solid #c5a66b;
+  box-shadow: inset 0 0 0 4px rgba(190,153,88,.12), 0 7px 20px rgba(114,89,48,.08);
 }
+.theme-luxury .welcome-card h2 { color:#4e4537; }
+.theme-luxury .welcome-card .eyebrow { color:#927646; }
+.theme-luxury .welcome-card p { color:#726653; }
+.theme-luxury .welcome-card .welcome-date,
+.theme-luxury .welcome-card .welcome-time { color:#8b6d35; font-weight:600; }
 .theme-luxury .welcome-card::after {
   content: '✧  ✦  ✧';
   position: absolute;
@@ -4837,14 +4843,30 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     pointer-events:none;
   }
 
-  /* Luxury: deep green, antique gold and a bright ivory frame. */
+  /* Luxury: ivory silk paper, warm gold frame and dark legible lettering. */
   .mobile-designed-screen.theme-luxury .welcome-card {
-    background:linear-gradient(116deg,#263b32 0%,#3c5141 62%,#7d6336 100%) !important;
-    border:1px solid #c4a15f;
-    box-shadow:inset 0 0 0 3px rgba(255,249,230,.12),0 7px 19px rgba(102,78,38,.12);
+    background:linear-gradient(132deg,#fffefa 0%,#f7f1e5 58%,#eadfc8 100%) !important;
+    color:#514838 !important;
+    border:1px solid #c5a66b;
+    box-shadow:inset 0 0 0 3px rgba(190,153,88,.12),0 7px 19px rgba(114,89,48,.08);
+  }
+  .mobile-designed-screen.theme-luxury .welcome-card h2 {
+    color:#4e4537 !important;
+    text-shadow:none !important;
+  }
+  .mobile-designed-screen.theme-luxury .welcome-card .eyebrow {
+    color:#927646 !important;
+  }
+  .mobile-designed-screen.theme-luxury .welcome-card p {
+    color:#726653 !important;
+  }
+  .mobile-designed-screen.theme-luxury .welcome-card .welcome-date,
+  .mobile-designed-screen.theme-luxury .welcome-card .welcome-time {
+    color:#8b6d35 !important;
+    text-shadow:none !important;
   }
   .mobile-designed-screen.theme-luxury .welcome-card::after {
-    color:rgba(244,214,157,.8);
+    color:rgba(164,126,55,.46);
   }
 
   /* Coquette: rose satin with pale pink lettering details. */
@@ -5193,4 +5215,87 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .mobile-radial-item.radial-add { bottom:150px; }
   .mobile-radial-item.radial-finance { bottom:106px; }
   .mobile-radial-item.radial-appearance { bottom:0; }
+}
+
+
+/* Mobile navigation refinements: four useful radial shortcuts around More. */
+@media (max-width:760px) {
+  .mobile-designed-screen .finance-mobile-bottom-nav > button[aria-label="Hábitos"] > span {
+    font-size:27px !important;
+    line-height:1 !important;
+    transform:scale(1.16);
+    transform-origin:center;
+  }
+  .mobile-designed-screen .finance-mobile-bottom-nav > button[aria-label="Metas"] > span {
+    font-size:27px !important;
+    font-weight:600;
+    line-height:1 !important;
+    transform:scale(1.14);
+    transform-origin:center;
+  }
+
+  .mobile-radial-menu {
+    width:min(360px,calc(100vw - 24px));
+    height:140px;
+    bottom:calc(66px + env(safe-area-inset-bottom));
+    left:50%;
+    transform:translateX(-50%);
+    overflow:visible;
+  }
+  .mobile-radial-menu::before {
+    left:0;
+    right:0;
+    bottom:0;
+    height:136px;
+    border-radius:180px 180px 0 0;
+    border-bottom:0;
+    opacity:0;
+    transform:scale(.9);
+    transform-origin:bottom center;
+  }
+  .mobile-radial-menu.is-open::before {
+    opacity:.8;
+    transform:scale(1);
+  }
+  .mobile-radial-item {
+    width:66px;
+    min-height:62px;
+    grid-template-rows:43px auto;
+    transform:translateY(30px) scale(.6);
+    transform-origin:center bottom;
+  }
+  .mobile-radial-menu.is-open .mobile-radial-item {
+    transform:translateY(0) scale(1);
+  }
+  .mobile-radial-menu.is-open .radial-overview { transition-delay:.02s; }
+  .mobile-radial-menu.is-open .radial-notes { transition-delay:.08s; }
+  .mobile-radial-menu.is-open .radial-finance { transition-delay:.14s; }
+  .mobile-radial-menu.is-open .radial-appearance { transition-delay:.2s; }
+  .mobile-radial-menu:not(.is-open) .radial-overview { transition-delay:.15s; }
+  .mobile-radial-menu:not(.is-open) .radial-notes { transition-delay:.1s; }
+  .mobile-radial-menu:not(.is-open) .radial-finance { transition-delay:.05s; }
+  .mobile-radial-menu:not(.is-open) .radial-appearance { transition-delay:0s; }
+
+  /* The four actions sit on the outer circumference; the main More
+     launcher is the centre point at the open edge of the semicircle. */
+  .mobile-radial-item.radial-overview {
+    left:0;
+    right:auto;
+    bottom:0;
+  }
+  .mobile-radial-item.radial-notes {
+    left:calc(33.333% - 33px);
+    right:auto;
+    bottom:80px;
+  }
+  .mobile-radial-item.radial-finance {
+    left:calc(66.667% - 33px);
+    right:auto;
+    bottom:80px;
+  }
+  .mobile-radial-item.radial-appearance {
+    left:auto;
+    right:0;
+    bottom:0;
+  }
 }
