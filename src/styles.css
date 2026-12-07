@@ -5135,3 +5135,45 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     transform:none;
   }
 }
+
+/* True semicircle radial launcher */
+@media (max-width:760px) {
+  .mobile-radial-menu {
+    width:min(360px,calc(100vw - 8px));
+    height:154px;
+    bottom:calc(38px + env(safe-area-inset-bottom));
+    left:50%;
+    transform:translateX(-50%);
+    overflow:visible;
+  }
+  .mobile-radial-menu::before {
+    content:"";
+    position:absolute;
+    left:7px; right:7px; bottom:0;
+    height:146px;
+    border:1px solid color-mix(in srgb,var(--highlight) 62%,var(--line));
+    border-bottom:0;
+    border-radius:180px 180px 0 0;
+    opacity:0;
+    transform:scale(.88);
+    transform-origin:bottom center;
+    transition:opacity .24s ease,transform .38s cubic-bezier(.18,.86,.32,1.12);
+    pointer-events:none;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 8%,transparent),transparent 78%);
+  }
+  .mobile-radial-menu.is-open::before { opacity:.78; transform:scale(1); }
+  .mobile-radial-item {
+    width:62px; min-height:62px;
+    grid-template-rows:43px auto;
+    transform:translateY(26px) scale(.58);
+    transform-origin:center bottom;
+    z-index:1;
+  }
+  .mobile-radial-menu.is-open .mobile-radial-item { transform:translateY(0) scale(1); }
+  .mobile-radial-item.radial-overview { left:0; right:auto; bottom:0; }
+  .mobile-radial-item.radial-notes { left:calc(25% - 31px); right:auto; bottom:64px; }
+  .mobile-radial-item.radial-add { left:calc(50% - 31px); right:auto; bottom:108px; }
+  .mobile-radial-item.radial-finance { left:calc(75% - 31px); right:auto; bottom:64px; }
+  .mobile-radial-item.radial-appearance { right:0; left:auto; bottom:0; }
+  .mobile-radial-item > small { font-size:8px; max-width:78px; }
+}
