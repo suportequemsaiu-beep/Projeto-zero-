@@ -4869,7 +4869,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 
   /* Botanical: forest green, pressed-leaf green and herbarium gold. */
   .mobile-designed-screen.theme-botanical .welcome-card {
-    background:linear-gradient(118deg,#2c4834 0%,#426447 60%,#687c50 100%) !important;
+    background:linear-gradient(118deg,#2c4834 0%,#3b5d42 60%,#526c48 100%) !important;
     border:1px solid #98b181;
     box-shadow:inset 0 0 0 3px rgba(245,255,239,.13),0 7px 20px rgba(48,77,47,.13);
   }
