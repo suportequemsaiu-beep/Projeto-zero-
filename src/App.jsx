@@ -1311,13 +1311,106 @@ function App() {
           <button type="button" className="finance-mobile-home" onClick={() => setActiveView('overview')} aria-label="Início">⌂</button>
         </header>
         <div className="theme-atmosphere" aria-hidden="true">
-          <svg className="botanical-branch-art" viewBox="0 0 390 844" preserveAspectRatio="none" focusable="false">
-            <defs><g id="botanical-leaf"><path d="M0 0 C-18 -12 -31 -28 -32 -45 C-12 -42 2 -25 0 0Z"/><path d="M0 0 C18 -13 32 -28 34 -45 C13 -42 -2 -25 0 0Z"/><path d="M0 0 C-14 8 -25 22 -24 35 C-8 31 1 17 0 0Z"/><path d="M0 0 C15 8 27 22 25 35 C9 31 -1 17 0 0Z"/></g></defs>
-            <g className="branch branch-left"><path className="branch-stem" d="M-14 5 C38 94 13 160 72 244 S39 390 91 480 S51 637 108 835"/><use href="#botanical-leaf" x="27" y="75" transform="rotate(-35 27 75)"/><use href="#botanical-leaf" x="43" y="128" transform="rotate(28 43 128)"/><use href="#botanical-leaf" x="35" y="195" transform="rotate(-42 35 195)"/><use href="#botanical-leaf" x="66" y="270" transform="rotate(36 66 270)"/><use href="#botanical-leaf" x="54" y="346" transform="rotate(-38 54 346)"/><use href="#botanical-leaf" x="81" y="427" transform="rotate(32 81 427)"/><use href="#botanical-leaf" x="66" y="516" transform="rotate(-40 66 516)"/><use href="#botanical-leaf" x="94" y="605" transform="rotate(33 94 605)"/><use href="#botanical-leaf" x="77" y="704" transform="rotate(-37 77 704)"/></g>
-            <g className="branch branch-right"><path className="branch-stem" d="M408 28 C344 104 378 190 316 278 S359 429 300 518 S351 680 278 848"/><use href="#botanical-leaf" x="359" y="94" transform="rotate(38 359 94)"/><use href="#botanical-leaf" x="340" y="163" transform="rotate(-30 340 163)"/><use href="#botanical-leaf" x="331" y="245" transform="rotate(40 331 245)"/><use href="#botanical-leaf" x="304" y="333" transform="rotate(-34 304 333)"/><use href="#botanical-leaf" x="322" y="414" transform="rotate(38 322 414)"/><use href="#botanical-leaf" x="286" y="505" transform="rotate(-35 286 505)"/><use href="#botanical-leaf" x="306" y="600" transform="rotate(39 306 600)"/><use href="#botanical-leaf" x="274" y="700" transform="rotate(-36 274 700)"/></g>
-            <g className="branch-sprig"><path className="branch-stem" d="M105 8 C138 42 161 56 199 70"/><use href="#botanical-leaf" x="132" y="33" transform="rotate(-40 132 33)"/><use href="#botanical-leaf" x="159" y="49" transform="rotate(38 159 49)"/><use href="#botanical-leaf" x="184" y="64" transform="rotate(-35 184 64)"/></g>
-            <g className="branch-sprig"><path className="branch-stem" d="M288 842 C256 808 235 791 201 775"/><use href="#botanical-leaf" x="263" y="815" transform="rotate(35 263 815)"/><use href="#botanical-leaf" x="238" y="795" transform="rotate(-40 238 795)"/><use href="#botanical-leaf" x="216" y="780" transform="rotate(33 216 780)"/></g>
-          </svg>
+          <svg className="theme-scenery-art" viewBox="0 0 390 844" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <g id="scene-leaf">
+                <path d="M0 0C-19-10-31-28-30-47C-10-42 1-24 0 0Z"/>
+                <path d="M0 0C18-12 31-29 30-47C10-42-1-24 0 0Z"/>
+                <path d="M0 0C-15 9-25 23-22 39C-7 34 1 18 0 0Z"/>
+                <path d="M0 0C15 9 25 23 22 39C7 34-1 18 0 0Z"/>
+                <path d="M0-2L-23-39M0-2L23-39M0 0L-16 31M0 0L16 31" className="leaf-vein"/>
+              </g>
+              <g id="scene-bow">
+                <path d="M0 0C-17-24-54-32-58-9C-62 10-31 21-2 5C-17 22-24 40-31 57C-13 48-2 29 0 4C2 29 13 48 31 57C24 40 17 22 2 5C31 21 62 10 58-9C54-32 17-24 0 0Z"/>
+                <path d="M-4 0C-17-6-20 11-9 17L0 12L9 17C20 11 17-6 4 0Z"/>
+                <path d="M-44-15C-29-13-18-6-8 2M44-15C29-13 18-6 8 2M-27 44L-14 22M27 44L14 22" className="bow-detail"/>
+              </g>
+              <g id="scene-heart"><path d="M0 22C-8 14-27 3-24-10C-21-24-4-24 0-11C4-24 21-24 24-10C27 3 8 14 0 22Z"/></g>
+              <g id="scene-rose">
+                <path d="M0-24C13-27 25-17 23-5C32 8 20 25 5 23C-6 33-24 21-22 7C-34-4-23-24-9-22Z"/>
+                <path d="M0-19C13-19 17-7 8-1C21 3 17 17 5 15C-2 25-15 16-10 7C-21-1-12-17 0-19Z"/>
+                <path d="M-1-11C7-11 8-3 2 0C10 6 3 13-4 9C-11 3-8-8-1-11Z"/>
+                <path d="M-22 8C-34 15-37 26-33 37M20 11C32 20 34 29 31 39" className="rose-stem"/>
+                <path d="M-31 27C-44 18-52 22-52 34C-42 39-34 36-31 27ZM28 31C40 20 49 23 50 35C41 41 32 39 28 31Z" className="rose-leaf"/>
+              </g>
+              <g id="scene-fan">
+                <path d="M0 0L-84-96M0 0L-62-112M0 0L-37-124M0 0L0-130M0 0L37-124M0 0L62-112M0 0L84-96"/>
+                <path d="M-75-86Q0-164 75-86M-62-69Q0-135 62-69M-47-52Q0-106 47-52M-31-34Q0-79 31-34"/>
+                <path d="M-84-96Q-91-65-74-42Q-48-10 0 0Q48-10 74-42Q91-65 84-96"/>
+                <path d="M-5-3L0-18L5-3L0 5Z"/>
+              </g>
+            </defs>
+
+            <g className="scene-botanical">
+              <path className="botanical-stem" d="M-18 5C34 76 3 137 50 207S22 339 70 414S42 573 88 650S72 765 110 848"/>
+              <path className="botanical-stem" d="M408 5C353 87 389 160 337 229S374 371 320 448S355 600 303 676S315 785 270 849"/>
+              <path className="botanical-stem thin" d="M-4 271C36 280 41 316 66 342M397 350C361 360 352 395 326 418M-5 615C35 608 51 630 79 662M397 605C359 600 344 626 315 657"/>
+              <use href="#scene-leaf" x="18" y="54" transform="rotate(-35 18 54)"/>
+              <use href="#scene-leaf" x="29" y="103" transform="rotate(30 29 103)"/>
+              <use href="#scene-leaf" x="23" y="165" transform="rotate(-42 23 165)"/>
+              <use href="#scene-leaf" x="55" y="225" transform="rotate(35 55 225)"/>
+              <use href="#scene-leaf" x="33" y="292" transform="rotate(-35 33 292)"/>
+              <use href="#scene-leaf" x="66" y="360" transform="rotate(35 66 360)"/>
+              <use href="#scene-leaf" x="46" y="435" transform="rotate(-38 46 435)"/>
+              <use href="#scene-leaf" x="74" y="510" transform="rotate(35 74 510)"/>
+              <use href="#scene-leaf" x="53" y="582" transform="rotate(-37 53 582)"/>
+              <use href="#scene-leaf" x="91" y="650" transform="rotate(33 91 650)"/>
+              <use href="#scene-leaf" x="72" y="726" transform="rotate(-36 72 726)"/>
+              <use href="#scene-leaf" x="96" y="796" transform="rotate(34 96 796)"/>
+              <use href="#scene-leaf" x="371" y="60" transform="rotate(38 371 60)"/>
+              <use href="#scene-leaf" x="354" y="130" transform="rotate(-33 354 130)"/>
+              <use href="#scene-leaf" x="340" y="205" transform="rotate(39 340 205)"/>
+              <use href="#scene-leaf" x="365" y="278" transform="rotate(-33 365 278)"/>
+              <use href="#scene-leaf" x="329" y="350" transform="rotate(37 329 350)"/>
+              <use href="#scene-leaf" x="351" y="425" transform="rotate(-35 351 425)"/>
+              <use href="#scene-leaf" x="310" y="500" transform="rotate(38 310 500)"/>
+              <use href="#scene-leaf" x="335" y="574" transform="rotate(-34 335 574)"/>
+              <use href="#scene-leaf" x="300" y="653" transform="rotate(38 300 653)"/>
+              <use href="#scene-leaf" x="315" y="730" transform="rotate(-32 315 730)"/>
+              <use href="#scene-leaf" x="275" y="802" transform="rotate(37 275 802)"/>
+              <path className="botanical-spark" d="M107 64l3-8 3 8 8 3-8 3-3 8-3-8-8-3ZM278 168l2-6 2 6 6 2-6 2-2 6-2-6-6-2ZM132 744l2-6 2 6 6 2-6 2-2 6-2-6-6-2Z"/>
+              <circle className="botanical-berry" cx="28" cy="485" r="4"/><circle className="botanical-berry" cx="37" cy="497" r="3"/><circle className="botanical-berry" cx="363" cy="706" r="4"/>
+            </g>
+
+            <g className="scene-coquette">
+              <path className="lace-line" d="M0 23H390M0 32H390M0 812H390M0 821H390"/>
+              <path className="lace-scallop" d="M0 23Q10 7 20 23T40 23T60 23T80 23T100 23T120 23T140 23T160 23T180 23T200 23T220 23T240 23T260 23T280 23T300 23T320 23T340 23T360 23T380 23T400 23M0 812Q10 796 20 812T40 812T60 812T80 812T100 812T120 812T140 812T160 812T180 812T200 812T220 812T240 812T260 812T280 812T300 812T320 812T340 812T360 812T380 812T400 812"/>
+              <path className="lace-stitch" d="M0 28H390M0 817H390"/>
+              <use href="#scene-bow" x="43" y="180" transform="scale(.38) translate(70 300)"/>
+              <use href="#scene-bow" x="353" y="574" transform="scale(.48) translate(360 590)"/>
+              <use href="#scene-bow" x="332" y="92" transform="scale(.25) translate(1050 368)"/>
+              <use href="#scene-heart" x="22" y="390" transform="scale(.42) translate(29 558)"/>
+              <use href="#scene-heart" x="365" y="298" transform="scale(.32) translate(760 932)"/>
+              <use href="#scene-heart" x="343" y="740" transform="scale(.48) translate(358 1542)"/>
+              <path className="coquette-flourish" d="M5 245C32 220 42 258 66 241M385 445C356 419 345 456 321 438M6 678C36 652 43 691 69 673M384 160C358 137 349 174 323 155"/>
+            </g>
+
+            <g className="scene-luxury">
+              <path className="luxury-frame" d="M12 0V844M20 0V844M370 0V844M378 0V844"/>
+              <path className="luxury-double-frame" d="M0 48H390M0 796H390"/>
+              <use href="#scene-fan" x="0" y="146" transform="scale(.72)"/>
+              <use href="#scene-fan" x="390" y="146" transform="scale(-.72 .72) translate(-540 0)"/>
+              <use href="#scene-fan" x="0" y="790" transform="scale(.48)"/>
+              <use href="#scene-fan" x="390" y="790" transform="scale(-.48 .48) translate(-810 -820)"/>
+              <path className="luxury-ray" d="M28 280L78 320M362 280L312 320M28 560L77 520M362 560L313 520"/>
+              <path className="luxury-diamond" d="M195 70L204 81L195 92L186 81Z M195 752L204 763L195 774L186 763Z"/>
+              <circle className="luxury-dot" cx="195" cy="81" r="2.5"/><circle className="luxury-dot" cx="195" cy="763" r="2.5"/>
+            </g>
+
+            <g className="scene-academia">
+              <path className="academia-frame" d="M14 0V844M22 0V844M368 0V844M376 0V844"/>
+              <path className="academia-arch" d="M22 180V68Q195-28 368 68V180M22 665V776Q195 872 368 776V665"/>
+              <use href="#scene-rose" x="38" y="116" transform="scale(.72) translate(15 45)"/>
+              <use href="#scene-rose" x="344" y="160" transform="scale(.58) translate(250 116)"/>
+              <use href="#scene-rose" x="35" y="722" transform="scale(.64) translate(20 410)"/>
+              <use href="#scene-rose" x="347" y="700" transform="scale(.78) translate(98 198)"/>
+              <use href="#scene-rose" x="84" y="840" transform="scale(.38) translate(145 1360)"/>
+              <use href="#scene-rose" x="306" y="28" transform="scale(.34) translate(600 52)"/>
+              <path className="academia-vine" d="M0 240C48 205 28 168 72 150M390 340C342 307 365 267 324 246M0 600C46 563 29 532 73 508M390 560C347 531 367 491 323 466"/>
+              <path className="academia-book" d="M8 378H51V433H8ZM12 384H47M12 392H47M12 400H47M12 408H47M12 416H47M339 386H382V441H339ZM343 392H378M343 400H378M343 408H378M343 416H378M343 424H378"/>
+              <path className="academia-seal" d="M195 27L204 38L195 49L186 38Z M195 795L204 806L195 817L186 806Z"/>
+            </g>
+          </svg>    </svg>
           <span className="atmosphere-leaf leaf-one">❧</span>
           <span className="atmosphere-leaf leaf-two">❦</span>
           <span className="atmosphere-leaf leaf-three">❧</span>
