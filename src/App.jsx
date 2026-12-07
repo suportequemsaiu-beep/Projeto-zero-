@@ -730,7 +730,7 @@ function App() {
           <form className="entry-form" onSubmit={addEvent}>
             <Field label="O que está marcado?"><input name="title" placeholder="Ex.: Consulta, aula, reunião..." required /></Field>
             <div className="agenda-date-time-fields">
-              <Field label="Data"><input name="date" type="date" defaultValue={selectedDate} required /></Field>
+              <Field label="Data"><input name="date" type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} required /></Field>
               <Field label="Horário"><input name="time" type="time" /></Field>
             </div>
             <Field label="Local (opcional)"><input name="location" placeholder="Onde será?" /></Field>
@@ -1154,7 +1154,7 @@ function App() {
         <p>Calculado com base nas entradas e saídas que você cadastrar aqui.</p>
         <div className="finance-balance-detail"><div><span>Entradas no mês</span><b className="positive">{formatMoney(monthlyIncome)}</b></div><div><span>Saídas no mês</span><b className="negative">{formatMoney(monthlyExpenses)}</b></div></div>
       </div>
-      <Panel title="Novo lançamento" description="Registre uma receita ou despesa em poucos passos." className="finance-entry-panel">
+      <Panel title="Novo lançamento" description="Registre uma receita ou despesa em poucos passos." className="finance-entry-panel mobile-create-panel">
         <div className="finance-entry-engraving finance-entry-engraving-top" aria-hidden="true"><ThemeMotif /></div>
         <div className="finance-entry-engraving finance-entry-engraving-bottom" aria-hidden="true"><ThemeMotif /></div>
         <form className="finance-entry-form" onSubmit={addTransaction}>
