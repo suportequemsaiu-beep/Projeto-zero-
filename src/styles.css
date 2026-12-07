@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Cinzel:wght@500;600;700&family=Parisienne&family=Playfair+Display:wght@500;600;700&display=swap');
 
 :root {
   font-family: 'DM Sans', sans-serif;
@@ -374,4 +374,429 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .habit-grid { grid-template-columns: 1fr; }
   .welcome-art { display: none; }
   .app-footer span:last-child { display: none; }
+}
+
+
+/* =========================================================
+   THEME IDENTITIES
+   Every included theme has its own visual language.
+   ========================================================= */
+
+/* LUXURY — editorial stationery, champagne details, tailored geometry */
+.theme-luxury {
+  --page: #f3eee5;
+  --surface: #fffdf8;
+  --surface-soft: #f5f0e7;
+  --text: #383b35;
+  --muted: #746e63;
+  --line: #d9c9aa;
+  --accent: #35483b;
+  --accent-contrast: #fffaf0;
+  --highlight: #b28d54;
+  --soft-accent: #ece4d5;
+  --danger: #a6534e;
+}
+.theme-luxury .main-content {
+  background-image: linear-gradient(rgba(178,141,84,.035) 1px, transparent 1px);
+  background-size: 100% 42px;
+}
+.theme-luxury .brand-mark {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px rgba(255,250,240,.48), 0 0 0 1px var(--highlight);
+}
+.theme-luxury .brand strong,
+.theme-luxury .page-heading h1,
+.theme-luxury .panel-heading h2,
+.theme-luxury .stat-card strong,
+.theme-luxury .note-card > strong {
+  font-family: 'Cinzel', 'Playfair Display', Georgia, serif;
+  letter-spacing: .015em;
+}
+.theme-luxury .page-heading .eyebrow::before,
+.theme-luxury .page-heading .eyebrow::after {
+  content: '✧';
+  color: var(--highlight);
+  margin: 0 8px;
+}
+.theme-luxury .welcome-card {
+  background: linear-gradient(118deg, #263b32 0%, #3d5244 65%, #6a5a3e 100%);
+  border: 1px solid #b28d54;
+  box-shadow: inset 0 0 0 4px rgba(255,250,240,.08);
+}
+.theme-luxury .welcome-card::after {
+  content: '✧  ✦  ✧';
+  position: absolute;
+  right: 28px;
+  top: 14px;
+  color: rgba(226,196,143,.48);
+  font: 500 27px 'Cinzel', Georgia, serif;
+  letter-spacing: .28em;
+  pointer-events: none;
+}
+.theme-luxury .panel {
+  border-radius: 11px;
+  border-color: #d8c5a2;
+  box-shadow: inset 0 0 0 3px rgba(178,141,84,.08);
+  background: linear-gradient(145deg, #fffefa, #f8f3e9);
+}
+.theme-luxury .panel::after {
+  content: '✧';
+  position: absolute;
+  top: 13px;
+  right: 16px;
+  color: rgba(163,126,70,.62);
+  font-size: 17px;
+  pointer-events: none;
+}
+.theme-luxury .panel-heading {
+  border-bottom: 1px solid rgba(178,141,84,.28);
+  padding-bottom: 11px;
+  padding-right: 22px;
+}
+.theme-luxury .stat-card {
+  border-radius: 10px;
+  border-top: 2px solid var(--highlight);
+  background: linear-gradient(145deg, #fffefa, #f6f0e5);
+}
+.theme-luxury .note-card,
+.theme-luxury .habit-card,
+.theme-luxury .goal-card {
+  border-radius: 9px;
+  background: linear-gradient(145deg, #fffefa, #f5efe4);
+  border-color: #ded0b8;
+}
+.theme-luxury .button-primary {
+  background: linear-gradient(135deg, #35483b, #53634c);
+  box-shadow: 0 3px 8px rgba(47,61,49,.16);
+}
+.theme-luxury .theme-preview-luxury::after { content: '✧'; color: #fff7e8; }
+
+/* COQUETTE — blush stationery, ribbon/bow details, soft rounded forms */
+.theme-coquette {
+  --page: #faeef2;
+  --surface: #fffafd;
+  --surface-soft: #f8edf1;
+  --text: #654554;
+  --muted: #916f7d;
+  --line: #e7cbd5;
+  --accent: #92566d;
+  --accent-contrast: #fff9fb;
+  --highlight: #c985a1;
+  --soft-accent: #f4dfe7;
+  --danger: #a84e65;
+}
+.theme-coquette .main-content {
+  background-color: var(--page);
+  background-image:
+    radial-gradient(circle, rgba(201,133,161,.13) 1px, transparent 1.5px),
+    radial-gradient(ellipse at 88% 12%, rgba(255,255,255,.82), transparent 35%);
+  background-size: 22px 22px, 100% 100%;
+}
+.theme-coquette .brand-mark {
+  border-radius: 50%;
+  background: linear-gradient(145deg, #d99aaf, #9a6078);
+  box-shadow: 0 3px 10px rgba(145,86,109,.2), inset 0 0 0 2px rgba(255,255,255,.48);
+}
+.theme-coquette .brand-mark::after {
+  content: '୨୧';
+  position: absolute;
+  transform: translate(12px, -15px);
+  color: #fff4f7;
+  font-size: 13px;
+}
+.theme-coquette .brand strong,
+.theme-coquette .page-heading h1,
+.theme-coquette .panel-heading h2,
+.theme-coquette .note-card > strong,
+.theme-coquette .habit-card > strong {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+}
+.theme-coquette .page-heading h1 { font-size: 38px; }
+.theme-coquette .page-heading .eyebrow::before {
+  content: '♡';
+  color: var(--highlight);
+  margin-right: 8px;
+}
+.theme-coquette .page-heading .eyebrow::after {
+  content: '♡';
+  color: var(--highlight);
+  margin-left: 8px;
+}
+.theme-coquette .welcome-card {
+  background: linear-gradient(120deg, #8e526b 0%, #b97891 58%, #d59baa 100%);
+  border: 1px solid #d8a3b6;
+  border-radius: 25px;
+  box-shadow: 0 8px 24px rgba(133,76,99,.13), inset 0 0 0 4px rgba(255,250,252,.13);
+}
+.theme-coquette .welcome-card::after {
+  content: '୨୧  ♡  ୨୧';
+  position: absolute;
+  right: 28px;
+  top: 8px;
+  color: rgba(255,245,248,.58);
+  font: 500 29px 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: .1em;
+  pointer-events: none;
+}
+.theme-coquette .welcome-card h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 40px; }
+.theme-coquette .panel {
+  border: 1px solid #e6c4d0;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fffafd, #fbf0f4);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.8), 0 4px 13px rgba(143,85,108,.055);
+}
+.theme-coquette .panel::after {
+  content: '୨୧';
+  position: absolute;
+  top: 13px;
+  right: 17px;
+  color: rgba(177,106,135,.68);
+  font-size: 19px;
+  pointer-events: none;
+}
+.theme-coquette .panel-heading {
+  padding-right: 26px;
+  border-bottom: 1px solid rgba(201,133,161,.24);
+  padding-bottom: 10px;
+}
+.theme-coquette .stat-card {
+  border-radius: 18px;
+  border-top: 3px solid #d89cb1;
+  background: linear-gradient(145deg, #fffafd, #f9edf2);
+  box-shadow: 0 4px 12px rgba(143,85,108,.06);
+}
+.theme-coquette .note-card,
+.theme-coquette .habit-card,
+.theme-coquette .goal-card {
+  border: 1px solid #e8cbd5;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fffafd, #f8eaf0);
+}
+.theme-coquette .button-primary {
+  background: linear-gradient(135deg, #995b75, #bd8299);
+  box-shadow: 0 3px 9px rgba(146,86,109,.2);
+}
+.theme-coquette .button-secondary {
+  color: #814b62;
+  background: #f8e8ee;
+  border-color: #e8c6d2;
+}
+.theme-coquette .empty-mark { border-radius: 50%; background: #f7e4eb; }
+.theme-coquette .theme-preview-coquette::after { content: '୨୧'; color: #fff6f8; }
+
+/* DARK ACADEMIA — old-library texture, oxblood accents, antique brass */
+.theme-dark-academia .main-content {
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(139,83,99,.12), transparent 38%),
+    repeating-linear-gradient(135deg, rgba(232,214,219,.018) 0, rgba(232,214,219,.018) 1px, transparent 1px, transparent 7px);
+}
+.theme-dark-academia .brand-mark {
+  border-radius: 5px;
+  border: 1px solid #a77d58;
+  box-shadow: inset 0 0 0 2px rgba(224,162,176,.12);
+}
+.theme-dark-academia .brand strong,
+.theme-dark-academia .page-heading h1,
+.theme-dark-academia .panel-heading h2,
+.theme-dark-academia .note-card > strong,
+.theme-dark-academia .habit-card > strong {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+}
+.theme-dark-academia .page-heading .eyebrow::before,
+.theme-dark-academia .page-heading .eyebrow::after {
+  content: '❦';
+  color: var(--highlight);
+  margin: 0 8px;
+}
+.theme-dark-academia .welcome-card {
+  background: linear-gradient(120deg, #3a2832, #642f43 62%, #49313d);
+  border: 1px solid #8e5b69;
+  box-shadow: inset 0 0 0 4px rgba(224,162,176,.07);
+}
+.theme-dark-academia .welcome-card::after {
+  content: '❦  ✦  ❦';
+  position: absolute;
+  right: 22px;
+  top: 14px;
+  color: rgba(224,162,176,.4);
+  font: 500 28px 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: .18em;
+  pointer-events: none;
+}
+.theme-dark-academia .panel {
+  border-radius: 12px;
+  border-color: #604653;
+  box-shadow: inset 0 0 0 2px rgba(193,123,137,.08);
+}
+.theme-dark-academia .panel::after {
+  content: '❦';
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  color: rgba(224,162,176,.6);
+  font-size: 16px;
+  pointer-events: none;
+}
+.theme-dark-academia .panel-heading { padding-right: 24px; }
+.theme-dark-academia .stat-card {
+  border-radius: 10px;
+  border-top: 2px solid #a77d58;
+  background: linear-gradient(145deg, #30262e, #382b34);
+}
+.theme-dark-academia .note-card,
+.theme-dark-academia .habit-card,
+.theme-dark-academia .goal-card {
+  border-radius: 9px;
+  border-color: #684b57;
+  box-shadow: inset 0 0 0 1px rgba(224,162,176,.04);
+}
+.theme-dark-academia .theme-preview-dark-academia::after { content: '❦'; color: #efc5cd; }
+
+/* BOTANICAL — pressed leaves, natural curves, garden-green details */
+.theme-botanical {
+  --page: #edf2e8;
+  --surface: #fbfdf8;
+  --surface-soft: #f1f5ec;
+  --text: #34483a;
+  --muted: #687e6b;
+  --line: #ceddca;
+  --accent: #3c5944;
+  --accent-contrast: #f7fff5;
+  --highlight: #87a779;
+  --soft-accent: #e0ebdc;
+  --danger: #a85d59;
+}
+.theme-botanical .main-content {
+  background-color: var(--page);
+  background-image:
+    radial-gradient(ellipse at 92% 6%, rgba(137,167,121,.16), transparent 34%),
+    radial-gradient(ellipse at 2% 70%, rgba(137,167,121,.11), transparent 32%);
+}
+.theme-botanical .brand-mark {
+  border-radius: 14px 4px 14px 4px;
+  background: linear-gradient(145deg, #526f53, #91a982);
+}
+.theme-botanical .brand strong,
+.theme-botanical .page-heading h1,
+.theme-botanical .panel-heading h2,
+.theme-botanical .note-card > strong {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+}
+.theme-botanical .page-heading .eyebrow::before,
+.theme-botanical .page-heading .eyebrow::after {
+  content: '❧';
+  color: #6d916c;
+  margin: 0 8px;
+}
+.theme-botanical .welcome-card {
+  background: linear-gradient(120deg, #344d3b, #567554 68%, #778d65);
+  border: 1px solid #91a982;
+  box-shadow: inset 0 0 0 4px rgba(247,255,245,.08);
+}
+.theme-botanical .welcome-card::after {
+  content: '❧  ❀  ❧';
+  position: absolute;
+  right: 22px;
+  top: 14px;
+  color: rgba(218,235,207,.52);
+  font: 500 30px 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: .08em;
+  pointer-events: none;
+}
+.theme-botanical .panel {
+  border-radius: 19px 7px 19px 7px;
+  border-color: #ceddca;
+  background: linear-gradient(145deg, #fcfef9, #f2f7ed);
+  box-shadow: 0 5px 14px rgba(57,87,62,.055);
+}
+.theme-botanical .panel::after {
+  content: '❧';
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  color: rgba(102,139,99,.72);
+  font-size: 20px;
+  pointer-events: none;
+}
+.theme-botanical .panel-heading { padding-right: 25px; }
+.theme-botanical .stat-card {
+  border-radius: 15px 5px 15px 5px;
+  border-bottom: 3px solid #91a982;
+  background: linear-gradient(145deg, #fcfef9, #eff5e9);
+}
+.theme-botanical .note-card,
+.theme-botanical .habit-card,
+.theme-botanical .goal-card {
+  border-radius: 16px 5px 16px 5px;
+  background: linear-gradient(145deg, #fbfdf8, #edf4e8);
+  border-color: #d0dfcb;
+}
+.theme-botanical .button-primary {
+  background: linear-gradient(135deg, #3c5944, #648364);
+}
+.theme-botanical .theme-preview-botanical::after { content: '❧'; color: #f4fff1; }
+
+/* Shared ornament placement and accessible focus states */
+.theme-luxury .welcome-card,
+.theme-coquette .welcome-card,
+.theme-dark-academia .welcome-card,
+.theme-botanical .welcome-card {
+  position: relative;
+  isolation: isolate;
+}
+.theme-luxury .panel,
+.theme-coquette .panel,
+.theme-dark-academia .panel,
+.theme-botanical .panel {
+  position: relative;
+  overflow: hidden;
+}
+.theme-preview { position: relative; overflow: hidden; }
+.theme-preview::after {
+  position: absolute;
+  top: 7px;
+  right: 12px;
+  font-size: 31px;
+  line-height: 1;
+  opacity: .86;
+  pointer-events: none;
+}
+.theme-preview-luxury { box-shadow: inset 0 0 0 1px #d5c19c; }
+.theme-preview-coquette { box-shadow: inset 0 0 0 1px #e5b7c8; }
+.theme-preview-dark-academia { box-shadow: inset 0 0 0 1px #765060; }
+.theme-preview-botanical { box-shadow: inset 0 0 0 1px #b5c9a9; }
+.theme-luxury .theme-card,
+.theme-coquette .theme-card,
+.theme-dark-academia .theme-card,
+.theme-botanical .theme-card {
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.theme-luxury .theme-card:hover,
+.theme-coquette .theme-card:hover,
+.theme-dark-academia .theme-card:hover,
+.theme-botanical .theme-card:hover {
+  transform: translateY(-2px);
+}
+.theme-luxury button:focus-visible,
+.theme-coquette button:focus-visible,
+.theme-dark-academia button:focus-visible,
+.theme-botanical button:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .theme-coquette .page-heading h1 { font-size: 32px; }
+  .theme-coquette .welcome-card { border-radius: 20px; }
+  .theme-luxury .welcome-card::after,
+  .theme-coquette .welcome-card::after,
+  .theme-dark-academia .welcome-card::after,
+  .theme-botanical .welcome-card::after {
+    right: 10px;
+    top: 8px;
+    font-size: 19px;
+  }
 }
