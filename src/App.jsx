@@ -1113,6 +1113,20 @@ function App() {
       </aside>
 
       <main className="main-content">
+        <div className="theme-atmosphere" aria-hidden="true">
+          <span className="atmosphere-leaf leaf-one">❧</span>
+          <span className="atmosphere-leaf leaf-two">❦</span>
+          <span className="atmosphere-leaf leaf-three">❧</span>
+          <span className="atmosphere-leaf leaf-four">❀</span>
+          <span className="atmosphere-leaf leaf-five">❧</span>
+          <span className="atmosphere-leaf leaf-six">❦</span>
+          <span className="atmosphere-leaf leaf-seven">❧</span>
+          <span className="atmosphere-leaf leaf-eight">❀</span>
+          <span className="atmosphere-ornament ornament-one">୨୧</span>
+          <span className="atmosphere-ornament ornament-two">✧</span>
+          <span className="atmosphere-ornament ornament-three">❦</span>
+          <span className="atmosphere-ornament ornament-four">◇</span>
+        </div>
         <header className="topbar">
           <div className="breadcrumbs"><span>Meu espaço</span><span className="crumb-separator">/</span><strong>{currentNav.label}</strong></div>
           <div className="topbar-actions">
