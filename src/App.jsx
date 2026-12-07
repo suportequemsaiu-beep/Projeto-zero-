@@ -866,28 +866,26 @@ function App() {
 
   const renderHabits = () => (
     <>
-      <Panel title="Novo hábito" description="Crie uma rotina que deseja acompanhar.">
+      <Panel title="Nova rotina" description="Escolha algo pequeno que queira repetir." className="mobile-create-panel mobile-habit-compose">
         <form className="entry-form habit-form" onSubmit={addHabit}>
           <Field label="Hábito"><input name="title" placeholder="Ex.: Ler, caminhar, estudar..." required /></Field>
-          <Field label="Frequência">
-            <select name="frequency" value={habitFrequency} onChange={(event) => {
-              const nextFrequency = event.target.value;
-              setHabitFrequency(nextFrequency);
-              if (nextFrequency === 'Personalizada') {
-                setCustomCalendarMonth(customHabitDate.slice(0, 7));
-              }
-            }}>
-              <option value="Diário">Diário</option>
-              <option value="Semanal">Semanal</option>
-              <option value="Personalizada">Personalizada</option>
-            </select>
-          </Field>
+          <div className="habit-frequency-picker">
+            <strong>Quando acontece?</strong>
+            <div className="habit-frequency-options">
+              {['Diário','Semanal','Personalizada'].map((frequency) => (
+                <button type="button" key={frequency} className={habitFrequency === frequency ? 'selected' : ''} aria-pressed={habitFrequency === frequency} onClick={() => {
+                  setHabitFrequency(frequency);
+                  if (frequency === 'Personalizada') setCustomCalendarMonth(customHabitDate.slice(0, 7));
+                }}>{frequency}</button>
+              ))}
+            </div>
+            <input type="hidden" name="frequency" value={habitFrequency} />
+          </div>
           {habitFrequency !== 'Personalizada' && (
             <Field label="Horário">
               <input type="time" value={habitTime} onChange={(event) => setHabitTime(event.target.value)} required />
             </Field>
           )}
-          <FormButton />
           {habitFrequency === 'Semanal' && (
             <div className="habit-custom-days">
               <strong>Quais dias da semana?</strong>
@@ -987,9 +985,10 @@ function App() {
               ) : <small className="habit-date-empty">Nenhuma data e horário adicionados ainda.</small>}
             </div>
           )}
+          <FormButton>Adicionar hábito</FormButton>
         </form>
       </Panel>
-      <Panel title="Seus hábitos" description="Marque quando concluir. O registro pode ser desfeito.">
+      <Panel title="Suas rotinas" description="Marque quando concluir. O registro pode ser desfeito.">
         {data.habits.length === 0 ? <EmptyState title="Comece com um hábito" message="Adicione uma rotina para acompanhar sua regularidade." /> : (
           <div className="habit-grid">
             {data.habits.map((habit) => {
@@ -1074,14 +1073,14 @@ function App() {
 
   const renderGoals = () => (
     <>
-      <Panel title="Nova meta" description="Defina algo que deseja alcançar.">
+      <Panel title="Novo objetivo" description="Transforme uma intenção em um próximo passo." className="mobile-create-panel mobile-goal-compose">
         <form className="entry-form" onSubmit={addGoal}>
-          <Field label="Meta"><input name="title" placeholder="Ex.: Concluir um curso..." required /></Field>
-          <Field label="Data desejada"><input name="targetDate" type="date" /></Field>
-          <FormButton />
+          <Field label="O que você quer alcançar?"><input name="title" placeholder="Ex.: Concluir um curso..." required /></Field>
+          <Field label="Data desejada (opcional)"><input name="targetDate" type="date" /></Field>
+          <FormButton>Guardar objetivo</FormButton>
         </form>
       </Panel>
-      <Panel title="Suas metas" description="Atualize o progresso conforme avançar.">
+      <Panel title="Seus objetivos" description="Acompanhe cada conquista no seu ritmo." className="mobile-goal-list">
         {data.goals.length === 0 ? <EmptyState title="Nenhuma meta por enquanto" message="Adicione uma meta e acompanhe seu progresso." /> : (
           <div className="goal-list">
             {data.goals.map((goal) => (
@@ -1101,14 +1100,14 @@ function App() {
     const editing = data.notes.find((note) => note.id === editingNoteId);
     return (
       <>
-        <Panel title={editing ? 'Editar anotação' : 'Nova anotação'} description="Guarde ideias, informações e lembretes.">
+        <Panel title={editing ? 'Editar página' : 'Nova página'} description="Um espaço livre para suas ideias e lembretes." className="mobile-create-panel mobile-note-compose">
           <form key={editing?.id || 'new-note'} className="note-form" onSubmit={saveNote}>
-            <Field label="Título"><input name="title" defaultValue={editing?.title || ''} placeholder="Título da anotação" /></Field>
-            <Field label="Conteúdo"><textarea name="body" rows="5" defaultValue={editing?.body || ''} placeholder="Escreva aqui..." /></Field>
-            <div className="form-actions"><FormButton>{editing ? 'Salvar alterações' : 'Salvar anotação'}</FormButton>{editing && <button type="button" className="button button-secondary" onClick={() => setEditingNoteId(null)}>Cancelar</button>}</div>
+            <Field label="Título da página"><input name="title" defaultValue={editing?.title || ''} placeholder="Dê um nome para esta ideia..." /></Field>
+            <Field label="Escreva livremente"><textarea name="body" rows="6" defaultValue={editing?.body || ''} placeholder="Comece a escrever..." /></Field>
+            <div className="form-actions"><FormButton>{editing ? 'Salvar página' : 'Guardar anotação'}</FormButton>{editing && <button type="button" className="button button-secondary" onClick={() => setEditingNoteId(null)}>Cancelar</button>}</div>
           </form>
         </Panel>
-        <Panel title="Suas anotações" description={data.notes.length + ' salvas'}>
+        <Panel title="Seu caderno" description={data.notes.length + ' páginas guardadas'} className="mobile-notes-list">
           <div className="search-field"><span>⌕</span><input value={noteSearch} onChange={(event) => setNoteSearch(event.target.value)} placeholder="Buscar nas anotações..." /></div>
           {filteredNotes.length === 0 ? <EmptyState title="Nenhuma anotação encontrada" message="Crie uma anotação ou tente outra busca." /> : (
             <div className="notes-grid">
