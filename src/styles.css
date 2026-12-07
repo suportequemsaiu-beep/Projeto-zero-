@@ -2412,3 +2412,33 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media (prefers-reduced-motion:reduce) {
   .finance-category-medallion { transition:none; }
 }
+
+
+/* Final ornament scale and contrast refinement for finance mobile. */
+.theme-coquette .finance-kind-choice.selected {
+  background:linear-gradient(125deg,#87465f,#9b5572);
+}
+.theme-botanical .finance-entry-panel::before { border-color:rgba(101,139,91,.42); }
+.theme-coquette .finance-entry-panel::before { border-color:rgba(188,120,147,.5); }
+.theme-luxury .finance-entry-panel::before { border-color:rgba(165,130,70,.48); }
+.theme-dark-academia .finance-entry-panel::before { border-color:rgba(203,164,122,.42); }
+.finance-entry-engraving-top { width:108px; height:84px; opacity:.23; }
+.finance-entry-engraving-bottom { width:92px; height:70px; opacity:.2; }
+.finance-entry-panel .panel-engraving { width:124px; height:94px; opacity:.26; }
+.theme-botanical .finance-entry-engraving { opacity:.24; }
+.theme-coquette .finance-entry-engraving { opacity:.25; }
+.theme-luxury .finance-entry-engraving { opacity:.24; }
+.theme-dark-academia .finance-entry-engraving { opacity:.23; }
+
+@media (max-width:460px) {
+  .finance-entry-engraving-top { top:70px; right:1px; width:62px; height:48px; opacity:.22; }
+  .finance-entry-engraving-bottom { bottom:24px; left:1px; width:56px; height:43px; opacity:.18; }
+  .finance-entry-panel .panel-engraving { width:66px; height:50px; right:2px; bottom:4px; opacity:.2; }
+  .finance-entry-flourish .theme-motif { width:40px; height:30px; flex-basis:40px; }
+}
+@media (max-width:350px) {
+  .finance-entry-engraving-top { width:48px; height:38px; opacity:.2; }
+  .finance-entry-engraving-bottom { width:44px; height:34px; opacity:.16; }
+  .finance-entry-panel .panel-engraving { width:52px; height:40px; opacity:.17; }
+  .finance-entry-flourish .theme-motif { width:34px; height:26px; flex-basis:34px; }
+}
