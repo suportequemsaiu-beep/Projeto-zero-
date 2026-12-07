@@ -906,3 +906,137 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     font-size: 19px;
   }
 }
+
+
+/* =========================================================
+   ACCESSIBILITY PASS — readable text in every visual theme
+   Text and icon colors are intentionally separate from
+   decorative accent colors so ornament never replaces legibility.
+   ========================================================= */
+.app-shell {
+  --placeholder: var(--muted);
+  --highlight-ink: var(--accent);
+  --hero-copy: #fffdf8;
+  --hero-detail: #f7e6bf;
+  --positive: #3d6847;
+  --negative: #a24a43;
+}
+.theme-luxury {
+  --muted: #746e63;
+  --placeholder: #746e63;
+  --highlight-ink: #795826;
+  --hero-copy: #fffdf8;
+  --hero-detail: #f7e6bf;
+  --positive: #3d6847;
+  --negative: #a24a43;
+}
+.theme-coquette {
+  --muted: #805968;
+  --placeholder: #805968;
+  --accent: #874a62;
+  --highlight-ink: #94576d;
+  --hero-copy: #fffafd;
+  --hero-detail: #fff5f7;
+  --positive: #276542;
+  --negative: #983d58;
+}
+.theme-dark-academia {
+  --muted: #c7b7bf;
+  --placeholder: #c7b7bf;
+  --highlight-ink: #e0a2b0;
+  --hero-copy: #fff4f6;
+  --hero-detail: #f6cbd3;
+  --positive: #a7d4ad;
+  --negative: #ff9da5;
+}
+.theme-botanical {
+  --muted: #566e59;
+  --placeholder: #566e59;
+  --highlight-ink: #4f704d;
+  --hero-copy: #ffffff;
+  --hero-detail: #e3efdc;
+  --positive: #3e6c48;
+  --negative: #a34d45;
+}
+
+/* Shared small text and controls */
+.field input::placeholder,
+.field textarea::placeholder,
+.search-field input::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+.icon-button { color: var(--muted); }
+.icon-button:hover { color: var(--danger); }
+.check-button { border-color: var(--muted); }
+.priority-high { color: #805a2c; background: #f4eddf; }
+.priority-low { color: #46634a; background: #eaf0e7; }
+.positive, .income-symbol { color: var(--positive) !important; }
+.negative, .expense-symbol { color: var(--negative) !important; }
+.welcome-card .eyebrow,
+.welcome-card p {
+  color: var(--hero-copy);
+  opacity: 1;
+}
+.welcome-date,
+.art-leaf {
+  color: var(--hero-detail);
+}
+.finance-balance-card span,
+.finance-balance-card > p {
+  color: #ffffff;
+  opacity: 1;
+}
+.empty-mark,
+.habit-symbol {
+  color: var(--highlight-ink);
+}
+.app-shell .panel::after {
+  color: var(--highlight-ink);
+}
+.theme-luxury .page-heading .eyebrow::before,
+.theme-luxury .page-heading .eyebrow::after,
+.theme-coquette .page-heading .eyebrow::before,
+.theme-coquette .page-heading .eyebrow::after,
+.theme-botanical .page-heading .eyebrow::before,
+.theme-botanical .page-heading .eyebrow::after {
+  color: var(--highlight-ink);
+}
+.theme-dark-academia .positive,
+.theme-dark-academia .income-symbol { color: var(--positive) !important; }
+.theme-dark-academia .negative,
+.theme-dark-academia .expense-symbol { color: var(--negative) !important; }
+
+/* Coquette: deeper rose surfaces keep white labels clear */
+.theme-coquette .welcome-card {
+  background: linear-gradient(120deg, #84465e 0%, #91516b 58%, #985a70 100%);
+}
+.theme-coquette .button-primary {
+  background: linear-gradient(135deg, #874a62, #99566f);
+}
+.theme-coquette .brand-mark {
+  background: linear-gradient(145deg, #a85f7a, #874961);
+}
+.theme-coquette .brand-mark::after { color: #ffffff; }
+.theme-coquette .welcome-card .eyebrow { color: #fffafd; }
+.theme-coquette .welcome-card p { color: #fffafd; }
+.theme-coquette .welcome-date { color: #fff5f7; }
+.theme-coquette .panel::after { color: var(--highlight-ink); }
+
+/* Botanical: darker green banner and CTA keep their light labels readable */
+.theme-botanical .welcome-card {
+  background: linear-gradient(120deg, #2f4938 0%, #3e5d43 68%, #4e6b50 100%);
+}
+.theme-botanical .button-primary {
+  background: linear-gradient(135deg, #3c5944, #4e6b50);
+}
+.theme-botanical .welcome-card .eyebrow,
+.theme-botanical .welcome-card p { color: #ffffff; }
+.theme-botanical .welcome-date { color: #e3efdc; }
+.theme-botanical .panel::after { color: var(--highlight-ink); }
+
+/* Luxury uses deep ink-gold for readable flourishes on paper */
+.theme-luxury .panel::after { color: var(--highlight-ink); }
+
+/* Academia's soft accent remains ornamental; functional text uses the lighter ink */
+.theme-dark-academia .panel::after { color: var(--highlight-ink); }
