@@ -7395,3 +7395,18 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     padding-bottom:calc(116px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* Radial wheel: lift the two outer shortcuts above the main dock and
+   bring them inward so the four options read as one balanced arc. */
+@media (max-width:760px) {
+  .mobile-radial-item.radial-overview {
+    left:20px !important;
+    right:auto !important;
+    bottom:40px !important;
+  }
+  .mobile-radial-item.radial-appearance {
+    left:auto !important;
+    right:20px !important;
+    bottom:40px !important;
+  }
+}
