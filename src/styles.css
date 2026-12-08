@@ -7396,17 +7396,49 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   }
 }
 
-/* Radial wheel: keep the outer shortcuts only slightly above the dock,
-   with both sides aligned on the same lower arc. */
+/* Radial wheel: compact arc centered over the More launcher.
+   Its endpoints align with the outer shortcut circles, not the full dock. */
 @media (max-width:760px) {
-  .mobile-radial-item.radial-overview {
-    left:20px !important;
+  .mobile-radial-menu {
+    width:140px !important;
+    height:116px !important;
+    left:50% !important;
+    bottom:calc(66px + env(safe-area-inset-bottom)) !important;
+    transform:translateX(-50%) !important;
+  }
+  .mobile-radial-menu::before {
+    left:50% !important;
     right:auto !important;
-    bottom:16px !important;
+    bottom:40px !important;
+    width:140px !important;
+    height:70px !important;
+    border:1px solid color-mix(in srgb,var(--highlight) 62%,var(--line)) !important;
+    border-bottom:0 !important;
+    border-radius:140px 140px 0 0 !important;
+    transform:translateX(-50%) scale(.9) !important;
+    transform-origin:bottom center !important;
+  }
+  .mobile-radial-menu.is-open::before {
+    transform:translateX(-50%) scale(1) !important;
+  }
+  .mobile-radial-item.radial-overview {
+    left:0 !important;
+    right:auto !important;
+    bottom:0 !important;
+  }
+  .mobile-radial-item.radial-notes {
+    left:calc(25% - 33px) !important;
+    right:auto !important;
+    bottom:20px !important;
+  }
+  .mobile-radial-item.radial-finance {
+    left:calc(75% - 33px) !important;
+    right:auto !important;
+    bottom:20px !important;
   }
   .mobile-radial-item.radial-appearance {
     left:auto !important;
-    right:20px !important;
-    bottom:16px !important;
+    right:0 !important;
+    bottom:0 !important;
   }
 }
