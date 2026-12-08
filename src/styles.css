@@ -7326,11 +7326,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     padding:6px 8px;
     border:1px solid color-mix(in srgb,var(--line) 58%,transparent);
     border-radius:32px;
-    background:color-mix(in srgb,var(--surface) 88%,transparent);
+    background:color-mix(in srgb,var(--surface) 76%,transparent);
     box-shadow:0 8px 26px color-mix(in srgb,var(--text) 14%,transparent),
       inset 0 1px 0 color-mix(in srgb,#fff 58%,transparent);
-    backdrop-filter:blur(22px) saturate(1.2);
-    -webkit-backdrop-filter:blur(22px) saturate(1.2);
+    backdrop-filter:blur(18px) saturate(1.18);
+    -webkit-backdrop-filter:blur(18px) saturate(1.18);
   }
   .mobile-designed-screen .mobile-app-bottom-nav > button {
     width:100%;
@@ -7385,11 +7385,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     border:1px solid color-mix(in srgb,var(--line) 58%,transparent) !important;
     border-top:1px solid color-mix(in srgb,var(--line) 58%,transparent) !important;
     border-radius:999px !important;
-    background:color-mix(in srgb,var(--surface) 88%,transparent) !important;
+    background:color-mix(in srgb,var(--surface) 76%,transparent) !important;
     box-shadow:0 8px 26px color-mix(in srgb,var(--text) 14%,transparent),
       inset 0 1px 0 color-mix(in srgb,#fff 58%,transparent) !important;
-    backdrop-filter:blur(22px) saturate(1.2) !important;
-    -webkit-backdrop-filter:blur(22px) saturate(1.2) !important;
+    backdrop-filter:blur(18px) saturate(1.18) !important;
+    -webkit-backdrop-filter:blur(18px) saturate(1.18) !important;
   }
   .app-shell.mobile-designed-screen .page-content {
     padding-bottom:calc(116px + env(safe-area-inset-bottom)) !important;
