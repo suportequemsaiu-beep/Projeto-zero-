@@ -8175,3 +8175,339 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .mobile-designed-screen.theme-ocean-atelier .football-stands { opacity:.48; }
   .mobile-designed-screen.theme-ocean-atelier .football-crowd { opacity:.55; }
 }
+
+
+/* =========================================================
+   FOREGROUND ORNAMENT PASS — framed controls and tabs.
+   The scenery remains behind the interface; these details
+   belong to the cards, tabs, buttons and navigation itself.
+   ========================================================= */
+.app-shell.theme-luxury {
+  --theme-edge-color:#b28d54;
+  --theme-ornament:"◇";
+  --theme-tab-mark:"✧";
+}
+.app-shell.theme-coquette {
+  --theme-edge-color:#c985a1;
+  --theme-ornament:"♡";
+  --theme-tab-mark:"୨୧";
+}
+.app-shell.theme-dark-academia {
+  --theme-edge-color:#c49a72;
+  --theme-ornament:"❦";
+  --theme-tab-mark:"✦";
+}
+.app-shell.theme-botanical {
+  --theme-edge-color:#78966c;
+  --theme-ornament:"❧";
+  --theme-tab-mark:"❀";
+}
+.app-shell.theme-celestial {
+  --theme-edge-color:#c4a7ed;
+  --theme-ornament:"☾";
+  --theme-tab-mark:"✦";
+}
+.app-shell.theme-mediterranean {
+  --theme-edge-color:#2356a2;
+  --theme-ornament:"❖";
+  --theme-tab-mark:"✺";
+}
+.app-shell.theme-retro-70s {
+  --theme-edge-color:#b94f2c;
+  --theme-ornament:"✿";
+  --theme-tab-mark:"☼";
+}
+.app-shell.theme-y2k-chrome-pop {
+  --theme-edge-color:#51bfd0;
+  --theme-ornament:"✦";
+  --theme-tab-mark:"✧";
+}
+.app-shell.theme-enchanted-forest {
+  --theme-edge-color:#c4a36b;
+  --theme-ornament:"☾";
+  --theme-tab-mark:"✧";
+}
+.app-shell.theme-scandinavian-folk {
+  --theme-edge-color:#b94f42;
+  --theme-ornament:"❀";
+  --theme-tab-mark:"◆";
+}
+.app-shell.theme-pixel-quest {
+  --theme-edge-color:#8bdf82;
+  --theme-ornament:"▦";
+  --theme-tab-mark:"✚";
+}
+.app-shell.theme-art-deco {
+  --theme-edge-color:#d4b66e;
+  --theme-ornament:"◇";
+  --theme-tab-mark:"║";
+}
+.app-shell.theme-ocean-atelier {
+  --theme-edge-color:#c05237;
+  --theme-ornament:"⚽";
+  --theme-tab-mark:"★";
+}
+.app-shell.theme-dark-fairytale {
+  --theme-edge-color:#c7a8ce;
+  --theme-ornament:"☽";
+  --theme-tab-mark:"✧";
+}
+.app-shell.theme-paper-collage {
+  --theme-edge-color:#b96549;
+  --theme-ornament:"✂";
+  --theme-tab-mark:"▧";
+}
+.app-shell.theme-marine-life {
+  --theme-edge-color:#16838a;
+  --theme-ornament:"❧";
+  --theme-tab-mark:"≈";
+}
+
+/* Card frames: a fine inner rule makes the foreground feel finished. */
+.app-shell .panel {
+  outline:1px solid color-mix(in srgb,var(--theme-edge-color) 42%,transparent);
+  outline-offset:-5px;
+}
+.app-shell .panel-heading {
+  border-bottom:1px solid color-mix(in srgb,var(--theme-edge-color) 34%,transparent);
+  padding-bottom:12px;
+}
+.app-shell .panel-heading-title h2::after {
+  content:var(--theme-ornament);
+  display:inline-block;
+  margin-left:.48em;
+  color:var(--theme-edge-color);
+  font-family:Georgia,serif;
+  font-size:.82em;
+  font-weight:400;
+  opacity:.84;
+  vertical-align:middle;
+}
+.app-shell .panel-title-motif {
+  filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--theme-edge-color) 18%,transparent));
+}
+.app-shell .panel-engraving { opacity:.2; }
+
+/* Small front-facing frames on counters and content cards. */
+.app-shell .stat-card,
+.app-shell .habit-card,
+.app-shell .goal-card,
+.app-shell .note-card,
+.app-shell .task-card {
+  border-top:2px solid color-mix(in srgb,var(--theme-edge-color) 72%,var(--line)) !important;
+}
+.app-shell .stat-card {
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--theme-edge-color) 16%,transparent),
+    0 7px 18px color-mix(in srgb,var(--text) 7%,transparent) !important;
+}
+.app-shell .task-row,
+.app-shell .event-row,
+.app-shell .transaction-row {
+  border-left:2px solid color-mix(in srgb,var(--theme-edge-color) 72%,transparent);
+  padding-left:9px;
+}
+.app-shell .icon-button,
+.app-shell .check-button {
+  border-color:color-mix(in srgb,var(--theme-edge-color) 62%,var(--line));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+}
+
+/* The page's interactive date and choice tabs get tiny theme signatures. */
+.app-shell .agenda-date-rail button {
+  position:relative;
+  overflow:hidden;
+  border:1.5px solid color-mix(in srgb,var(--theme-edge-color) 48%,var(--line));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 5px color-mix(in srgb,var(--text) 5%,transparent);
+}
+.app-shell .agenda-date-rail button::after {
+  content:var(--theme-tab-mark);
+  position:absolute;
+  top:3px;
+  right:5px;
+  color:var(--theme-edge-color);
+  font:700 8px/1 Georgia,serif;
+  opacity:.62;
+  pointer-events:none;
+}
+.app-shell .agenda-date-rail button.selected {
+  border:2px solid var(--theme-edge-color);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.23),0 4px 10px color-mix(in srgb,var(--theme-edge-color) 20%,transparent);
+}
+.app-shell .agenda-date-rail button.selected::after { color:var(--accent-contrast); opacity:.9; }
+.app-shell .task-choice-chip,
+.app-shell .habit-frequency-options button,
+.app-shell .habit-day-option {
+  border:1.5px solid color-mix(in srgb,var(--theme-edge-color) 48%,var(--line));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
+}
+.app-shell .task-choice-chip.selected,
+.app-shell .habit-frequency-options button.selected,
+.app-shell .habit-day-option.selected {
+  border:1.5px solid var(--theme-edge-color);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--theme-edge-color) 55%,transparent),
+    0 3px 8px color-mix(in srgb,var(--theme-edge-color) 13%,transparent);
+}
+.app-shell .task-choice-chip.selected::after,
+.app-shell .habit-frequency-options button.selected::after {
+  content:var(--theme-tab-mark);
+  display:inline-block;
+  margin-left:5px;
+  font:700 8px/1 Georgia,serif;
+  opacity:.88;
+}
+
+/* Finance choices: framed medallions and a colored edge on the selected card. */
+.app-shell .finance-kind-choice {
+  position:relative;
+  overflow:hidden;
+  border:1.5px solid color-mix(in srgb,var(--theme-edge-color) 45%,var(--line));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
+}
+.app-shell .finance-kind-choice::before {
+  content:"";
+  position:absolute;
+  inset:9px auto 9px 0;
+  width:3px;
+  border-radius:0 99px 99px 0;
+  background:var(--theme-edge-color);
+  opacity:.72;
+}
+.app-shell .finance-kind-choice.selected {
+  border-color:var(--theme-edge-color);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--theme-edge-color) 65%,transparent),
+    0 5px 12px color-mix(in srgb,var(--theme-edge-color) 16%,transparent);
+}
+.app-shell .finance-category-chip {
+  position:relative;
+  border:1.5px solid color-mix(in srgb,var(--theme-edge-color) 42%,var(--line));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42);
+}
+.app-shell .finance-category-chip.selected {
+  border:2px solid var(--theme-edge-color);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--theme-edge-color) 45%,transparent),
+    0 3px 9px color-mix(in srgb,var(--theme-edge-color) 14%,transparent);
+}
+.app-shell .finance-category-chip.selected::after {
+  content:var(--theme-tab-mark);
+  position:absolute;
+  top:4px;
+  right:6px;
+  color:var(--theme-edge-color);
+  font:700 9px/1 Georgia,serif;
+}
+
+/* Inputs and action buttons receive a visible, but restrained, crafted edge. */
+.app-shell .field input,
+.app-shell .field select,
+.app-shell .field textarea,
+.app-shell .search-field input {
+  border:1.5px solid color-mix(in srgb,var(--theme-edge-color) 37%,var(--line));
+  box-shadow:inset 0 1px 2px color-mix(in srgb,var(--text) 4%,transparent);
+}
+.app-shell .field input:focus,
+.app-shell .field select:focus,
+.app-shell .field textarea:focus,
+.app-shell .search-field input:focus {
+  border-color:var(--theme-edge-color);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--theme-edge-color) 17%,transparent),
+    inset 0 1px 2px color-mix(in srgb,var(--text) 4%,transparent);
+}
+.app-shell .button-primary,
+.app-shell .finance-submit,
+.app-shell .install-top-button {
+  border:1px solid color-mix(in srgb,var(--theme-edge-color) 75%,var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 3px 8px color-mix(in srgb,var(--text) 9%,transparent);
+}
+.app-shell .button-secondary {
+  border:1.5px solid color-mix(in srgb,var(--theme-edge-color) 43%,var(--line));
+}
+.app-shell .theme-card {
+  border:1.5px solid color-mix(in srgb,var(--theme-edge-color) 42%,var(--line));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.48);
+}
+.app-shell .theme-card.selected {
+  border:2px solid var(--theme-edge-color);
+  outline:2px solid color-mix(in srgb,var(--theme-edge-color) 20%,transparent);
+  outline-offset:2px;
+}
+
+/* Selected navigation becomes a miniature themed tab, not just a color fill. */
+.app-shell .nav-item.active {
+  border-left:3px solid var(--theme-edge-color);
+  background:
+    linear-gradient(90deg,color-mix(in srgb,var(--theme-edge-color) 13%,transparent),transparent 78%),
+    var(--soft-accent);
+  padding-left:10px;
+}
+.app-shell .nav-item.active::after {
+  content:var(--theme-tab-mark);
+  color:var(--theme-edge-color);
+  font:700 13px/1 Georgia,serif;
+}
+.app-shell .mobile-menu-drawer {
+  border:1.5px solid var(--theme-edge-color);
+  box-shadow:0 14px 36px color-mix(in srgb,var(--text) 16%,transparent),
+    inset 0 0 0 3px color-mix(in srgb,var(--theme-edge-color) 9%,transparent);
+}
+.app-shell .mobile-menu-title {
+  border-bottom:1px solid color-mix(in srgb,var(--theme-edge-color) 45%,var(--line));
+}
+.app-shell .mobile-menu-drawer > button.active {
+  border:1px solid color-mix(in srgb,var(--theme-edge-color) 62%,var(--line));
+  box-shadow:inset 3px 0 0 var(--theme-edge-color);
+}
+.app-shell .mobile-menu-drawer > button.active::after {
+  content:var(--theme-tab-mark);
+  margin-left:auto;
+  color:var(--theme-edge-color);
+  font:700 11px/1 Georgia,serif;
+}
+.app-shell .mobile-menu-drawer > button.active .mobile-menu-arrow { display:none; }
+
+/* A small emblem on the mobile dock visually connects it to the theme. */
+@media (max-width:760px) {
+  .app-shell .mobile-app-bottom-nav {
+    border:1.5px solid color-mix(in srgb,var(--theme-edge-color) 58%,var(--line)) !important;
+    box-shadow:0 8px 26px color-mix(in srgb,var(--text) 14%,transparent),
+      inset 0 0 0 2px color-mix(in srgb,var(--theme-edge-color) 12%,transparent),
+      inset 0 1px 0 rgba(255,255,255,.58) !important;
+  }
+  .app-shell .mobile-app-bottom-nav::before {
+    content:var(--theme-tab-mark);
+    position:absolute;
+    z-index:2;
+    top:-8px;
+    right:22px;
+    min-width:18px;
+    height:16px;
+    display:grid;
+    place-items:center;
+    padding:0 4px;
+    border:1px solid color-mix(in srgb,var(--theme-edge-color) 52%,var(--line));
+    border-radius:99px;
+    background:var(--surface);
+    color:var(--theme-edge-color);
+    font:700 9px/1 Georgia,serif;
+    box-shadow:0 2px 5px color-mix(in srgb,var(--text) 9%,transparent);
+    pointer-events:none;
+  }
+  .app-shell .mobile-app-bottom-nav > button.active {
+    outline:1px solid color-mix(in srgb,var(--theme-edge-color) 54%,transparent);
+    outline-offset:-2px;
+  }
+  .app-shell .mobile-radial-item {
+    border:1.5px solid color-mix(in srgb,var(--theme-edge-color) 55%,var(--line)) !important;
+    box-shadow:0 4px 12px color-mix(in srgb,var(--text) 12%,transparent),
+      inset 0 1px 0 rgba(255,255,255,.52) !important;
+  }
+  .app-shell .panel-engraving { opacity:.16; }
+  .app-shell .panel-heading-title h2::after { font-size:.76em; }
+  .app-shell .agenda-date-rail button::after { top:3px; right:4px; font-size:7px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-shell .nav-item,
+  .app-shell .button,
+  .app-shell .agenda-date-rail button,
+  .app-shell .task-choice-chip,
+  .app-shell .finance-category-chip { transition:none !important; }
+}
