@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 const STORAGE_KEY = 'projeto-zero:personal-beta:v1';
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = toLocalIsoDate(new Date());
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Visão geral', icon: '⌂' },
@@ -33,7 +33,8 @@ const THEMES = [
   { id: 'ocean-atelier', name: 'Football Club', note: 'Gramado, estádio iluminado e identidade de dia de jogo', swatches: ['#153d2b', '#b8d65b', '#f2efe1'] },
   { id: 'dark-fairytale', name: 'Dark Fairytale', note: 'Contos góticos, mariposas e espinhos', swatches: ['#241d2e', '#864d69', '#c8b7d7'] },
   { id: 'paper-collage', name: 'Paper Collage', note: 'Scrapbook, recortes, fitas e carimbos', swatches: ['#efe1c9', '#bd7857', '#405c62'] },
-  { id: 'marine-life', name: 'Marine Life', note: 'Animais marinhos e vida subaquática ilustrada', swatches: ['#c9e5e1', '#16838a', '#ec9277'] }
+  { id: 'marine-life', name: 'Marine Life', note: 'Animais marinhos e vida subaquática ilustrada', swatches: ['#c9e5e1', '#16838a', '#ec9277'] },
+  { id: 'vintage-stationery', name: 'Vintage Stationery', note: 'Cartas, selos, tinta e papel de correspondência', swatches: ['#f1e7d5', '#a4544c', '#33465b'] }
 ];
 
 const INITIAL_DATA = {
@@ -357,6 +358,17 @@ function ThemeMotif({ className = '' }) {
         <path d="M64 58V80M56 80H72"/>
         <circle cx="16" cy="22" r="4"/><circle cx="108" cy="29" r="3"/><circle cx="101" cy="16" r="1.5"/>
       </g>
+      <g className="motif-vintage-stationery" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 24L67 8L109 24V75L67 90L19 75Z"/>
+        <path d="M19 24L67 55L109 24M67 55V90"/>
+        <path d="M35 36L51 46M35 47L48 55M83 39L96 31" strokeDasharray="2 3"/>
+        <path d="M73 14L91 20L85 38L67 32Z"/>
+        <path d="M76 20L84 23L81 31L73 28Z"/>
+        <path d="M10 78C26 70 40 74 52 84M76 10C84 2 96 2 104 8"/>
+        <path d="M58 72C72 60 82 63 92 72C81 80 69 81 58 72Z"/>
+        <path d="M65 72L88 72"/>
+        <circle cx="18" cy="13" r="2.5"/><circle cx="116" cy="82" r="2.5"/>
+      </g>
       </g>
     </svg>
   );
@@ -631,6 +643,7 @@ function App() {
   const [financeCategory, setFinanceCategory] = useState('');
   const [financeCustomCategory, setFinanceCustomCategory] = useState('');
   const [noteSearch, setNoteSearch] = useState('');
+  const [diarySearch, setDiarySearch] = useState('');
   const [editingNoteId, setEditingNoteId] = useState(null);
   const [notebookMode, setNotebookMode] = useState('diary');
   const [diaryDate, setDiaryDate] = useState(TODAY);
@@ -773,6 +786,54 @@ function App() {
         }
       : notebook
     ));
+  };
+
+  const updateNotebook = (notebookId, changes) => {
+    updateList('notebooks', (items) => items.map((notebook) => notebook.id === notebookId ? { ...notebook, ...changes, updatedAt: new Date().toISOString() } : notebook));
+  };
+
+  const deleteNotebook = (notebookId) => {
+    const notebook = data.notebooks.find((item) => item.id === notebookId);
+    if (!notebook || !window.confirm('Excluir o caderno “' + notebook.title + '” e todas as páginas dele?')) return;
+    const remaining = data.notebooks.filter((item) => item.id !== notebookId);
+    updateList('notebooks', remaining);
+    if (selectedNotebookId === notebookId) {
+      setSelectedNotebookId(remaining[0]?.id || null);
+      setSelectedNotebookPageId(remaining[0]?.pages?.[0]?.id || null);
+    }
+  };
+
+  const deleteNotebookPage = (notebookId, pageId) => {
+    const notebook = data.notebooks.find((item) => item.id === notebookId);
+    if (!notebook || (notebook.pages || []).length <= 1) {
+      alert('Cada caderno precisa manter pelo menos uma página. Para remover a última, exclua o caderno.');
+      return;
+    }
+    if (!window.confirm('Excluir esta página e todo o conteúdo dela?')) return;
+    const pages = (notebook.pages || []).filter((page) => page.id !== pageId);
+    updateList('notebooks', (items) => items.map((item) => item.id === notebookId ? { ...item, pages } : item));
+    if (selectedNotebookPageId === pageId) setSelectedNotebookPageId(pages[0]?.id || null);
+  };
+
+  const moveNotebookPage = (notebookId, pageId, offset) => {
+    updateList('notebooks', (items) => items.map((notebook) => {
+      if (notebook.id !== notebookId) return notebook;
+      const pages = [...(notebook.pages || [])];
+      const index = pages.findIndex((page) => page.id === pageId);
+      const target = index + offset;
+      if (index < 0 || target < 0 || target >= pages.length) return notebook;
+      [pages[index], pages[target]] = [pages[target], pages[index]];
+      return { ...notebook, pages };
+    }));
+  };
+
+  const openDiaryForDate = (date) => {
+    setDiaryDate(date);
+    setSelectedDate(date);
+    setNotebookMode('diary');
+    setActiveView('notes');
+    setMobileMenuOpen(false);
+    setMobileRadialOpen(false);
   };
 
   const addTask = (event) => {
@@ -1137,11 +1198,18 @@ function App() {
           <button type="button" onClick={() => moveAgendaWeek(1)} aria-label="Próxima semana">›</button>
         </div>
         <div className="agenda-date-rail" aria-label="Escolher dia da agenda">
-          {agendaDays.map((day) => (
-            <button type="button" key={day.iso} className={selectedDate === day.iso ? 'selected' : ''} aria-pressed={selectedDate === day.iso} onClick={() => setSelectedDate(day.iso)}>
-              <small>{day.weekday}</small><strong>{day.day}</strong>
-            </button>
-          ))}
+          {agendaDays.map((day) => {
+            const hasDiary = data.diaryEntries.some((entry) => entry.date === day.iso);
+            return (
+              <button type="button" key={day.iso} className={(selectedDate === day.iso ? 'selected' : '') + (hasDiary ? ' has-diary' : '')} aria-pressed={selectedDate === day.iso} aria-label={day.weekday + ' ' + day.day + (hasDiary ? ', com registro no diário' : '')} onClick={() => setSelectedDate(day.iso)}>
+                <small>{day.weekday}</small><strong>{day.day}</strong>{hasDiary && <span className="agenda-diary-dot" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+        <div className="agenda-diary-bridge">
+          <div><strong>{data.diaryEntries.some((entry) => entry.date === selectedDate) ? 'Você já tem um registro neste dia' : 'Guarde uma lembrança deste dia'}</strong><span>{formatDate(selectedDate, { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+          <button type="button" onClick={() => openDiaryForDate(selectedDate)}>{data.diaryEntries.some((entry) => entry.date === selectedDate) ? 'Abrir diário' : 'Escrever no diário'} <span aria-hidden="true">↗</span></button>
         </div>
         <Panel title="Novo compromisso" description="Guarde um horário importante." className="mobile-create-panel mobile-agenda-compose">
           <form className="entry-form" onSubmit={addEvent}>
@@ -1518,6 +1586,7 @@ function App() {
     const selectedNotebook = data.notebooks.find((notebook) => notebook.id === selectedNotebookId) || data.notebooks[0];
     const selectedPage = selectedNotebook?.pages?.find((page) => page.id === selectedNotebookPageId) || selectedNotebook?.pages?.[0];
     const diaryHistory = [...data.diaryEntries].sort((a, b) => b.date.localeCompare(a.date));
+    const filteredDiaryHistory = diaryHistory.filter((entry) => !diarySearch.trim() || (entry.date + ' ' + (entry.title || '') + ' ' + (entry.body || '')).toLocaleLowerCase('pt-BR').includes(diarySearch.trim().toLocaleLowerCase('pt-BR')));
     const editingLegacyNote = data.notes.find((note) => note.id === editingNoteId);
     const pageLabel = (value) => new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value + 'T12:00:00'));
 
@@ -1526,6 +1595,7 @@ function App() {
         <div className="notebook-intro">
           <span className="notebook-intro-mark">✎</span>
           <div><strong>Seu espaço de escrita</strong><p>Registre seus dias, guarde ideias e desenhe livremente. Tudo fica salvo neste aparelho.</p></div>
+          <button type="button" className="notebook-intro-link" onClick={() => { setSelectedDate(diaryDate); setAgendaWeekStart(getAgendaWeekStart(diaryDate)); setActiveView('agenda'); }}>Ver agenda</button>
         </div>
         <div className="notebook-mode-switch" role="tablist" aria-label="Tipo de caderno">
           <button type="button" role="tab" aria-selected={notebookMode === 'diary'} className={notebookMode === 'diary' ? 'active' : ''} onClick={() => { setNotebookMode('diary'); setEditingNoteId(null); }}>Diário</button>
@@ -1550,15 +1620,20 @@ function App() {
             </Panel>
             <Panel title="Seus registros" description={diaryHistory.length ? diaryHistory.length + (diaryHistory.length === 1 ? ' dia registrado' : ' dias registrados') : 'Os dias que você preencher aparecerão aqui.'} className="journal-history-panel">
               {!diaryHistory.length ? <EmptyState title="Seu diário começa aqui" message="Escolha uma data e escreva seu primeiro registro." /> : (
-                <div className="journal-history-list">
-                  {diaryHistory.map((entry) => (
-                    <button type="button" key={entry.id} className={'journal-history-item ' + (entry.date === diaryDate ? 'selected' : '')} onClick={() => { setDiaryDate(entry.date); setSelectedDate(entry.date); }}>
-                      <span className="journal-history-date">{formatDate(entry.date, { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-                      <strong>{entry.title || 'Meu dia'}</strong>
-                      <small>{entry.body?.trim() ? entry.body.trim().slice(0, 88) + (entry.body.trim().length > 88 ? '…' : '') : (entry.strokes?.length ? 'Página com desenhos ou escrita à mão' : 'Registro sem texto')}</small>
-                    </button>
-                  ))}
-                </div>
+                <>
+                  <div className="search-field diary-history-search"><span>⌕</span><input value={diarySearch} onChange={(event) => setDiarySearch(event.target.value)} placeholder="Buscar por data, título ou palavra..." /></div>
+                  {!filteredDiaryHistory.length ? <EmptyState title="Nenhum registro encontrado" message="Experimente outra palavra ou data." /> : (
+                    <div className="journal-history-list">
+                      {filteredDiaryHistory.map((entry) => (
+                        <button type="button" key={entry.id} className={'journal-history-item ' + (entry.date === diaryDate ? 'selected' : '')} onClick={() => { setDiaryDate(entry.date); setSelectedDate(entry.date); setAgendaWeekStart(getAgendaWeekStart(entry.date)); }}>
+                          <span className="journal-history-date">{formatDate(entry.date, { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                          <strong>{entry.title || 'Meu dia'}</strong>
+                          <small>{entry.body?.trim() ? entry.body.trim().slice(0, 88) + (entry.body.trim().length > 88 ? '…' : '') : (entry.strokes?.length ? 'Página com desenhos ou escrita à mão' : 'Registro sem texto')}</small>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
             </Panel>
           </>
@@ -1582,12 +1657,24 @@ function App() {
               )}
             </Panel>
             {selectedNotebook && selectedPage && (
-              <Panel title={selectedNotebook.title} description="Escreva, desenhe e adicione páginas como em um caderno físico." className="free-notebook-editor-panel"
-                action={<button type="button" className="button button-primary" onClick={() => addNotebookPage(selectedNotebook.id)}>＋ Nova página</button>}>
+              <Panel title={selectedNotebook.title} description="Escreva, desenhe e adicione páginas como em um caderno físico." className="free-notebook-editor-panel">
+                <div className="notebook-management-row">
+                  <Field label="Nome do caderno"><input value={selectedNotebook.title || ''} maxLength={48} onChange={(event) => updateNotebook(selectedNotebook.id, { title: event.target.value })} aria-label="Nome do caderno" /></Field>
+                  <button type="button" className="button button-danger notebook-delete-button" onClick={() => deleteNotebook(selectedNotebook.id)}>Excluir caderno</button>
+                </div>
                 <div className="notebook-page-tabs" role="tablist" aria-label="Páginas do caderno">
                   {(selectedNotebook.pages || []).map((page, index) => (
-                    <button type="button" role="tab" aria-selected={page.id === selectedPage.id} key={page.id} className={page.id === selectedPage.id ? 'active' : ''} onClick={() => setSelectedNotebookPageId(page.id)}>Página {index + 1}</button>
+                    <button type="button" role="tab" aria-selected={page.id === selectedPage.id} key={page.id} className={page.id === selectedPage.id ? 'active' : ''} onClick={() => setSelectedNotebookPageId(page.id)}>{(page.title || '').trim() || 'Página ' + (index + 1)}</button>
                   ))}
+                </div>
+                <div className="notebook-page-actions">
+                  <span>Página {(selectedNotebook.pages || []).findIndex((page) => page.id === selectedPage.id) + 1} de {(selectedNotebook.pages || []).length}</span>
+                  <div>
+                    <button type="button" className="button button-secondary" onClick={() => moveNotebookPage(selectedNotebook.id, selectedPage.id, -1)} disabled={(selectedNotebook.pages || []).findIndex((page) => page.id === selectedPage.id) <= 0} aria-label="Mover página para a esquerda">←</button>
+                    <button type="button" className="button button-secondary" onClick={() => moveNotebookPage(selectedNotebook.id, selectedPage.id, 1)} disabled={(selectedNotebook.pages || []).findIndex((page) => page.id === selectedPage.id) >= (selectedNotebook.pages || []).length - 1} aria-label="Mover página para a direita">→</button>
+                    <button type="button" className="button button-primary" onClick={() => addNotebookPage(selectedNotebook.id)}>＋ Nova página</button>
+                    <button type="button" className="button button-danger" onClick={() => deleteNotebookPage(selectedNotebook.id, selectedPage.id)} disabled={(selectedNotebook.pages || []).length <= 1}>Excluir página</button>
+                  </div>
                 </div>
                 <div className={"journal-page-sheet free-notebook-sheet paper-" + (selectedPage.paper || "lined")}>
                   <div className="journal-page-meta"><span>{formatDate((selectedPage.createdAt || TODAY).slice(0, 10), { day: '2-digit', month: 'long', year: 'numeric' })}</span><span>PÁGINA {(selectedNotebook.pages || []).findIndex((page) => page.id === selectedPage.id) + 1}</span></div>
@@ -2132,6 +2219,23 @@ function App() {
               <use href="#scene-flower" x="38" y="570" width="42" height="42" className="collage-flower"/>
               <path className="collage-pin" d="M316 212C304 195 310 178 326 178S348 195 336 212L326 226Z"/>
               <circle className="collage-pin-dot" cx="326" cy="195" r="5"/>
+            </g>
+
+            <g className="scene-vintage-stationery">
+              <path className="vintage-paper-edge" d="M-8 148L30 139L68 146L106 138L145 145L184 138L223 146L262 139L301 146L340 138L398 147V218H-8Z"/>
+              <path className="vintage-letter" d="M18 300L166 268L235 396L87 428Z"/>
+              <path className="vintage-letter-fold" d="M18 300L124 370L235 396M87 428L124 370L166 268"/>
+              <path className="vintage-letter-lines" d="M61 326L150 307M70 346L159 327M80 367L170 347"/>
+              <rect className="vintage-postmark-frame" x="274" y="292" width="88" height="92" rx="3" transform="rotate(7 274 292)"/>
+              <path className="vintage-postmark-stamp" d="M286 309L346 316L340 368L280 361Z"/>
+              <path className="vintage-postmark-rose" d="M311 323C325 318 335 330 327 340C335 352 320 361 309 351C294 351 292 335 305 330Z"/>
+              <path className="vintage-postmark-lines" d="M295 373L364 381M299 382L360 390M303 391L356 399"/>
+              <path className="vintage-quill" d="M48 664C80 608 125 557 199 500C185 571 133 634 48 664Z"/>
+              <path className="vintage-quill-vein" d="M48 664C94 608 137 558 199 500M99 613L83 577M118 590L107 551M141 564L134 527M81 630L55 613M105 604L78 589M132 577L111 560M159 548L144 532"/>
+              <path className="vintage-inkwell" d="M249 666L260 637H305L316 666V721H249Z"/>
+              <path className="vintage-inkwell-neck" d="M263 637V624H302V637M257 666H308"/>
+              <path className="vintage-inkwell-cap" d="M260 624L264 612H300L305 624Z"/>
+              <path className="vintage-script" d="M24 756C46 736 58 780 82 757S119 738 139 761S176 782 194 757"/>
             </g>
 
             <g className="scene-marine-life">
