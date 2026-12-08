@@ -8875,3 +8875,26 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .journal-history-item { grid-template-columns:82px minmax(0,1fr); padding:10px; }
   .journal-history-date { font-size:9px; }
 }
+
+
+/* The selected paper template is shared by typed and hand-drawn areas. */
+.journal-page-sheet.paper-dotted {
+  background:#fffefa;
+  background-image:radial-gradient(rgba(105,119,132,.27) .85px,transparent 1px);
+  background-size:18px 18px;
+}
+.journal-page-sheet.paper-grid {
+  background:#fffefa;
+  background-image:linear-gradient(rgba(105,119,132,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(105,119,132,.16) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+.journal-page-sheet.paper-blank {
+  background:#fffefa;
+  background-image:none;
+}
+.journal-page-sheet.paper-blank .journal-page-meta { border-bottom:1px solid rgba(147,133,110,.22); }
+
+@media (max-width:760px) {
+  .drawing-tool-group { gap:4px; }
+  .drawing-tool-group button { min-width:0; padding-left:4px; padding-right:4px; font-size:9px; }
+}
