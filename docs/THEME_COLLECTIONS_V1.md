@@ -85,3 +85,22 @@ Correções de contraste e movimento registradas nos commits seguintes:
 - `b4ba1e2` — contraste final dos textos auxiliares de cinco temas.
 
 Antes de qualquer nova mudança visual, repetir a auditoria das 8 seções nos 16 temas e preservar os resultados de referência.
+
+
+## 7. Barra inferior móvel — continuidade da solicitação Instagram (7 de dezembro de 2026)
+
+A solicitação é manter a barra de navegação acompanhando a tela do celular, não posicionada no fim do conteúdo, e aproximar seu acabamento do exemplo do Instagram enviado anteriormente: barra compacta, translúcida, com o cenário do tema aparecendo ao redor/através dela.
+
+A implementação existente na branch já fixa a navegação ao viewport e usa o formato de dock/pílula com ícones, rótulos e o botão central Mais. Nesta retomada, concluí o ajuste de transparência para deixar a arte de fundo mais aparente:
+- superfície da barra: opacidade de 88% para 76%;
+- blur do vidro: 22px para 18px, com saturação 1.18;
+- mantém posição fixa, margem lateral de 12px, distância inferior respeitando safe-area, z-index acima do conteúdo e espaço inferior na página para evitar cobrir os últimos controles;
+- o dock continua oculto no desktop, onde permanece a navegação lateral.
+
+Validação local no commit de estilo:
+- `npm run build`: sucesso;
+- **64 testes**: 16 temas × larguras 320, 360, 390 e 430 px. Barra fixed, visível após rolagem, sem overflow horizontal, mudança de seção funcional e sem erros de runtime;
+- **32 testes** do menu radial: 16 temas × larguras 320 e 390 px. Mais abre o menu, os quatro itens ficam visíveis após a animação, cada opção navega e fecha o menu;
+- menu radial e barra inferior não bloquearam a navegação testada.
+
+A imagem original de referência do Instagram está em uma conversa anterior e não foi recuperada nesta sessão; a implementação segue o pedido textual e o padrão translúcido/compacto já existente. A prévia hospedada não foi atualizada nesta rodada: o endpoint de deploy da Vercel retornou limite temporário da API do GitHub, e os deployments de preview existentes redirecionam para SSO. Nenhuma alteração de produção foi feita.
