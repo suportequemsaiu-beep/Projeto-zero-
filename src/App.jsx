@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 const STORAGE_KEY = 'projeto-zero:personal-beta:v1';
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { id: 'tasks', label: 'Tarefas', icon: '✓' },
   { id: 'habits', label: 'Hábitos', icon: '◎' },
   { id: 'goals', label: 'Metas', icon: '↗' },
-  { id: 'notes', label: 'Anotações', icon: '▤' },
+  { id: 'notes', label: 'Seu caderno', icon: '▤' },
   { id: 'finance', label: 'Financeiro', icon: '◈' },
   { id: 'appearance', label: 'Aparência e dados', icon: '⚙' }
 ];
@@ -43,6 +43,8 @@ const INITIAL_DATA = {
   habits: [],
   goals: [],
   notes: [],
+  diaryEntries: [],
+  notebooks: [],
   transactions: []
 };
 
@@ -63,6 +65,8 @@ function readStoredData() {
       habits: Array.isArray(parsed.habits) ? parsed.habits : [],
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+      diaryEntries: Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [],
+      notebooks: Array.isArray(parsed.notebooks) ? parsed.notebooks.map((notebook) => ({ ...notebook, pages: Array.isArray(notebook.pages) ? notebook.pages : [] })) : [],
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
     };
   } catch (error) {
@@ -400,6 +404,171 @@ function FormButton({ children = 'Adicionar' }) {
   return <button className="button button-primary" type="submit">{children}</button>;
 }
 
+
+function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) {
+  const [tool, setTool] = useState('pen');
+  const [inkColor, setInkColor] = useState('#26364a');
+  const [strokeWidth, setStrokeWidth] = useState(3);
+  const [activeStroke, setActiveStroke] = useState(null);
+  const activeStrokeRef = useRef(null);
+  const generatedId = useId().replace(/:/g, '');
+  const maskPrefix = 'drawing-mask-' + generatedId;
+
+  const pointFromEvent = (event) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    return [
+      Math.max(0, Math.min(1000, ((event.clientX - bounds.left) / bounds.width) * 1000)),
+      Math.max(0, Math.min(700, ((event.clientY - bounds.top) / bounds.height) * 700))
+    ];
+  };
+
+  const beginStroke = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault();
+    const point = pointFromEvent(event);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    const nextStroke = {
+      id: makeId(),
+      points: [point],
+      color: tool === 'eraser' ? '#ffffff' : inkColor,
+      width: tool === 'eraser' ? 28 : tool === 'highlighter' ? Math.max(13, strokeWidth * 4) : strokeWidth,
+      tool
+    };
+    activeStrokeRef.current = nextStroke;
+    setActiveStroke(nextStroke);
+  };
+
+  const continueStroke = (event) => {
+    if (!activeStrokeRef.current) return;
+    event.preventDefault();
+    const point = pointFromEvent(event);
+    const current = activeStrokeRef.current;
+    const previous = current.points[current.points.length - 1];
+    const distance = Math.hypot(point[0] - previous[0], point[1] - previous[1]);
+    if (distance < 1.5) return;
+    const nextStroke = { ...current, points: [...current.points, point] };
+    activeStrokeRef.current = nextStroke;
+    setActiveStroke(nextStroke);
+  };
+
+  const finishStroke = () => {
+    const completed = activeStrokeRef.current;
+    if (!completed) return;
+    activeStrokeRef.current = null;
+    setActiveStroke(null);
+    onChange([...(Array.isArray(strokes) ? strokes : []), completed]);
+  };
+
+  const undo = () => onChange((Array.isArray(strokes) ? strokes : []).slice(0, -1));
+  const clear = () => {
+    if (!strokes.length) return;
+    if (window.confirm('Apagar todos os traços desta página?')) onChange([]);
+  };
+
+  const renderLine = (stroke, key, mask) => (
+    <polyline
+      key={key}
+      points={(stroke.points || []).map((point) => point[0] + ',' + point[1]).join(' ')}
+      fill="none"
+      stroke={stroke.color || '#26364a'}
+      strokeWidth={stroke.width || 3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeOpacity={stroke.tool === 'highlighter' ? 0.28 : 0.95}
+      vectorEffect="non-scaling-stroke"
+      mask={mask || undefined}
+    />
+  );
+
+  const storedStrokes = Array.isArray(strokes) ? strokes : [];
+  return (
+    <div className="drawing-pad-wrap">
+      <div className="drawing-toolbar" aria-label="Ferramentas de desenho">
+        <div className="drawing-tool-group">
+          <button type="button" className={tool === 'pen' ? 'selected' : ''} onClick={() => setTool('pen')}>Caneta</button>
+          <button type="button" className={tool === 'highlighter' ? 'selected' : ''} onClick={() => setTool('highlighter')}>Marca-texto</button>
+          <button type="button" className={tool === 'eraser' ? 'selected' : ''} onClick={() => setTool('eraser')}>Borracha</button>
+        </div>
+        <label className="drawing-color-control" title="Cor da caneta">
+          <span>Cor</span><input aria-label="Cor da caneta" type="color" value={inkColor} onChange={(event) => setInkColor(event.target.value)} disabled={tool === 'eraser'} />
+        </label>
+        <label className="drawing-width-control">
+          <span>Traço</span><input aria-label="Espessura do traço" type="range" min="1" max="7" value={strokeWidth} onChange={(event) => setStrokeWidth(Number(event.target.value))} disabled={tool === 'eraser'} />
+        </label>
+        <label className="drawing-paper-control">
+          <span>Papel</span>
+          <select aria-label="Tipo de papel" value={paper} onChange={(event) => onPaperChange(event.target.value)}>
+            <option value="lined">Pautado</option>
+            <option value="dotted">Pontilhado</option>
+            <option value="grid">Quadriculado</option>
+            <option value="blank">Em branco</option>
+          </select>
+        </label>
+        <div className="drawing-history">
+          <button type="button" onClick={undo} disabled={!storedStrokes.length} aria-label="Desfazer último traço">↶</button>
+          <button type="button" onClick={clear} disabled={!storedStrokes.length} aria-label="Apagar todos os traços">Limpar</button>
+        </div>
+      </div>
+      <div className={'drawing-paper ' + 'paper-' + paper}>
+        <svg
+          className="drawing-surface"
+          viewBox="0 0 1000 700"
+          preserveAspectRatio="none"
+          role="img"
+          aria-label="Área para escrever e desenhar com o dedo ou uma caneta digital"
+          onPointerDown={beginStroke}
+          onPointerMove={continueStroke}
+          onPointerUp={finishStroke}
+          onPointerCancel={finishStroke}
+        >
+          <defs>
+            {storedStrokes.map((stroke, index) => {
+              if (stroke.tool === 'eraser') return null;
+              const laterErasers = storedStrokes.slice(index + 1).filter((item) => item.tool === 'eraser');
+              if (!laterErasers.length) return null;
+              return (
+                <mask id={maskPrefix + '-' + index} key={maskPrefix + '-' + index}>
+                  <rect width="1000" height="700" fill="white" />
+                  {laterErasers.map((eraser) => (
+                    <polyline
+                      key={eraser.id}
+                      points={(eraser.points || []).map((point) => point[0] + ',' + point[1]).join(' ')}
+                      fill="none"
+                      stroke="black"
+                      strokeWidth={eraser.width || 28}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  ))}
+                </mask>
+              );
+            })}
+          </defs>
+          {storedStrokes.map((stroke, index) => stroke.tool === 'eraser'
+            ? null
+            : renderLine(stroke, stroke.id || index, storedStrokes.slice(index + 1).some((item) => item.tool === 'eraser') ? 'url(#' + maskPrefix + '-' + index + ')' : null)
+          )}
+          {activeStroke && (
+            <polyline
+              points={activeStroke.points.map((point) => point[0] + ',' + point[1]).join(' ')}
+              fill="none"
+              stroke={activeStroke.tool === 'eraser' ? '#8290a0' : activeStroke.color}
+              strokeWidth={activeStroke.width}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeOpacity={activeStroke.tool === 'eraser' ? 0.3 : activeStroke.tool === 'highlighter' ? 0.28 : 0.95}
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+        </svg>
+        {!storedStrokes.length && !activeStroke && <span className="drawing-hint">Toque e arraste para escrever ou desenhar</span>}
+      </div>
+      <p className="drawing-save-hint">Os traços são salvos automaticamente neste aparelho.</p>
+    </div>
+  );
+}
+
 function FinanceCategoryIcon({ value }) {
   const shared = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.65, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false, className: 'finance-category-icon' };
   if (['Alimentação'].includes(value)) return <svg {...shared}><path d="M6 3v7M9 3v7M6 7h3M7.5 10v11M16 3c-2 3-2 7 0 9h2V3M17 12v9" /></svg>;
@@ -462,6 +631,10 @@ function App() {
   const [financeCustomCategory, setFinanceCustomCategory] = useState('');
   const [noteSearch, setNoteSearch] = useState('');
   const [editingNoteId, setEditingNoteId] = useState(null);
+  const [notebookMode, setNotebookMode] = useState('diary');
+  const [diaryDate, setDiaryDate] = useState(TODAY);
+  const [selectedNotebookId, setSelectedNotebookId] = useState(null);
+  const [selectedNotebookPageId, setSelectedNotebookPageId] = useState(null);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(
     typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches
@@ -528,6 +701,78 @@ function App() {
       (note.title + ' ' + note.body).toLocaleLowerCase('pt-BR').includes(query)
     );
   }, [data.notes, noteSearch]);
+
+  const updateDiaryEntry = (date, changes) => {
+    updateList('diaryEntries', (items) => {
+      const existing = items.find((entry) => entry.date === date);
+      if (existing) return items.map((entry) => entry.date === date
+        ? { ...entry, ...changes, updatedAt: new Date().toISOString() }
+        : entry
+      );
+      return [{
+        id: makeId(),
+        date,
+        title: 'Meu dia',
+        body: '',
+        strokes: [],
+        paper: 'lined',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        ...changes
+      }, ...items];
+    });
+  };
+
+  const createNotebook = (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const title = String(form.get('notebookTitle') || '').trim();
+    if (!title) return;
+    const page = {
+      id: makeId(),
+      title: 'Primeira página',
+      body: '',
+      strokes: [],
+      paper: 'lined',
+      createdAt: new Date().toISOString()
+    };
+    const notebook = {
+      id: makeId(),
+      title,
+      createdAt: new Date().toISOString(),
+      pages: [page]
+    };
+    updateList('notebooks', (items) => [notebook, ...items]);
+    setSelectedNotebookId(notebook.id);
+    setSelectedNotebookPageId(page.id);
+    event.currentTarget.reset();
+  };
+
+  const addNotebookPage = (notebookId) => {
+    const page = {
+      id: makeId(),
+      title: 'Nova página',
+      body: '',
+      strokes: [],
+      paper: 'lined',
+      createdAt: new Date().toISOString()
+    };
+    updateList('notebooks', (items) => items.map((notebook) => notebook.id === notebookId
+      ? { ...notebook, pages: [...(notebook.pages || []), page] }
+      : notebook
+    ));
+    setSelectedNotebookPageId(page.id);
+  };
+
+  const updateNotebookPage = (notebookId, pageId, changes) => {
+    updateList('notebooks', (items) => items.map((notebook) => notebook.id === notebookId
+      ? {
+          ...notebook,
+          pages: (notebook.pages || []).map((page) => page.id === pageId ? { ...page, ...changes, updatedAt: new Date().toISOString() } : page)
+        }
+      : notebook
+    ));
+  };
 
   const addTask = (event) => {
     event.preventDefault();
@@ -724,7 +969,7 @@ function App() {
     try {
       const parsed = JSON.parse(await file.text());
       const imported = parsed.data || parsed;
-      const valid = imported && ['tasks', 'events', 'habits', 'goals', 'notes', 'transactions']
+      const valid = imported && ['tasks', 'events', 'habits', 'goals', 'notes', 'diaryEntries', 'notebooks', 'transactions']
         .every((key) => Array.isArray(imported[key] || []));
       if (!valid) throw new Error('Formato de backup não reconhecido.');
       if (!window.confirm('Importar este backup e substituir os dados atuais deste aparelho?')) return;
@@ -1268,29 +1513,119 @@ function App() {
   );
 
   const renderNotes = () => {
-    const editing = data.notes.find((note) => note.id === editingNoteId);
+    const diaryEntry = data.diaryEntries.find((entry) => entry.date === diaryDate);
+    const selectedNotebook = data.notebooks.find((notebook) => notebook.id === selectedNotebookId) || data.notebooks[0];
+    const selectedPage = selectedNotebook?.pages?.find((page) => page.id === selectedNotebookPageId) || selectedNotebook?.pages?.[0];
+    const diaryHistory = [...data.diaryEntries].sort((a, b) => b.date.localeCompare(a.date));
+    const editingLegacyNote = data.notes.find((note) => note.id === editingNoteId);
+    const pageLabel = (value) => new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value + 'T12:00:00'));
+
     return (
       <>
-        <Panel title={editing ? 'Editar página' : 'Nova página'} description="Um espaço livre para suas ideias e lembretes." className="mobile-create-panel mobile-note-compose">
-          <form key={editing?.id || 'new-note'} className="note-form" onSubmit={saveNote}>
-            <Field label="Título da página"><input name="title" defaultValue={editing?.title || ''} placeholder="Dê um nome para esta ideia..." /></Field>
-            <Field label="Escreva livremente"><textarea name="body" rows="6" defaultValue={editing?.body || ''} placeholder="Comece a escrever..." /></Field>
-            <div className="form-actions"><FormButton>{editing ? 'Salvar página' : 'Guardar anotação'}</FormButton>{editing && <button type="button" className="button button-secondary" onClick={() => setEditingNoteId(null)}>Cancelar</button>}</div>
-          </form>
-        </Panel>
-        <Panel title="Seu caderno" description={data.notes.length + ' páginas guardadas'} className="mobile-notes-list">
-          <div className="search-field"><span>⌕</span><input value={noteSearch} onChange={(event) => setNoteSearch(event.target.value)} placeholder="Buscar nas anotações..." /></div>
-          {filteredNotes.length === 0 ? <EmptyState title="Nenhuma anotação encontrada" message="Crie uma anotação ou tente outra busca." /> : (
-            <div className="notes-grid">
-              {filteredNotes.map((note) => (
-                <article className="note-card" key={note.id}>
-                  <div className="note-card-heading"><span>{formatDate((note.updatedAt || note.createdAt || TODAY).slice(0, 10))}</span><div><button className="icon-button" onClick={() => setEditingNoteId(note.id)} aria-label="Editar anotação">✎</button><button className="icon-button" onClick={() => removeItem('notes', note.id)} aria-label="Excluir anotação">×</button></div></div>
-                  <strong>{note.title}</strong><p>{note.body || 'Sem conteúdo.'}</p>
-                </article>
-              ))}
-            </div>
-          )}
-        </Panel>
+        <div className="notebook-intro">
+          <span className="notebook-intro-mark">✎</span>
+          <div><strong>Seu espaço de escrita</strong><p>Registre seus dias, guarde ideias e desenhe livremente. Tudo fica salvo neste aparelho.</p></div>
+        </div>
+        <div className="notebook-mode-switch" role="tablist" aria-label="Tipo de caderno">
+          <button type="button" role="tab" aria-selected={notebookMode === 'diary'} className={notebookMode === 'diary' ? 'active' : ''} onClick={() => { setNotebookMode('diary'); setEditingNoteId(null); }}>Diário</button>
+          <button type="button" role="tab" aria-selected={notebookMode === 'free'} className={notebookMode === 'free' ? 'active' : ''} onClick={() => { setNotebookMode('free'); setEditingNoteId(null); }}>Caderno livre</button>
+        </div>
+
+        {notebookMode === 'diary' ? (
+          <>
+            <Panel title="Meu diário" description="Uma página para cada dia. Escolha uma data para escrever ou reler seus registros." className="journal-editor-panel"
+              action={<div className="journal-date-actions"><input aria-label="Data do diário" type="date" value={diaryDate} onChange={(event) => { setDiaryDate(event.target.value); setSelectedDate(event.target.value); }} /><button type="button" className="button button-secondary" onClick={() => { setDiaryDate(TODAY); setSelectedDate(TODAY); }}>Hoje</button></div>}>
+              <div className="journal-page-sheet">
+                <div className="journal-page-meta"><span>{pageLabel(diaryDate)}</span><span>DIÁRIO PESSOAL</span></div>
+                <input className="notebook-page-title" value={diaryEntry?.title || ''} onChange={(event) => updateDiaryEntry(diaryDate, { title: event.target.value })} placeholder="Dê um título ao seu dia..." aria-label="Título do registro diário" />
+                <textarea className="notebook-page-text" value={diaryEntry?.body || ''} onChange={(event) => updateDiaryEntry(diaryDate, { body: event.target.value })} placeholder="Como foi seu dia? Escreva seus pensamentos, acontecimentos, ideias ou qualquer coisa que queira guardar..." rows={7} aria-label="Texto do diário" />
+              </div>
+              <DrawingPad
+                strokes={diaryEntry?.strokes || []}
+                onChange={(strokes) => updateDiaryEntry(diaryDate, { strokes })}
+                paper={diaryEntry?.paper || 'lined'}
+                onPaperChange={(paper) => updateDiaryEntry(diaryDate, { paper })}
+              />
+            </Panel>
+            <Panel title="Seus registros" description={diaryHistory.length ? diaryHistory.length + (diaryHistory.length === 1 ? ' dia registrado' : ' dias registrados') : 'Os dias que você preencher aparecerão aqui.'} className="journal-history-panel">
+              {!diaryHistory.length ? <EmptyState title="Seu diário começa aqui" message="Escolha uma data e escreva seu primeiro registro." /> : (
+                <div className="journal-history-list">
+                  {diaryHistory.map((entry) => (
+                    <button type="button" key={entry.id} className={'journal-history-item ' + (entry.date === diaryDate ? 'selected' : '')} onClick={() => { setDiaryDate(entry.date); setSelectedDate(entry.date); }}>
+                      <span className="journal-history-date">{formatDate(entry.date, { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                      <strong>{entry.title || 'Meu dia'}</strong>
+                      <small>{entry.body?.trim() ? entry.body.trim().slice(0, 88) + (entry.body.trim().length > 88 ? '…' : '') : (entry.strokes?.length ? 'Página com desenhos ou escrita à mão' : 'Registro sem texto')}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </Panel>
+          </>
+        ) : (
+          <>
+            <Panel title="Seus cadernos" description={data.notebooks.length ? data.notebooks.length + (data.notebooks.length === 1 ? ' caderno criado' : ' cadernos criados') : 'Crie cadernos separados para seus estudos, ideias e anotações.'} className="notebook-library-panel">
+              <form className="notebook-create-form" onSubmit={createNotebook}>
+                <Field label="Nome do novo caderno"><input name="notebookTitle" placeholder="Ex.: Estudos, Ideias, Projetos..." maxLength={48} required /></Field>
+                <FormButton>Criar caderno</FormButton>
+              </form>
+              {!data.notebooks.length ? <EmptyState title="Nenhum caderno criado" message="Crie seu primeiro caderno para começar a adicionar páginas." /> : (
+                <div className="notebook-library-grid">
+                  {data.notebooks.map((notebook) => (
+                    <button type="button" key={notebook.id} className={'notebook-library-card ' + ((selectedNotebook?.id === notebook.id) ? 'selected' : '')} onClick={() => { setSelectedNotebookId(notebook.id); setSelectedNotebookPageId(notebook.pages?.[0]?.id || null); }}>
+                      <span className="notebook-library-icon">▤</span>
+                      <strong>{notebook.title}</strong>
+                      <small>{(notebook.pages || []).length} {(notebook.pages || []).length === 1 ? 'página' : 'páginas'}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </Panel>
+            {selectedNotebook && selectedPage && (
+              <Panel title={selectedNotebook.title} description="Escreva, desenhe e adicione páginas como em um caderno físico." className="free-notebook-editor-panel"
+                action={<button type="button" className="button button-primary" onClick={() => addNotebookPage(selectedNotebook.id)}>＋ Nova página</button>}>
+                <div className="notebook-page-tabs" role="tablist" aria-label="Páginas do caderno">
+                  {(selectedNotebook.pages || []).map((page, index) => (
+                    <button type="button" role="tab" aria-selected={page.id === selectedPage.id} key={page.id} className={page.id === selectedPage.id ? 'active' : ''} onClick={() => setSelectedNotebookPageId(page.id)}>Página {index + 1}</button>
+                  ))}
+                </div>
+                <div className="journal-page-sheet free-notebook-sheet">
+                  <div className="journal-page-meta"><span>{formatDate((selectedPage.createdAt || TODAY).slice(0, 10), { day: '2-digit', month: 'long', year: 'numeric' })}</span><span>PÁGINA {(selectedNotebook.pages || []).findIndex((page) => page.id === selectedPage.id) + 1}</span></div>
+                  <input className="notebook-page-title" value={selectedPage.title || ''} onChange={(event) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { title: event.target.value })} placeholder="Título da página..." aria-label="Título da página" />
+                  <textarea className="notebook-page-text" value={selectedPage.body || ''} onChange={(event) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { body: event.target.value })} placeholder="Escreva suas anotações, ideias, listas ou rascunhos..." rows={7} aria-label="Texto da página" />
+                </div>
+                <DrawingPad
+                  strokes={selectedPage.strokes || []}
+                  onChange={(strokes) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { strokes })}
+                  paper={selectedPage.paper || 'lined'}
+                  onPaperChange={(paper) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { paper })}
+                />
+              </Panel>
+            )}
+          </>
+        )}
+
+        {data.notes.length > 0 && (
+          <Panel title="Anotações anteriores" description="Suas anotações criadas na versão anterior continuam disponíveis." className="legacy-notes-panel">
+            <div className="search-field"><span>⌕</span><input value={noteSearch} onChange={(event) => setNoteSearch(event.target.value)} placeholder="Buscar anotações anteriores..." /></div>
+            {filteredNotes.length > 0 ? (
+              <div className="notes-grid">
+                {filteredNotes.map((note) => (
+                  <article className="note-card" key={note.id}>
+                    <div className="note-card-heading"><span>{formatDate((note.updatedAt || note.createdAt || TODAY).slice(0, 10))}</span><div><button type="button" className="icon-button" onClick={() => setEditingNoteId(note.id)} aria-label="Editar anotação">✎</button><button type="button" className="icon-button" onClick={() => removeItem('notes', note.id)} aria-label="Excluir anotação">×</button></div></div>
+                    <strong>{note.title}</strong><p>{note.body || 'Sem conteúdo.'}</p>
+                  </article>
+                ))}
+              </div>
+            ) : <EmptyState title="Nenhuma anotação encontrada" message="Tente outra busca." />}
+            {editingLegacyNote && (
+              <form key={editingLegacyNote.id} className="note-form legacy-note-editor" onSubmit={saveNote}>
+                <Field label="Título"><input name="title" defaultValue={editingLegacyNote.title || ''} /></Field>
+                <Field label="Texto"><textarea name="body" rows={4} defaultValue={editingLegacyNote.body || ''} /></Field>
+                <div className="form-actions"><FormButton>Salvar anotação anterior</FormButton><button type="button" className="button button-secondary" onClick={() => setEditingNoteId(null)}>Cancelar</button></div>
+              </form>
+            )}
+          </Panel>
+        )}
       </>
     );
   };
@@ -1880,7 +2215,7 @@ function App() {
         {mobileRadialOpen && <button type="button" className="mobile-radial-backdrop" aria-label="Fechar menu Mais" onClick={() => setMobileRadialOpen(false)} />}
         <div className={'mobile-radial-menu' + (mobileRadialOpen ? ' is-open' : '')} role="menu" aria-label="Mais opções" aria-hidden={!mobileRadialOpen}>
           <button type="button" role="menuitem" className="mobile-radial-item radial-overview" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('overview'); setMobileRadialOpen(false); }}><span>⌂</span><small>Visão geral</small></button>
-          <button type="button" role="menuitem" className="mobile-radial-item radial-notes" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('notes'); setMobileRadialOpen(false); }}><span>▤</span><small>Anotações</small></button>
+          <button type="button" role="menuitem" className="mobile-radial-item radial-notes" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('notes'); setMobileRadialOpen(false); }}><span>▤</span><small>Seu caderno</small></button>
           <button type="button" role="menuitem" className="mobile-radial-item radial-finance" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('finance'); setMobileRadialOpen(false); }}><span>◈</span><small>Financeiro</small></button>
           <button type="button" role="menuitem" className="mobile-radial-item radial-appearance" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('appearance'); setMobileRadialOpen(false); }}><span>⚙</span><small>Aparência</small></button>
         </div>
