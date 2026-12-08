@@ -8495,10 +8495,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     outline:1px solid color-mix(in srgb,var(--theme-edge-color) 54%,transparent);
     outline-offset:-2px;
   }
+  /* Keep the radial shortcuts in their original floating, borderless form.
+     Their circular icon and pill label already carry the intended styling. */
   .app-shell .mobile-radial-item {
-    border:1.5px solid color-mix(in srgb,var(--theme-edge-color) 55%,var(--line)) !important;
-    box-shadow:0 4px 12px color-mix(in srgb,var(--text) 12%,transparent),
-      inset 0 1px 0 rgba(255,255,255,.52) !important;
+    border:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    outline:0 !important;
   }
   .app-shell .panel-engraving { opacity:.16; }
   .app-shell .panel-heading-title h2::after { font-size:.76em; }
