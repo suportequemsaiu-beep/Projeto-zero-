@@ -766,9 +766,33 @@ function App() {
           <span className="welcome-date">{new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(clock)} <span className="welcome-time">· {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(clock)}</span></span>
         </div>
         <div className="welcome-art" aria-hidden="true">
-          <span className="art-circle art-circle-one"></span>
-          <span className="art-circle art-circle-two"></span>
-          <span className="art-leaf">✳</span>
+          {data.theme === 'ocean-atelier' ? (
+            <div className="football-hero-illustration">
+              <span className="football-hero-label">MATCHDAY · 90'</span>
+              <svg viewBox="0 0 190 132" role="presentation">
+                <path className="hero-stand" d="M8 29Q95 -7 182 29M14 36Q95 3 176 36" />
+                <path className="hero-stand-lights" d="M20 20L12 12M170 20L178 12M34 14L29 7M156 14L161 7" />
+                <path className="hero-crest" d="M92 12L137 25V57C137 83 117 102 92 116C67 102 47 83 47 57V25Z" />
+                <path className="hero-crest-inner" d="M92 20L129 31V57C129 77 112 93 92 105C72 93 55 77 55 57V31Z" />
+                <path className="hero-shirt" d="M66 39L79 31L92 39L105 31L118 39L132 57L119 66L112 57V91H72V57L65 66L52 57Z" />
+                <path className="hero-shirt-stripe" d="M79 35L82 38V90M92 39V90M105 35L102 38V90" />
+                <path className="hero-shirt-neck" d="M82 34Q92 46 102 34" />
+                <text className="hero-shirt-number" x="92" y="75" textAnchor="middle">10</text>
+                <circle className="hero-ball-base" cx="151" cy="88" r="23" />
+                <path className="hero-ball-seams" d="M151 75L161 82L157 94H145L141 82Z M151 75L151 65M161 82L173 78M157 94L165 105M145 94L137 105M141 82L129 78" />
+                <path className="hero-ball-glint" d="M137 72L141 69M167 105L171 101" />
+                <path className="hero-trophy" d="M22 73H42V84Q42 97 32 101Q22 97 22 84ZM22 78H13V83Q13 93 25 94M42 78H51V83Q51 93 39 94M32 101V111M22 114H42" />
+                <path className="hero-spark" d="M160 28V38M155 33H165M30 28V37M25 32.5H35" />
+              </svg>
+              <span className="football-hero-caption">CLUBE · PAIXÃO · FUTEBOL</span>
+            </div>
+          ) : (
+            <>
+              <span className="art-circle art-circle-one"></span>
+              <span className="art-circle art-circle-two"></span>
+              <ThemeMotif className="welcome-theme-motif" />
+            </>
+          )}
         </div>
       </div>
 
@@ -1705,6 +1729,50 @@ function App() {
               <use href="#scene-football" x="292" y="180" width="58" height="58" className="football-ball football-ball-drifting"/>
               <use href="#scene-football" x="27" y="665" width="43" height="43" className="football-ball football-ball-small"/>
               <path className="football-grass-mark" d="M0 150L20 138M365 316L390 300M0 520L24 508M362 710L390 694M40 845L57 833M330 10L347 -2"/>
+              <g className="football-stands">
+                <path d="M0 82Q195 -8 390 82M0 96Q195 14 390 96M0 110Q195 38 390 110"/>
+                <path d="M0 118H390M0 126H390M0 134H390"/>
+                <path d="M0 738Q195 820 390 738M0 750Q195 834 390 750M0 762Q195 848 390 762"/>
+                <path d="M0 724H390M0 716H390M0 708H390"/>
+              </g>
+              <g className="football-crowd">
+                <circle cx="22" cy="91" r="3"/><circle cx="43" cy="84" r="3"/><circle cx="64" cy="77" r="3"/><circle cx="85" cy="71" r="3"/><circle cx="106" cy="66" r="3"/><circle cx="127" cy="62" r="3"/><circle cx="148" cy="59" r="3"/><circle cx="169" cy="57" r="3"/><circle cx="190" cy="56" r="3"/><circle cx="211" cy="57" r="3"/><circle cx="232" cy="59" r="3"/><circle cx="253" cy="62" r="3"/><circle cx="274" cy="66" r="3"/><circle cx="295" cy="71" r="3"/><circle cx="316" cy="77" r="3"/><circle cx="337" cy="84" r="3"/><circle cx="358" cy="91" r="3"/>
+                <circle cx="22" cy="755" r="3"/><circle cx="43" cy="762" r="3"/><circle cx="64" cy="769" r="3"/><circle cx="85" cy="775" r="3"/><circle cx="106" cy="780" r="3"/><circle cx="127" cy="784" r="3"/><circle cx="148" cy="787" r="3"/><circle cx="169" cy="789" r="3"/><circle cx="190" cy="790" r="3"/><circle cx="211" cy="789" r="3"/><circle cx="232" cy="787" r="3"/><circle cx="253" cy="784" r="3"/><circle cx="274" cy="780" r="3"/><circle cx="295" cy="775" r="3"/><circle cx="316" cy="769" r="3"/><circle cx="337" cy="762" r="3"/><circle cx="358" cy="755" r="3"/>
+              </g>
+              <g className="football-goal">
+                <path d="M12 335V405H81V335M12 335H81M309 505V575H378V505M309 505H378"/>
+                <path d="M12 350L81 350M12 366L81 366M12 382L81 382M29 335V405M47 335V405M64 335V405"/>
+                <path d="M309 520L378 520M309 536L378 536M309 552L378 552M326 505V575M344 505V575M361 505V575"/>
+              </g>
+              <g className="football-corner-flags">
+                <path d="M27 168V204M27 169L50 176L27 184ZM363 642V678M363 643L340 650L363 658Z"/>
+              </g>
+              <g className="football-shirt" transform="translate(17 548) rotate(-8 42 46)">
+                <path d="M25 12L37 5H51L63 12L84 29L72 48L63 41V92H25V41L16 48L4 29Z"/>
+                <path className="football-shirt-stripes" d="M37 8L40 12V91M44 8V91M51 8L48 12V91"/>
+                <path className="football-shirt-neck" d="M37 8Q44 20 51 8"/>
+                <text className="football-shirt-number" x="44" y="61" textAnchor="middle">10</text>
+              </g>
+              <g className="football-trophy" transform="translate(294 256)">
+                <path d="M17 8H61V29Q61 57 39 66Q17 57 17 29Z"/>
+                <path d="M17 17H4V28Q4 48 28 52M61 17H74V28Q74 48 50 52M39 66V83M23 87H55"/>
+                <path d="M39 18L43 28L54 29L46 37L48 48L39 42L30 48L32 37L24 29L35 28Z"/>
+              </g>
+              <g className="football-scarf">
+                <path d="M238 794H358L353 809H238Z M250 809V825L260 817L270 825L280 817L290 825L300 817L310 825L320 817L330 825L340 817L350 825L353 809"/>
+                <path className="football-scarf-stripes" d="M258 795V808M278 795V808M298 795V808M318 795V808M338 795V808"/>
+              </g>
+              <g className="football-scoreboard">
+                <rect x="123" y="164" width="144" height="43" rx="3"/>
+                <path d="M195 164V207M129 170H189M201 170H261"/>
+                <text x="139" y="181">HOME</text><text x="251" y="181">AWAY</text>
+                <text className="football-score" x="195" y="198" textAnchor="middle">2 : 1</text>
+              </g>
+              <g className="football-tactics">
+                <circle cx="98" cy="280" r="7"/><circle cx="143" cy="309" r="7"/><circle cx="190" cy="277" r="7"/><circle cx="235" cy="311" r="7"/>
+                <path d="M98 280L143 309L190 277L235 311" />
+                <path d="M228 303L235 311L224 312" />
+              </g>
             </g>
 
             <g className="scene-dark-fairytale">
