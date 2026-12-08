@@ -7396,30 +7396,42 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   }
 }
 
-/* Radial connector: the arc follows the four open shortcuts,
-   meeting the outer buttons and passing behind the two upper buttons.
-   The main five-slot navigation dock remains untouched. */
+/* Final radial alignment: the arc runs through the centres of all
+   four shortcuts. The outer pair rises slightly; the inner pair lowers
+   evenly. The floating five-slot dock is left unchanged. */
 @media (max-width:760px) {
-  .mobile-radial-menu {
+  .mobile-designed-screen .mobile-radial-item.radial-overview {
+    bottom:12px !important;
+  }
+  .mobile-designed-screen .mobile-radial-item.radial-appearance {
+    bottom:12px !important;
+  }
+  .mobile-designed-screen .mobile-radial-item.radial-notes {
+    bottom:70px !important;
+  }
+  .mobile-designed-screen .mobile-radial-item.radial-finance {
+    bottom:70px !important;
+  }
+  .mobile-designed-screen .mobile-radial-menu {
     width:min(360px,calc(100vw - 24px));
     height:140px;
     left:50%;
     bottom:calc(66px + env(safe-area-inset-bottom));
     transform:translateX(-50%);
   }
-  .mobile-radial-menu::before {
+  .mobile-designed-screen .mobile-radial-menu::before {
     left:33px;
     right:33px;
-    bottom:31px;
+    bottom:33px;
     width:auto;
-    height:80px;
+    height:64px;
     border:1px solid color-mix(in srgb,var(--highlight) 62%,var(--line));
     border-bottom:0;
     border-radius:50% 50% 0 0 / 100% 100% 0 0;
     transform:scale(.96);
     transform-origin:bottom center;
   }
-  .mobile-radial-menu.is-open::before {
+  .mobile-designed-screen .mobile-radial-menu.is-open::before {
     transform:scale(1);
   }
 }
