@@ -7721,3 +7721,457 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   }
 }
 
+
+
+/* =========================================================
+   SECOND VISUAL IDENTITY PASS
+   Distinctive motifs are brought forward in the hero, page
+   scenery and surfaces without flattening the themes into
+   one shared style. Marine Life keeps its existing movement.
+   ========================================================= */
+.welcome-theme-motif {
+  position:relative;
+  z-index:1;
+  width:142px;
+  height:108px;
+  color:var(--highlight);
+  filter:drop-shadow(0 3px 7px rgba(0,0,0,.10));
+}
+.panel-engraving { opacity:.29; }
+.page-heading-motif { opacity:.32; }
+
+.app-shell.theme-luxury .scene-luxury { opacity:.58; stroke-width:1.9; }
+.app-shell.theme-coquette .scene-coquette { opacity:.58; stroke-width:1.9; }
+.app-shell.theme-dark-academia .scene-academia { opacity:.56; stroke-width:1.85; }
+.app-shell.theme-botanical .scene-botanical { opacity:.62; stroke-width:1.9; }
+.app-shell.theme-celestial .scene-celestial { opacity:.7; stroke-width:1.7; }
+.app-shell.theme-mediterranean .scene-mediterranean { opacity:.7; stroke-width:1.8; }
+.app-shell.theme-retro-70s .scene-retro-70s { opacity:.68; stroke-width:2.8; }
+.app-shell.theme-y2k-chrome-pop .scene-y2k-chrome-pop { opacity:.72; stroke-width:1.9; }
+.app-shell.theme-enchanted-forest .scene-enchanted-forest { opacity:.7; stroke-width:1.8; }
+.app-shell.theme-scandinavian-folk .scene-scandinavian-folk { opacity:.7; stroke-width:1.9; }
+.app-shell.theme-pixel-quest .scene-pixel-quest { opacity:.72; stroke-width:2.2; }
+.app-shell.theme-art-deco .scene-art-deco { opacity:.72; stroke-width:1.8; }
+.app-shell.theme-dark-fairytale .scene-dark-fairytale { opacity:.68; stroke-width:1.9; }
+.app-shell.theme-paper-collage .scene-paper-collage { opacity:.72; stroke-width:1.8; }
+.app-shell.theme-marine-life .scene-marine-life { opacity:.95; }
+
+.app-shell.theme-luxury .panel,
+.app-shell.theme-luxury .stat-card,
+.app-shell.theme-luxury .habit-card,
+.app-shell.theme-luxury .goal-card,
+.app-shell.theme-luxury .note-card {
+  border-radius:10px !important;
+  border:1px solid #c8ad78 !important;
+  box-shadow:inset 0 0 0 2px rgba(198,168,112,.12),0 7px 20px rgba(95,75,43,.07) !important;
+}
+.app-shell.theme-luxury .panel { border-top:3px double #b28d54 !important; }
+
+.app-shell.theme-coquette .panel,
+.app-shell.theme-coquette .stat-card,
+.app-shell.theme-coquette .habit-card,
+.app-shell.theme-coquette .goal-card,
+.app-shell.theme-coquette .note-card {
+  border-radius:21px 21px 16px 16px !important;
+  border-color:#dfb5c4 !important;
+  box-shadow:0 8px 22px rgba(169,105,130,.09),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.app-shell.theme-coquette .panel { border-top:3px solid #d49caf !important; }
+
+.app-shell.theme-dark-academia .panel,
+.app-shell.theme-dark-academia .stat-card,
+.app-shell.theme-dark-academia .habit-card,
+.app-shell.theme-dark-academia .goal-card,
+.app-shell.theme-dark-academia .note-card {
+  border-radius:7px !important;
+  border-color:#76505b !important;
+  box-shadow:inset 3px 0 0 rgba(174,117,91,.24),0 8px 22px rgba(0,0,0,.16) !important;
+}
+.app-shell.theme-dark-academia .panel { border-top:2px solid #9b7051 !important; }
+
+.app-shell.theme-botanical .panel,
+.app-shell.theme-botanical .stat-card,
+.app-shell.theme-botanical .habit-card,
+.app-shell.theme-botanical .goal-card,
+.app-shell.theme-botanical .note-card {
+  border-radius:18px 6px 18px 6px !important;
+  border-color:#a9bea0 !important;
+  box-shadow:0 7px 20px rgba(57,91,61,.08),inset 0 1px 0 rgba(255,255,255,.82) !important;
+}
+.app-shell.theme-botanical .panel { border-top:3px solid #78966c !important; }
+
+.app-shell.theme-celestial .panel,
+.app-shell.theme-celestial .stat-card,
+.app-shell.theme-celestial .habit-card,
+.app-shell.theme-celestial .goal-card,
+.app-shell.theme-celestial .note-card {
+  border-color:#746c9f !important;
+  box-shadow:0 0 0 1px rgba(203,180,239,.12),0 9px 24px rgba(6,9,28,.19),inset 0 1px 0 rgba(255,255,255,.05) !important;
+}
+.app-shell.theme-celestial .panel { border-top:2px solid #c4a7ed !important; }
+
+.app-shell.theme-mediterranean .panel,
+.app-shell.theme-mediterranean .stat-card,
+.app-shell.theme-mediterranean .habit-card,
+.app-shell.theme-mediterranean .goal-card,
+.app-shell.theme-mediterranean .note-card {
+  border:1.5px solid #7897bd !important;
+  border-radius:8px !important;
+  box-shadow:inset 0 0 0 3px rgba(35,86,162,.045),0 7px 18px rgba(35,86,162,.07) !important;
+}
+.app-shell.theme-mediterranean .panel { border-top:4px solid #2356a2 !important; }
+
+.app-shell.theme-retro-70s .panel,
+.app-shell.theme-retro-70s .stat-card,
+.app-shell.theme-retro-70s .habit-card,
+.app-shell.theme-retro-70s .goal-card,
+.app-shell.theme-retro-70s .note-card {
+  border:2px solid #bd8c55 !important;
+  border-radius:20px 12px 20px 12px !important;
+  box-shadow:4px 4px 0 rgba(45,119,113,.16) !important;
+}
+.app-shell.theme-retro-70s .panel { border-top:5px solid #b94f2c !important; }
+
+.app-shell.theme-y2k-chrome-pop .panel,
+.app-shell.theme-y2k-chrome-pop .stat-card,
+.app-shell.theme-y2k-chrome-pop .habit-card,
+.app-shell.theme-y2k-chrome-pop .goal-card,
+.app-shell.theme-y2k-chrome-pop .note-card {
+  border:1.5px solid #9d91d0 !important;
+  border-radius:20px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 7px 22px rgba(93,69,167,.12) !important;
+}
+.app-shell.theme-y2k-chrome-pop .panel { border-top:3px solid #50b9cc !important; }
+
+.app-shell.theme-enchanted-forest .panel,
+.app-shell.theme-enchanted-forest .stat-card,
+.app-shell.theme-enchanted-forest .habit-card,
+.app-shell.theme-enchanted-forest .goal-card,
+.app-shell.theme-enchanted-forest .note-card {
+  border:1px solid #8c845e !important;
+  border-radius:13px !important;
+  box-shadow:0 0 18px rgba(196,163,98,.08),inset 0 1px 0 rgba(255,255,255,.05) !important;
+}
+.app-shell.theme-enchanted-forest .panel { border-top:3px solid #c4a36b !important; }
+
+.app-shell.theme-scandinavian-folk .panel,
+.app-shell.theme-scandinavian-folk .stat-card,
+.app-shell.theme-scandinavian-folk .habit-card,
+.app-shell.theme-scandinavian-folk .goal-card,
+.app-shell.theme-scandinavian-folk .note-card {
+  border:1.5px solid #c79e82 !important;
+  border-radius:12px !important;
+  box-shadow:inset 0 0 0 2px rgba(49,90,131,.055),0 7px 18px rgba(49,90,131,.07) !important;
+}
+.app-shell.theme-scandinavian-folk .panel { border-top:4px solid #315a83 !important; }
+
+.app-shell.theme-pixel-quest .panel,
+.app-shell.theme-pixel-quest .stat-card,
+.app-shell.theme-pixel-quest .habit-card,
+.app-shell.theme-pixel-quest .goal-card,
+.app-shell.theme-pixel-quest .note-card {
+  border:2px solid #7588a0 !important;
+  border-radius:4px !important;
+  box-shadow:4px 4px 0 rgba(8,13,27,.22) !important;
+}
+.app-shell.theme-pixel-quest .panel { border-top:4px solid #8bdf82 !important; }
+
+.app-shell.theme-art-deco .panel,
+.app-shell.theme-art-deco .stat-card,
+.app-shell.theme-art-deco .habit-card,
+.app-shell.theme-art-deco .goal-card,
+.app-shell.theme-art-deco .note-card {
+  border:1px solid #9c824a !important;
+  border-radius:5px !important;
+  box-shadow:inset 0 0 0 3px rgba(212,182,110,.08),0 8px 20px rgba(0,0,0,.12) !important;
+}
+.app-shell.theme-art-deco .panel { border-top:3px double #d4b66e !important; }
+
+.app-shell.theme-dark-fairytale .panel,
+.app-shell.theme-dark-fairytale .stat-card,
+.app-shell.theme-dark-fairytale .habit-card,
+.app-shell.theme-dark-fairytale .goal-card,
+.app-shell.theme-dark-fairytale .note-card {
+  border:1px solid #826485 !important;
+  border-radius:13px 5px 13px 5px !important;
+  box-shadow:inset 0 0 0 1px rgba(199,168,206,.08),0 9px 22px rgba(0,0,0,.15) !important;
+}
+.app-shell.theme-dark-fairytale .panel { border-top:3px solid #ad7b9d !important; }
+
+.app-shell.theme-paper-collage .panel,
+.app-shell.theme-paper-collage .stat-card,
+.app-shell.theme-paper-collage .habit-card,
+.app-shell.theme-paper-collage .goal-card,
+.app-shell.theme-paper-collage .note-card {
+  border:1px solid #c39b78 !important;
+  border-radius:6px 14px 7px 13px !important;
+  box-shadow:4px 5px 0 rgba(70,99,100,.12),inset 0 1px 0 rgba(255,255,255,.65) !important;
+}
+.app-shell.theme-paper-collage .panel { border-top:4px solid #b96549 !important; }
+
+.app-shell.theme-marine-life .panel,
+.app-shell.theme-marine-life .stat-card,
+.app-shell.theme-marine-life .habit-card,
+.app-shell.theme-marine-life .goal-card,
+.app-shell.theme-marine-life .note-card {
+  border:1px solid #70b2ad !important;
+  box-shadow:0 8px 22px rgba(15,104,111,.09),inset 0 1px 0 rgba(255,255,255,.54) !important;
+}
+.app-shell.theme-marine-life .panel { border-top:3px solid #e68e75 !important; }
+
+
+/* FOOTBALL CLUB — treat the old Ocean Atelier theme key as matchday design. */
+.app-shell.theme-ocean-atelier {
+  --page:#e9eee4;
+  --surface:#fffdf4;
+  --surface-soft:#f0f2e8;
+  --text:#1b312c;
+  --muted:#5b7066;
+  --line:#becdb9;
+  --accent:#c05237;
+  --accent-strong:#983b2c;
+  --accent-contrast:#fffaf0;
+  --highlight:#d9b45a;
+  --highlight-ink:#a56d2c;
+  --soft-accent:#e5edd7;
+  --placeholder:#63796d;
+}
+.app-shell.theme-ocean-atelier .theme-atmosphere {
+  background:
+    radial-gradient(ellipse at 11% 8%,rgba(217,180,90,.22),transparent 26%),
+    radial-gradient(ellipse at 91% 89%,rgba(192,82,55,.13),transparent 30%),
+    repeating-linear-gradient(90deg,rgba(39,102,63,.075) 0 26px,rgba(255,255,255,.04) 26px 52px),
+    linear-gradient(145deg,#eef1e8 0%,#dce8d9 54%,#f3eee2 100%) !important;
+}
+.app-shell.theme-ocean-atelier .welcome-card {
+  background:
+    radial-gradient(circle at 85% 50%,rgba(217,180,90,.18),transparent 33%),
+    linear-gradient(112deg,#142c28 0%,#20583b 58%,#a94733 125%) !important;
+  border:1.5px solid #d9b45a !important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.065),0 10px 24px rgba(23,52,39,.18) !important;
+}
+.app-shell.theme-ocean-atelier .welcome-card::after {
+  content:"";
+  position:absolute;
+  right:8%;
+  top:50%;
+  width:170px;
+  height:170px;
+  transform:translateY(-50%);
+  border:1px solid rgba(255,245,218,.19);
+  border-radius:50%;
+  box-shadow:0 0 0 21px rgba(255,245,218,.035),0 0 0 44px rgba(255,245,218,.025);
+  pointer-events:none;
+}
+.app-shell.theme-ocean-atelier .welcome-card h2,
+.app-shell.theme-ocean-atelier .page-heading h1,
+.app-shell.theme-ocean-atelier .panel-heading-title h2 {
+  font-family:'Barlow Condensed','Arial Narrow',sans-serif !important;
+  font-weight:800 !important;
+  letter-spacing:.055em;
+  text-transform:uppercase;
+}
+.app-shell.theme-ocean-atelier .welcome-card h2 { font-size:39px; letter-spacing:.065em; }
+.app-shell.theme-ocean-atelier .welcome-card .eyebrow { color:#f1d78e !important; letter-spacing:.2em; }
+.app-shell.theme-ocean-atelier .welcome-card p { color:rgba(255,250,236,.86) !important; }
+.app-shell.theme-ocean-atelier .welcome-date,
+.app-shell.theme-ocean-atelier .welcome-time { color:#e9d28a !important; font-weight:700; }
+.app-shell.theme-ocean-atelier .welcome-art {
+  width:210px;
+  height:136px;
+  margin-right:10px;
+  position:relative;
+  z-index:2;
+}
+.app-shell.theme-ocean-atelier .football-hero-illustration {
+  width:100%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+.app-shell.theme-ocean-atelier .football-hero-label,
+.app-shell.theme-ocean-atelier .football-hero-caption {
+  color:#f4dda2;
+  font-size:7px;
+  font-weight:800;
+  letter-spacing:.18em;
+  white-space:nowrap;
+}
+.app-shell.theme-ocean-atelier .football-hero-illustration svg {
+  width:100%;
+  max-height:110px;
+  overflow:visible;
+}
+.app-shell.theme-ocean-atelier .hero-stand { fill:none; stroke:#f3e9cd; stroke-width:1.5; opacity:.65; }
+.app-shell.theme-ocean-atelier .hero-stand-lights { stroke:#e9c86f; stroke-width:2; stroke-linecap:round; }
+.app-shell.theme-ocean-atelier .hero-crest { fill:#d8b65f; stroke:#f2dfa6; stroke-width:1.3; }
+.app-shell.theme-ocean-atelier .hero-crest-inner { fill:#173a2d; stroke:#f5edcf; stroke-width:1; }
+.app-shell.theme-ocean-atelier .hero-shirt { fill:#f3ead5; stroke:#d8b65f; stroke-width:1.7; }
+.app-shell.theme-ocean-atelier .hero-shirt-stripe { fill:none; stroke:#b84633; stroke-width:3.2; }
+.app-shell.theme-ocean-atelier .hero-shirt-neck { fill:none; stroke:#174b36; stroke-width:2; }
+.app-shell.theme-ocean-atelier .hero-shirt-number { fill:#173a2d; font:800 17px 'Barlow Condensed',sans-serif; }
+.app-shell.theme-ocean-atelier .hero-ball-base { fill:#f4f0df; stroke:#1b392e; stroke-width:2; }
+.app-shell.theme-ocean-atelier .hero-ball-seams { fill:none; stroke:#1b392e; stroke-width:2; }
+.app-shell.theme-ocean-atelier .hero-ball-glint { fill:none; stroke:#c05237; stroke-width:2.5; stroke-linecap:round; }
+.app-shell.theme-ocean-atelier .hero-trophy { fill:none; stroke:#e0bd65; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.app-shell.theme-ocean-atelier .hero-spark { stroke:#e0bd65; stroke-width:2; stroke-linecap:round; }
+.app-shell.theme-ocean-atelier .stat-card,
+.app-shell.theme-ocean-atelier .panel,
+.app-shell.theme-ocean-atelier .habit-card,
+.app-shell.theme-ocean-atelier .goal-card,
+.app-shell.theme-ocean-atelier .note-card,
+.app-shell.theme-ocean-atelier .task-card {
+  background:rgba(255,253,244,.96) !important;
+  border-color:#c4d1bd !important;
+  box-shadow:0 6px 19px rgba(27,70,45,.075),inset 0 1px 0 rgba(255,255,255,.96) !important;
+}
+.app-shell.theme-ocean-atelier .panel { border-top:3px solid #c05237 !important; }
+.app-shell.theme-ocean-atelier .panel-heading { border-bottom-color:rgba(31,88,57,.22) !important; }
+.app-shell.theme-ocean-atelier .panel-kicker,
+.app-shell.theme-ocean-atelier .panel-heading::before,
+.app-shell.theme-ocean-atelier .panel-heading::after,
+.app-shell.theme-ocean-atelier .page-heading::after,
+.app-shell.theme-ocean-atelier .page-heading .eyebrow,
+.app-shell.theme-ocean-atelier .page-heading-motif,
+.app-shell.theme-ocean-atelier .panel-title-motif { color:#a56d2c !important; }
+.app-shell.theme-ocean-atelier .page-heading h1,
+.app-shell.theme-ocean-atelier .stat-card strong { color:#1d4934; }
+.app-shell.theme-ocean-atelier .stat-card strong {
+  font-family:'Barlow Condensed','Arial Narrow',sans-serif;
+  font-size:31px;
+}
+.app-shell.theme-ocean-atelier .field input,
+.app-shell.theme-ocean-atelier .field select,
+.app-shell.theme-ocean-atelier .field textarea,
+.app-shell.theme-ocean-atelier .search-field input {
+  background:#f6f6ed !important;
+  border-color:#c3d1bd !important;
+  color:#1b312c !important;
+}
+.app-shell.theme-ocean-atelier .field input:focus,
+.app-shell.theme-ocean-atelier .field select:focus,
+.app-shell.theme-ocean-atelier .field textarea:focus {
+  border-color:#c05237 !important;
+  box-shadow:0 0 0 3px rgba(192,82,55,.14) !important;
+}
+.app-shell.theme-ocean-atelier .mobile-page-header,
+.app-shell.theme-ocean-atelier .mobile-app-bottom-nav,
+.app-shell.theme-ocean-atelier .finance-mobile-bottom-nav {
+  background:rgba(255,253,244,.94) !important;
+  border-color:#c4d1bd !important;
+}
+.app-shell.theme-ocean-atelier .mobile-app-bottom-nav > button.active,
+.app-shell.theme-ocean-atelier .nav-item.active {
+  color:#a94733 !important;
+  background:#f3e3d2 !important;
+}
+.app-shell.theme-ocean-atelier .button-primary,
+.app-shell.theme-ocean-atelier .finance-submit {
+  background:linear-gradient(135deg,#b94c35,#d17a43) !important;
+  border-color:#a53e2e !important;
+  color:#fffaf0 !important;
+}
+.app-shell.theme-ocean-atelier .button-secondary {
+  background:#e7eee0 !important;
+  border-color:#c4d1bd !important;
+  color:#23553a !important;
+}
+.app-shell.theme-ocean-atelier .theme-selected { color:#a94733 !important; }
+.app-shell.theme-ocean-atelier .theme-card {
+  background:#f6f6ed !important;
+  border-color:#c4d1bd !important;
+}
+.app-shell.theme-ocean-atelier .theme-card.selected { outline-color:#c05237 !important; }
+.app-shell.theme-ocean-atelier .theme-preview-ocean-atelier {
+  background:
+    radial-gradient(circle at 50% 50%,transparent 0 12px,rgba(255,249,223,.92) 12.5px 13.5px,transparent 14px),
+    linear-gradient(90deg,transparent 49.5%,rgba(255,249,223,.8) 49.5% 50.5%,transparent 50.5%),
+    repeating-linear-gradient(90deg,#174a32 0 16px,#28633f 16px 32px) !important;
+  border:1px solid #b59b58;
+}
+.app-shell.theme-ocean-atelier .theme-preview-ocean-atelier::after {
+  content:"⚽";
+  position:absolute;
+  right:8px;
+  bottom:5px;
+  color:#fff5d9;
+  font-size:18px;
+}
+.app-shell.theme-ocean-atelier .theme-motif .motif-ocean-atelier,
+.app-shell.theme-ocean-atelier .page-heading-motif,
+.app-shell.theme-ocean-atelier .panel-title-motif { color:#b18139 !important; }
+.app-shell.theme-ocean-atelier .scene-ocean-atelier {
+  opacity:.94;
+  fill:none;
+  stroke:#e9e6d1;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.app-shell.theme-ocean-atelier .football-stadium-frame { stroke:#b2c79c; stroke-width:2.3; opacity:.48; }
+.app-shell.theme-ocean-atelier .football-pitch-line,
+.app-shell.theme-ocean-atelier .football-centre-circle,
+.app-shell.theme-ocean-atelier .football-centre-spot,
+.app-shell.theme-ocean-atelier .football-penalty-box,
+.app-shell.theme-ocean-atelier .football-six-yard-box,
+.app-shell.theme-ocean-atelier .football-penalty-arcs,
+.app-shell.theme-ocean-atelier .football-corner-arcs { stroke:#f6f0da; opacity:.7; }
+.app-shell.theme-ocean-atelier .football-centre-circle { opacity:.47; }
+.app-shell.theme-ocean-atelier .football-centre-spot { fill:#f5edcf; opacity:.85; }
+.app-shell.theme-ocean-atelier .football-tactic-route { stroke:#e6c35f; stroke-width:2.6; stroke-dasharray:5 7; opacity:.78; }
+.app-shell.theme-ocean-atelier .football-tactic-dash { stroke:#e6c35f; stroke-width:2.8; opacity:.9; }
+.app-shell.theme-ocean-atelier .football-light-beam { stroke:#fff5d8; stroke-width:15; opacity:.08; }
+.app-shell.theme-ocean-atelier .football-floodlight { stroke:#f2ce73; stroke-width:2.5; opacity:.9; }
+.app-shell.theme-ocean-atelier .football-grass-mark { stroke:#6e9d59; stroke-width:2.8; opacity:.7; }
+.app-shell.theme-ocean-atelier .football-ball { fill:#f7f2df; stroke:#a94733; stroke-width:2.2; opacity:.94; }
+.app-shell.theme-ocean-atelier .football-ball-drifting { transform-box:fill-box; transform-origin:center; animation:football-ball-roll 18s ease-in-out infinite; }
+.app-shell.theme-ocean-atelier .football-ball-small { opacity:.7; }
+.app-shell.theme-ocean-atelier .football-stands { fill:none; stroke:#d9b45a; stroke-width:2; opacity:.68; }
+.app-shell.theme-ocean-atelier .football-crowd { fill:#bf674b; stroke:#f0d28c; stroke-width:1; opacity:.8; }
+.app-shell.theme-ocean-atelier .football-goal { fill:none; stroke:#f4edd6; stroke-width:1.5; opacity:.67; }
+.app-shell.theme-ocean-atelier .football-corner-flags { fill:#c05237; stroke:#f4dfad; stroke-width:1.8; }
+.app-shell.theme-ocean-atelier .football-shirt { fill:#f5ead0; stroke:#bd5138; stroke-width:2; }
+.app-shell.theme-ocean-atelier .football-shirt-stripes { fill:none; stroke:#1f6742; stroke-width:3; }
+.app-shell.theme-ocean-atelier .football-shirt-neck { fill:none; stroke:#d3a94f; stroke-width:2; }
+.app-shell.theme-ocean-atelier .football-shirt-number { fill:#193d2e; font:800 22px 'Barlow Condensed',sans-serif; }
+.app-shell.theme-ocean-atelier .football-trophy { fill:#d2aa4f; stroke:#f1d98f; stroke-width:2; stroke-linejoin:round; }
+.app-shell.theme-ocean-atelier .football-scarf { fill:#a94733; stroke:#e8cb79; stroke-width:1.6; }
+.app-shell.theme-ocean-atelier .football-scarf-stripes { stroke:#f5ead0; stroke-width:3; }
+.app-shell.theme-ocean-atelier .football-scoreboard rect { fill:#132d27; stroke:#d9b45a; stroke-width:1.8; }
+.app-shell.theme-ocean-atelier .football-scoreboard path { stroke:#e3c56f; stroke-width:1; }
+.app-shell.theme-ocean-atelier .football-scoreboard text { fill:#f3e9cb; font:700 7px 'Barlow Condensed',sans-serif; letter-spacing:.08em; }
+.app-shell.theme-ocean-atelier .football-scoreboard .football-score { fill:#f1cf72; font-size:14px; font-weight:800; }
+.app-shell.theme-ocean-atelier .football-tactics { fill:#d3b257; stroke:#f7ebc9; stroke-width:1.5; opacity:.82; }
+.app-shell.theme-ocean-atelier .football-tactics path { fill:none; stroke:#d3b257; stroke-width:2; stroke-dasharray:4 4; }
+@keyframes football-ball-roll {
+  0%,100% { transform:translate(0,0) rotate(0deg); }
+  50% { transform:translate(-20px,14px) rotate(165deg); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-shell.theme-ocean-atelier .football-ball-drifting { animation:none !important; }
+}
+@media (max-width:760px) {
+  .mobile-designed-screen .welcome-theme-motif { width:72px; height:68px; }
+  .mobile-designed-screen .panel-engraving { opacity:.22; }
+  .mobile-designed-screen .page-heading-motif { opacity:.23; }
+  .mobile-designed-screen.theme-ocean-atelier .theme-atmosphere {
+    background:
+      radial-gradient(ellipse at 10% 4%,rgba(217,180,90,.19),transparent 30%),
+      repeating-linear-gradient(90deg,rgba(27,88,51,.065) 0 22px,transparent 22px 44px),
+      linear-gradient(160deg,#edf1e7,#dce8d9 62%,#f1ecdf) !important;
+  }
+  .mobile-designed-screen.theme-ocean-atelier .welcome-card { min-height:178px; }
+  .mobile-designed-screen.theme-ocean-atelier .welcome-card h2 { font-size:32px; }
+  .mobile-designed-screen.theme-ocean-atelier .welcome-art { width:88px; height:92px; flex:0 0 88px; margin-right:0; transform:none; }
+  .mobile-designed-screen.theme-ocean-atelier .football-hero-label,
+  .mobile-designed-screen.theme-ocean-atelier .football-hero-caption { font-size:5px; letter-spacing:.08em; }
+  .mobile-designed-screen.theme-ocean-atelier .football-hero-illustration svg { max-height:72px; }
+  .mobile-designed-screen.theme-ocean-atelier .scene-ocean-atelier { opacity:.82; }
+  .mobile-designed-screen.theme-ocean-atelier .football-tactic-route { opacity:.66; }
+  .mobile-designed-screen.theme-ocean-atelier .mobile-app-bottom-nav { background:rgba(255,253,244,.93) !important; border-color:#bdcdb8 !important; }
+  .mobile-designed-screen.theme-ocean-atelier .football-stands { opacity:.48; }
+  .mobile-designed-screen.theme-ocean-atelier .football-crowd { opacity:.55; }
+}
