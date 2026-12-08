@@ -13,7 +13,8 @@
 - Metas com progresso manual.
 - Anotações com busca, edição e exclusão.
 - Financeiro manual básico com receitas, despesas e saldo calculado.
-- Quatro temas visuais: Luxury, Coquette, Dark Academia e Botanical.
+- Dezesseis temas visuais: Luxury, Coquette, Dark Academia, Botanical, Celestial, Mediterranean, Retro 70s, Y2K Chrome Pop, Enchanted Forest, Scandinavian Folk, Pixel Quest, Art Deco, Ocean Atelier, Dark Fairytale, Paper Collage e Marine Life.
+- Navegação inferior flutuante no celular, fixa à janela e independente da rolagem do conteúdo.
 - Persistência no armazenamento local do navegador.
 - Exportação e importação de backup JSON.
 - Manifesto e service worker para instalação PWA e cache básico do app shell.
