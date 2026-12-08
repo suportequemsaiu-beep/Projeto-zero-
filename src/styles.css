@@ -8898,3 +8898,220 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .drawing-tool-group { gap:4px; }
   .drawing-tool-group button { min-width:0; padding-left:4px; padding-right:4px; font-size:9px; }
 }
+
+
+/* =========================================================
+   AGENDA ↔ DIÁRIO — date-level navigation and entry markers.
+   ========================================================= */
+.agenda-date-rail button.has-diary::before {
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:5px;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--theme-edge-color,var(--highlight));
+  transform:translateX(-50%);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--surface) 88%,transparent);
+}
+.agenda-date-rail button.selected.has-diary::before { background:var(--accent-contrast); }
+.agenda-diary-dot { display:none; }
+.agenda-diary-bridge {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:13px 16px;
+  margin:0 0 16px;
+  border:1px solid color-mix(in srgb,var(--theme-edge-color) 38%,var(--line));
+  border-radius:13px;
+  background:linear-gradient(105deg,color-mix(in srgb,var(--theme-edge-color) 9%,var(--surface)),var(--surface));
+}
+.agenda-diary-bridge > div { display:grid; gap:4px; min-width:0; }
+.agenda-diary-bridge strong { color:var(--text); font:600 12px var(--font-display); }
+.agenda-diary-bridge span { color:var(--muted); font-size:10px; text-transform:capitalize; }
+.agenda-diary-bridge > button {
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:36px;
+  padding:8px 12px;
+  border:1px solid color-mix(in srgb,var(--theme-edge-color) 48%,var(--line));
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--accent);
+  font-size:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+.agenda-diary-bridge > button span { color:var(--theme-edge-color); font-size:13px; }
+.diary-history-search { margin-bottom:12px; }
+
+/* Caderno management — controls stay compact and wrap on narrow screens. */
+.notebook-intro { flex-wrap:wrap; }
+.notebook-intro-link {
+  margin-left:auto;
+  min-height:34px;
+  padding:7px 12px;
+  border:1px solid color-mix(in srgb,var(--theme-edge-color) 42%,var(--line));
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--accent);
+  font-size:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+.notebook-management-row {
+  display:flex;
+  align-items:end;
+  gap:12px;
+  margin-bottom:12px;
+}
+.notebook-management-row .field { flex:1; min-width:0; }
+.notebook-delete-button { min-height:39px; white-space:nowrap; }
+.notebook-page-actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 0 12px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:12px;
+}
+.notebook-page-actions > span { color:var(--muted); font-size:10px; white-space:nowrap; }
+.notebook-page-actions > div { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
+.notebook-page-actions .button { min-height:33px; padding:7px 10px; font-size:9px; }
+.notebook-page-actions .button:disabled { opacity:.38; cursor:not-allowed; }
+.notebook-page-tabs button { max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.notebook-library-card { position:relative; overflow:hidden; }
+.notebook-library-card::after {
+  content:"";
+  position:absolute;
+  top:0;bottom:0;left:0;
+  width:3px;
+  background:color-mix(in srgb,var(--theme-edge-color) 68%,transparent);
+}
+
+/* VINTAGE STATIONERY — correspondence paper, ink and postmarks. */
+.theme-vintage-stationery {
+  --page:#efe5d3;
+  --surface:#fbf6eb;
+  --surface-soft:#f1e7d6;
+  --text:#303e4d;
+  --muted:#77736b;
+  --line:#cdbda4;
+  --accent:#33475c;
+  --accent-contrast:#fffaf0;
+  --highlight:#ad6558;
+  --soft-accent:#e9d9c7;
+  --danger:#a64d4c;
+  --highlight-ink:#966154;
+}
+.theme-vintage-stationery .theme-atmosphere {
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(177,119,88,.17),transparent 34%),
+    radial-gradient(ellipse at 92% 83%,rgba(60,77,95,.12),transparent 32%),
+    repeating-linear-gradient(0deg,rgba(116,92,64,.025) 0 1px,transparent 1px 5px),
+    linear-gradient(145deg,#f4ead8,#e9ddc9 58%,#f2e8d7) !important;
+}
+.theme-vintage-stationery .welcome-card {
+  color:#f8f0e3 !important;
+  background:linear-gradient(125deg,#354a60,#526377 58%,#873f43) !important;
+  border:1px solid #c18c72 !important;
+  box-shadow:inset 0 0 0 3px rgba(255,241,218,.12),0 8px 22px rgba(55,43,31,.11) !important;
+}
+.theme-vintage-stationery .stat-card,
+.theme-vintage-stationery .panel,
+.theme-vintage-stationery .habit-card,
+.theme-vintage-stationery .goal-card,
+.theme-vintage-stationery .note-card,
+.theme-vintage-stationery .task-card {
+  background:#fbf6eb !important;
+  border-color:#cdbda4 !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.62),0 5px 15px rgba(66,53,37,.055) !important;
+}
+.theme-vintage-stationery .panel { border-radius:12px; }
+.theme-vintage-stationery .panel-heading { border-bottom-color:rgba(164,94,80,.28) !important; }
+.theme-vintage-stationery .panel-heading-title h2,
+.theme-vintage-stationery .page-heading h1,
+.theme-vintage-stationery .brand strong { font-family:'Cormorant Garamond',Georgia,serif; }
+.theme-vintage-stationery .panel-heading-title h2::after { color:#a4544c !important; }
+.theme-vintage-stationery .page-heading-motif,
+.theme-vintage-stationery .panel-title-motif { color:#a4544c !important; }
+.theme-vintage-stationery .button-primary,
+.theme-vintage-stationery .finance-submit {
+  background:linear-gradient(135deg,#354a60,#526377) !important;
+  border-color:#a4544c !important;
+  color:#fff9ed !important;
+}
+.theme-vintage-stationery .button-secondary {
+  border-color:#bd9c84 !important;
+  background:#f2e6d5 !important;
+  color:#384b5d !important;
+}
+.theme-vintage-stationery .theme-card.selected { outline-color:#a4544c !important; }
+.theme-vintage-stationery .theme-preview-vintage-stationery {
+  background:
+    radial-gradient(circle at 78% 24%,rgba(164,84,76,.18) 0 10px,transparent 11px),
+    repeating-linear-gradient(0deg,rgba(62,75,91,.08) 0 1px,transparent 1px 8px),
+    linear-gradient(135deg,#f5ead7,#e8d7c0) !important;
+  border:1px solid #bda58a;
+}
+.theme-vintage-stationery .theme-preview-vintage-stationery::after { content:"✉"; color:#a4544c; }
+.theme-vintage-stationery .scene-vintage-stationery {
+  opacity:.72;
+  fill:none;
+  stroke:#8c6255;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.theme-vintage-stationery .vintage-paper-edge { fill:rgba(255,249,236,.26); stroke:#b98e72; }
+.theme-vintage-stationery .vintage-letter { fill:rgba(255,249,236,.56); stroke:#8e7260; }
+.theme-vintage-stationery .vintage-letter-fold,
+.theme-vintage-stationery .vintage-letter-lines,
+.theme-vintage-stationery .vintage-quill-vein,
+.theme-vintage-stationery .vintage-postmark-lines { stroke:#927e6b; }
+.theme-vintage-stationery .vintage-postmark-frame { fill:rgba(255,249,236,.22); stroke:#a4544c; stroke-dasharray:3 4; }
+.theme-vintage-stationery .vintage-postmark-stamp { fill:rgba(164,84,76,.12); stroke:#a4544c; }
+.theme-vintage-stationery .vintage-postmark-rose { fill:rgba(164,84,76,.14); stroke:#a4544c; }
+.theme-vintage-stationery .vintage-quill { fill:rgba(164,84,76,.13); stroke:#a4544c; }
+.theme-vintage-stationery .vintage-inkwell { fill:rgba(51,71,92,.14); stroke:#33475c; }
+.theme-vintage-stationery .vintage-inkwell-neck,
+.theme-vintage-stationery .vintage-inkwell-cap { fill:rgba(51,71,92,.1); stroke:#33475c; }
+.theme-vintage-stationery .vintage-script { stroke:#a4544c; stroke-width:2.2; }
+
+/* The theme identity also applies to the navigation and notebook paper. */
+.app-shell.theme-vintage-stationery {
+  --theme-edge-color:#a4544c;
+  --theme-ornament:"✉";
+  --theme-tab-mark:"✧";
+}
+.app-shell.theme-vintage-stationery .theme-scenery-art .scene-vintage-stationery,
+.app-shell.theme-vintage-stationery .theme-motif .motif-vintage-stationery { display:block; }
+@media (max-width:760px) {
+  .mobile-designed-screen.theme-vintage-stationery .theme-scenery-art .scene-vintage-stationery { display:block; }
+  .mobile-designed-screen.theme-vintage-stationery .theme-atmosphere {
+    background:
+      radial-gradient(ellipse at 6% 10%,rgba(177,119,88,.19),transparent 33%),
+      radial-gradient(ellipse at 95% 83%,rgba(60,77,95,.12),transparent 32%),
+      repeating-linear-gradient(0deg,rgba(116,92,64,.025) 0 1px,transparent 1px 5px),
+      linear-gradient(145deg,#f4ead8,#e9ddc9 58%,#f2e8d7) !important;
+  }
+  .mobile-designed-screen.theme-vintage-stationery .mobile-page-header,
+  .mobile-designed-screen.theme-vintage-stationery .mobile-app-bottom-nav {
+    background:rgba(251,246,235,.91) !important;
+    border-color:#cdbda4 !important;
+  }
+  .mobile-designed-screen.theme-vintage-stationery .scene-vintage-stationery { opacity:.52; }
+  .notebook-management-row { align-items:stretch; flex-direction:column; gap:8px; }
+  .notebook-delete-button { width:100%; }
+  .notebook-page-actions { align-items:flex-start; flex-direction:column; }
+  .notebook-page-actions > div { width:100%; justify-content:flex-start; }
+  .notebook-page-actions .button { flex:1 1 auto; }
+  .agenda-diary-bridge { align-items:flex-start; flex-direction:column; }
+  .agenda-diary-bridge > button { width:100%; justify-content:center; }
+  .notebook-intro-link { margin-left:0; }
+}
