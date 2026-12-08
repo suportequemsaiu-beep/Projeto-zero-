@@ -7396,49 +7396,29 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   }
 }
 
-/* Radial wheel: compact arc centered over the More launcher.
-   Its endpoints align with the outer shortcut circles, not the full dock. */
+/* Radial wheel: keep the four shortcuts in their existing positions.
+   Restrict only the arc to the span between the Tarefas and Hábitos tabs. */
 @media (max-width:760px) {
   .mobile-radial-menu {
-    width:140px !important;
-    height:116px !important;
-    left:50% !important;
-    bottom:calc(66px + env(safe-area-inset-bottom)) !important;
-    transform:translateX(-50%) !important;
+    width:min(360px,calc(100vw - 24px));
+    height:140px;
+    left:50%;
+    bottom:calc(66px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);
   }
   .mobile-radial-menu::before {
-    left:50% !important;
-    right:auto !important;
-    bottom:40px !important;
-    width:140px !important;
-    height:70px !important;
-    border:1px solid color-mix(in srgb,var(--highlight) 62%,var(--line)) !important;
-    border-bottom:0 !important;
-    border-radius:140px 140px 0 0 !important;
-    transform:translateX(-50%) scale(.9) !important;
-    transform-origin:bottom center !important;
+    left:50%;
+    right:auto;
+    bottom:40px;
+    width:33.3333%;
+    height:70px;
+    border:1px solid color-mix(in srgb,var(--highlight) 62%,var(--line));
+    border-bottom:0;
+    border-radius:100% 100% 0 0 / 100% 100% 0 0;
+    transform:translateX(-50%) scale(.9);
+    transform-origin:bottom center;
   }
   .mobile-radial-menu.is-open::before {
-    transform:translateX(-50%) scale(1) !important;
-  }
-  .mobile-radial-item.radial-overview {
-    left:0 !important;
-    right:auto !important;
-    bottom:0 !important;
-  }
-  .mobile-radial-item.radial-notes {
-    left:calc(25% - 33px) !important;
-    right:auto !important;
-    bottom:20px !important;
-  }
-  .mobile-radial-item.radial-finance {
-    left:calc(75% - 33px) !important;
-    right:auto !important;
-    bottom:20px !important;
-  }
-  .mobile-radial-item.radial-appearance {
-    left:auto !important;
-    right:0 !important;
-    bottom:0 !important;
+    transform:translateX(-50%) scale(1);
   }
 }
