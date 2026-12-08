@@ -1797,6 +1797,7 @@ function App() {
           <button type="button" role="menuitem" className="mobile-radial-item radial-finance" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('finance'); setMobileRadialOpen(false); }}><span>◈</span><small>Financeiro</small></button>
           <button type="button" role="menuitem" className="mobile-radial-item radial-appearance" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('appearance'); setMobileRadialOpen(false); }}><span>⚙</span><small>Aparência</small></button>
         </div>
+      </main>
         <nav className="finance-mobile-bottom-nav mobile-app-bottom-nav" aria-label="Navegação do celular">
           <button type="button" className={activeView === 'agenda' ? 'active' : ''} onClick={() => { setActiveView('agenda'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Agenda"><span>▦</span><small>Agenda</small></button>
           <button type="button" className={activeView === 'tasks' ? 'active' : ''} onClick={() => { setActiveView('tasks'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Tarefas"><span>✓</span><small>Tarefas</small></button>
@@ -1804,7 +1805,6 @@ function App() {
           <button type="button" className={activeView === 'habits' ? 'active' : ''} onClick={() => { setActiveView('habits'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Hábitos"><span>❧</span><small>Hábitos</small></button>
           <button type="button" className={activeView === 'goals' ? 'active' : ''} onClick={() => { setActiveView('goals'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Metas"><span>↗</span><small>Metas</small></button>
         </nav>
-      </main>
     </div>
   );
 }
