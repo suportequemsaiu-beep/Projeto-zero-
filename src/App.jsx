@@ -515,19 +515,19 @@ function escapePrintHtml(value) {
   })[character]);
 }
 
-function printableStrokeSvg(strokes = []) {
+function printableStrokeSvg(strokes = [], namespace = 'page') {
   const list = Array.isArray(strokes) ? strokes : [];
   const pointString = (stroke) => (stroke.points || []).map((point) => point[0] + ',' + point[1]).join(' ');
   const masks = list.map((stroke, index) => {
     if (stroke.tool === 'eraser' || !list.slice(index + 1).some((item) => item.tool === 'eraser')) return '';
     const erasers = list.slice(index + 1).filter((item) => item.tool === 'eraser');
-    return '<mask id="print-erase-' + index + '"><rect width="1000" height="700" fill="white"/>' +
+    return '<mask id="' + namespace + '-erase-' + index + '"><rect width="1000" height="700" fill="white"/>' +
       erasers.map((eraser) => '<polyline points="' + pointString(eraser) + '" fill="none" stroke="black" stroke-width="' + Number(eraser.width || 28) + '" stroke-linecap="round" stroke-linejoin="round"/>').join('') +
       '</mask>';
   }).join('');
   const lines = list.map((stroke, index) => {
     if (stroke.tool === 'eraser') return '';
-    const mask = list.slice(index + 1).some((item) => item.tool === 'eraser') ? ' mask="url(#print-erase-' + index + ')"' : '';
+    const mask = list.slice(index + 1).some((item) => item.tool === 'eraser') ? ' mask="url(#' + namespace + '-erase-' + index + ')"' : '';
     const opacity = stroke.tool === 'highlighter' ? 0.28 : stroke.tool === 'pencil' ? 0.58 : 0.95;
     return '<polyline points="' + pointString(stroke) + '" fill="none" stroke="' + escapePrintHtml(stroke.color || '#26364a') + '" stroke-width="' + Number(stroke.width || 3) + '" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="' + opacity + '"' + mask + '/>';
   }).join('');
@@ -539,13 +539,14 @@ function exportNotebookPdf(title, pages) {
   const pageHtml = (Array.isArray(pages) ? pages : []).map((page, index) => {
     const paper = validPapers.includes(page.paper) ? page.paper : 'lined';
     const date = page.date || page.createdAt?.slice(0, 10) || '';
-    const images = (page.images || []).map((image) =>
+    const imageItems = (page.images || []).map((image) =>
       '<figure class="print-image"><img src="' + escapePrintHtml(image.dataUrl) + '" alt="' + escapePrintHtml(image.name || 'Imagem') + '"/><figcaption>' + escapePrintHtml(image.name || '') + '</figcaption></figure>'
     ).join('');
+    const images = imageItems ? '<div class="print-image-grid">' + imageItems + '</div>' : '';
     const body = escapePrintHtml(page.body || '').replace(/\n/g, '<br>');
     return '<section class="print-sheet paper-' + paper + '">' +
       '<header><div><small>' + escapePrintHtml(title) + '</small><h1>' + escapePrintHtml(page.title || ('Página ' + (index + 1))) + '</h1></div><time>' + escapePrintHtml(date ? formatDate(date, { day:'2-digit', month:'long', year:'numeric' }) : '') + '</time></header>' +
-      '<div class="print-body">' + body + '</div>' + images + printableStrokeSvg(page.strokes || []) +
+      '<div class="print-body">' + body + '</div>' + images + printableStrokeSvg(page.strokes || [], 'page-' + index) +
       '<footer>Projeto Zero · ' + (index + 1) + ' / ' + pages.length + '</footer></section>';
   }).join('');
   if (!pageHtml) {
