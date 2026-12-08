@@ -7388,3 +7388,92 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   }
   .app-shell.mobile-designed-screen .page-content { padding-bottom:calc(116px + env(safe-area-inset-bottom)) !important; }
 }
+
+
+/* Floating Instagram-inspired mobile navigation: stays visible while scrolling,
+   framed as a compact pill so theme scenery remains visible around it. */
+@media (max-width:760px) {
+  .mobile-designed-screen .mobile-app-bottom-nav {
+    position:fixed !important;
+    z-index:60 !important;
+    left:12px;
+    right:12px;
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    width:auto;
+    min-height:64px;
+    box-sizing:border-box;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:center;
+    gap:3px;
+    padding:6px 8px;
+    border:1px solid color-mix(in srgb,var(--line) 58%,transparent);
+    border-radius:32px;
+    background:color-mix(in srgb,var(--surface) 88%,transparent);
+    box-shadow:0 8px 26px color-mix(in srgb,var(--text) 14%,transparent),
+      inset 0 1px 0 color-mix(in srgb,#fff 58%,transparent);
+    backdrop-filter:blur(22px) saturate(1.2);
+    -webkit-backdrop-filter:blur(22px) saturate(1.2);
+  }
+  .mobile-designed-screen .mobile-app-bottom-nav > button {
+    width:100%;
+    min-width:0;
+    min-height:48px;
+    border-radius:25px;
+    padding:4px 1px;
+  }
+  .mobile-designed-screen .mobile-app-bottom-nav > button:not(.radial-menu-trigger) {
+    gap:3px;
+  }
+  .mobile-designed-screen .mobile-app-bottom-nav > button:not(.radial-menu-trigger) > span {
+    font-size:23px;
+    line-height:1;
+  }
+  .mobile-designed-screen .mobile-app-bottom-nav > button:not(.radial-menu-trigger) > small {
+    font-size:9px;
+    line-height:1.1;
+    font-weight:500;
+  }
+  .mobile-designed-screen .mobile-app-bottom-nav > button:not(.radial-menu-trigger).active {
+    background:color-mix(in srgb,var(--soft-accent) 82%,var(--surface));
+  }
+  .mobile-designed-screen .mobile-app-bottom-nav > button.finance-mobile-add {
+    width:52px;
+    height:52px;
+    min-height:52px;
+    justify-self:center;
+    margin-top:-17px;
+    border-radius:50%;
+    box-shadow:0 5px 15px color-mix(in srgb,var(--text) 22%,transparent);
+  }
+  .mobile-designed-screen .mobile-app-bottom-nav > button.finance-mobile-add > span {
+    font-size:30px;
+  }
+  .mobile-designed-screen .page-content {
+    padding-bottom:calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* Final mobile navigation override: keep the Instagram-style pill in the
+   viewport, not in document flow, regardless of earlier theme/layout rules. */
+@media (max-width:760px) {
+  .app-shell.mobile-designed-screen nav.mobile-app-bottom-nav {
+    position:fixed !important;
+    inset-inline:12px !important;
+    inset-block-end:calc(10px + env(safe-area-inset-bottom)) !important;
+    width:auto !important;
+    min-height:64px !important;
+    z-index:1000 !important;
+    border:1px solid color-mix(in srgb,var(--line) 58%,transparent) !important;
+    border-top:1px solid color-mix(in srgb,var(--line) 58%,transparent) !important;
+    border-radius:999px !important;
+    background:color-mix(in srgb,var(--surface) 88%,transparent) !important;
+    box-shadow:0 8px 26px color-mix(in srgb,var(--text) 14%,transparent),
+      inset 0 1px 0 color-mix(in srgb,#fff 58%,transparent) !important;
+    backdrop-filter:blur(22px) saturate(1.2) !important;
+    -webkit-backdrop-filter:blur(22px) saturate(1.2) !important;
+  }
+  .app-shell.mobile-designed-screen .page-content {
+    padding-bottom:calc(116px + env(safe-area-inset-bottom)) !important;
+  }
+}
