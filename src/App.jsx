@@ -417,13 +417,163 @@ function FormButton({ children = 'Adicionar' }) {
 }
 
 
+
+function compressNotebookImage(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type?.startsWith('image/')) {
+      reject(new Error('Escolha um arquivo de imagem.'));
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      reject(new Error('Cada imagem precisa ter até 10 MB.'));
+      return;
+    }
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const maxSide = 1440;
+        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Não foi possível processar a imagem.');
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/webp', 0.78);
+        URL.revokeObjectURL(objectUrl);
+        resolve({
+          id: makeId(),
+          name: String(file.name || 'Imagem').slice(0, 90),
+          dataUrl
+        });
+      } catch (error) {
+        URL.revokeObjectURL(objectUrl);
+        reject(error);
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Não foi possível abrir uma das imagens.'));
+    };
+    image.src = objectUrl;
+  });
+}
+
+function ImageAttachments({ images = [], onChange }) {
+  const [processing, setProcessing] = useState(false);
+  const safeImages = Array.isArray(images) ? images : [];
+  const addImages = async (event) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length) return;
+    const available = Math.max(0, 6 - safeImages.length);
+    if (!available) {
+      alert('Esta página já possui o limite de 6 imagens.');
+      return;
+    }
+    if (files.length > available) alert('É possível adicionar até 6 imagens por página. Vou incluir as primeiras disponíveis.');
+    setProcessing(true);
+    try {
+      const prepared = await Promise.all(files.slice(0, available).map(compressNotebookImage));
+      onChange([...safeImages, ...prepared]);
+    } catch (error) {
+      alert(error.message || 'Não foi possível adicionar as imagens.');
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  return (
+    <section className="notebook-image-attachments" aria-label="Fotos e imagens da página">
+      <div className="notebook-images-heading">
+        <strong>Fotos e imagens</strong>
+        <label className="notebook-image-add">
+          <input type="file" accept="image/*" multiple disabled={processing || safeImages.length >= 6} onChange={addImages} />
+          {processing ? 'Preparando…' : '＋ Adicionar imagem'}
+        </label>
+      </div>
+      {safeImages.length > 0 && (
+        <div className="notebook-image-grid">
+          {safeImages.map((image) => (
+            <figure className="notebook-image-item" key={image.id}>
+              <img src={image.dataUrl} alt={image.name || 'Imagem adicionada à página'} loading="lazy" />
+              <button type="button" onClick={() => onChange(safeImages.filter((item) => item.id !== image.id))} aria-label="Remover imagem">×</button>
+              <figcaption>{image.name || 'Imagem'}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+      <small>As imagens são reduzidas para ocupar menos espaço no armazenamento do aparelho.</small>
+    </section>
+  );
+}
+
+function escapePrintHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[character]);
+}
+
+function printableStrokeSvg(strokes = []) {
+  const list = Array.isArray(strokes) ? strokes : [];
+  const pointString = (stroke) => (stroke.points || []).map((point) => point[0] + ',' + point[1]).join(' ');
+  const masks = list.map((stroke, index) => {
+    if (stroke.tool === 'eraser' || !list.slice(index + 1).some((item) => item.tool === 'eraser')) return '';
+    const erasers = list.slice(index + 1).filter((item) => item.tool === 'eraser');
+    return '<mask id="print-erase-' + index + '"><rect width="1000" height="700" fill="white"/>' +
+      erasers.map((eraser) => '<polyline points="' + pointString(eraser) + '" fill="none" stroke="black" stroke-width="' + Number(eraser.width || 28) + '" stroke-linecap="round" stroke-linejoin="round"/>').join('') +
+      '</mask>';
+  }).join('');
+  const lines = list.map((stroke, index) => {
+    if (stroke.tool === 'eraser') return '';
+    const mask = list.slice(index + 1).some((item) => item.tool === 'eraser') ? ' mask="url(#print-erase-' + index + ')"' : '';
+    const opacity = stroke.tool === 'highlighter' ? 0.28 : stroke.tool === 'pencil' ? 0.58 : 0.95;
+    return '<polyline points="' + pointString(stroke) + '" fill="none" stroke="' + escapePrintHtml(stroke.color || '#26364a') + '" stroke-width="' + Number(stroke.width || 3) + '" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="' + opacity + '"' + mask + '/>';
+  }).join('');
+  return list.length ? '<svg class="print-drawing" viewBox="0 0 1000 700" preserveAspectRatio="none"><defs>' + masks + '</defs>' + lines + '</svg>' : '';
+}
+
+function exportNotebookPdf(title, pages) {
+  const validPapers = ['lined','dotted','grid','blank','narrow-lined','cornell'];
+  const pageHtml = (Array.isArray(pages) ? pages : []).map((page, index) => {
+    const paper = validPapers.includes(page.paper) ? page.paper : 'lined';
+    const date = page.date || page.createdAt?.slice(0, 10) || '';
+    const images = (page.images || []).map((image) =>
+      '<figure class="print-image"><img src="' + escapePrintHtml(image.dataUrl) + '" alt="' + escapePrintHtml(image.name || 'Imagem') + '"/><figcaption>' + escapePrintHtml(image.name || '') + '</figcaption></figure>'
+    ).join('');
+    const body = escapePrintHtml(page.body || '').replace(/\n/g, '<br>');
+    return '<section class="print-sheet paper-' + paper + '">' +
+      '<header><div><small>' + escapePrintHtml(title) + '</small><h1>' + escapePrintHtml(page.title || ('Página ' + (index + 1))) + '</h1></div><time>' + escapePrintHtml(date ? formatDate(date, { day:'2-digit', month:'long', year:'numeric' }) : '') + '</time></header>' +
+      '<div class="print-body">' + body + '</div>' + images + printableStrokeSvg(page.strokes || []) +
+      '<footer>Projeto Zero · ' + (index + 1) + ' / ' + pages.length + '</footer></section>';
+  }).join('');
+  if (!pageHtml) {
+    alert('Não há páginas para exportar.');
+    return;
+  }
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) {
+    alert('O navegador bloqueou a janela de exportação. Permita janelas pop-up para este endereço e tente novamente.');
+    return;
+  }
+  const documentHtml = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>' + escapePrintHtml(title) + '</title><style>' +
+    '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;color:#303b47;font-family:Arial,sans-serif;background:#fff}.print-sheet{position:relative;min-height:265mm;padding:16mm 15mm 20mm;border:1px solid #ddd;margin:0 auto 12mm;break-after:page;page-break-after:always;overflow:hidden;background-color:#fffefa;background-image:repeating-linear-gradient(to bottom,transparent 0 30px,#e8edf2 31px,#fffefa 32px)}.print-sheet:last-child{break-after:auto;page-break-after:auto}.print-sheet.paper-dotted{background-image:radial-gradient(#d8dfe5 .8px,transparent 1px);background-size:18px 18px}.print-sheet.paper-grid{background-image:linear-gradient(#e1e7ec 1px,transparent 1px),linear-gradient(90deg,#e1e7ec 1px,transparent 1px);background-size:22px 22px}.print-sheet.paper-blank{background:#fff}.print-sheet.paper-narrow-lined{background-image:repeating-linear-gradient(to bottom,transparent 0 22px,#e8edf2 23px,#fffefa 24px)}.print-sheet.paper-cornell{background-image:repeating-linear-gradient(to bottom,transparent 0 30px,#e8edf2 31px,#fffefa 32px),linear-gradient(90deg,transparent 0 29%,#d9a7a0 29% 29.2%,transparent 29.2%);background-color:#fffefa}.print-sheet header{display:flex;justify-content:space-between;gap:18px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #d9d2c7}.print-sheet header small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a7d6d}.print-sheet h1{margin:6px 0 0;font:600 25px Georgia,serif;color:#33475c}.print-sheet time{font-size:10px;color:#81786b;white-space:nowrap}.print-body{min-height:75mm;font-size:12px;line-height:1.9;white-space:normal;overflow-wrap:anywhere}.print-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.print-image{margin:10px 0;break-inside:avoid}.print-image img{display:block;max-width:100%;max-height:95mm;object-fit:contain;border:1px solid #ddd;padding:4px;background:#fff}.print-image figcaption{font-size:8px;color:#81786b;margin-top:3px}.print-drawing{display:block;width:100%;height:auto;max-height:110mm;margin-top:12mm;touch-action:auto}.print-sheet footer{position:absolute;bottom:8mm;left:15mm;right:15mm;border-top:1px solid #ddd;padding-top:6px;color:#999;font-size:8px;text-align:center}@media print{body{background:#fff}.print-sheet{margin:0;border:0;min-height:265mm}.print-sheet:last-child{break-after:auto}}' +
+    '</style></head><body>' + pageHtml + '<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print();},350);});<\/script></body></html>';
+  printWindow.document.open();
+  printWindow.document.write(documentHtml);
+  printWindow.document.close();
+}
+
 function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) {
   const [tool, setTool] = useState('pen');
   const [inkColor, setInkColor] = useState('#26364a');
   const [strokeWidth, setStrokeWidth] = useState(3);
   const [activeStroke, setActiveStroke] = useState(null);
+  const [redoStack, setRedoStack] = useState([]);
   const activeStrokeRef = useRef(null);
   const generatedId = useId().replace(/:/g, '');
+  const storedStrokes = Array.isArray(strokes) ? strokes : [];
   const maskPrefix = 'drawing-mask-' + generatedId;
 
   const pointFromEvent = (event) => {
@@ -468,13 +618,26 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
     if (!completed) return;
     activeStrokeRef.current = null;
     setActiveStroke(null);
-    onChange([...(Array.isArray(strokes) ? strokes : []), completed]);
+    onChange([...storedStrokes, completed]);
+    setRedoStack([]);
   };
 
-  const undo = () => onChange((Array.isArray(strokes) ? strokes : []).slice(0, -1));
+  const undo = () => {
+    if (!storedStrokes.length) return;
+    setRedoStack((items) => [...items, storedStrokes[storedStrokes.length - 1]]);
+    onChange(storedStrokes.slice(0, -1));
+  };
+  const redo = () => {
+    if (!redoStack.length) return;
+    onChange([...storedStrokes, redoStack[redoStack.length - 1]]);
+    setRedoStack((items) => items.slice(0, -1));
+  };
   const clear = () => {
-    if (!strokes.length) return;
-    if (window.confirm('Apagar todos os traços desta página?')) onChange([]);
+    if (!storedStrokes.length) return;
+    if (window.confirm('Apagar todos os traços desta página?')) {
+      onChange([]);
+      setRedoStack([]);
+    }
   };
 
   const renderLine = (stroke, key, mask) => (
@@ -492,7 +655,6 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
     />
   );
 
-  const storedStrokes = Array.isArray(strokes) ? strokes : [];
   return (
     <div className="drawing-pad-wrap">
       <div className="drawing-toolbar" aria-label="Ferramentas de desenho">
@@ -512,6 +674,8 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
           <span>Papel</span>
           <select aria-label="Tipo de papel" value={paper} onChange={(event) => onPaperChange(event.target.value)}>
             <option value="lined">Pautado</option>
+            <option value="narrow-lined">Linhas estreitas</option>
+            <option value="cornell">Cornell (estudos)</option>
             <option value="dotted">Pontilhado</option>
             <option value="grid">Quadriculado</option>
             <option value="blank">Em branco</option>
@@ -519,6 +683,7 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
         </label>
         <div className="drawing-history">
           <button type="button" onClick={undo} disabled={!storedStrokes.length} aria-label="Desfazer último traço">↶</button>
+          <button type="button" onClick={redo} disabled={!redoStack.length} aria-label="Refazer último traço">↷</button>
           <button type="button" onClick={clear} disabled={!storedStrokes.length} aria-label="Apagar todos os traços">Limpar</button>
         </div>
       </div>
@@ -729,6 +894,7 @@ function App() {
         title: 'Meu dia',
         body: '',
         strokes: [],
+        images: [],
         paper: 'lined',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -747,6 +913,7 @@ function App() {
       title: 'Primeira página',
       body: '',
       strokes: [],
+      images: [],
       paper: 'lined',
       createdAt: new Date().toISOString()
     };
@@ -768,6 +935,7 @@ function App() {
       title: 'Nova página',
       body: '',
       strokes: [],
+      images: [],
       paper: 'lined',
       createdAt: new Date().toISOString()
     };
@@ -815,6 +983,30 @@ function App() {
     if (selectedNotebookPageId === pageId) setSelectedNotebookPageId(pages[0]?.id || null);
   };
 
+
+  const duplicateNotebookPage = (notebookId, pageId) => {
+    const notebook = data.notebooks.find((item) => item.id === notebookId);
+    const source = notebook?.pages?.find((item) => item.id === pageId);
+    if (!notebook || !source) return;
+    const copy = {
+      ...source,
+      id: makeId(),
+      title: (source.title || 'Página') + ' (cópia)',
+      strokes: JSON.parse(JSON.stringify(source.strokes || [])),
+      images: [...(source.images || [])],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    updateList('notebooks', (items) => items.map((item) => {
+      if (item.id !== notebookId) return item;
+      const pages = [...(item.pages || [])];
+      const index = pages.findIndex((page) => page.id === pageId);
+      pages.splice(index + 1, 0, copy);
+      return { ...item, pages };
+    }));
+    setSelectedNotebookPageId(copy.id);
+  };
+
   const moveNotebookPage = (notebookId, pageId, offset) => {
     updateList('notebooks', (items) => items.map((notebook) => {
       if (notebook.id !== notebookId) return notebook;
@@ -825,6 +1017,19 @@ function App() {
       [pages[index], pages[target]] = [pages[target], pages[index]];
       return { ...notebook, pages };
     }));
+  };
+
+  const exportDiaryPage = (date) => {
+    const entry = data.diaryEntries.find((item) => item.date === date) || {
+      date, title: 'Meu dia', body: '', strokes: [], images: [], paper: 'lined'
+    };
+    exportNotebookPdf('Diário pessoal', [entry]);
+  };
+
+  const exportFreeNotebook = (notebookId) => {
+    const notebook = data.notebooks.find((item) => item.id === notebookId);
+    if (!notebook) return;
+    exportNotebookPdf(notebook.title || 'Meu caderno', notebook.pages || []);
   };
 
   const openDiaryForDate = (date) => {
@@ -1605,11 +1810,12 @@ function App() {
         {notebookMode === 'diary' ? (
           <>
             <Panel title="Meu diário" description="Uma página para cada dia. Escolha uma data para escrever ou reler seus registros." className="journal-editor-panel"
-              action={<div className="journal-date-actions"><input aria-label="Data do diário" type="date" value={diaryDate} onChange={(event) => { setDiaryDate(event.target.value); setSelectedDate(event.target.value); }} /><button type="button" className="button button-secondary" onClick={() => { setDiaryDate(TODAY); setSelectedDate(TODAY); }}>Hoje</button></div>}>
+              action={<div className="journal-date-actions"><input aria-label="Data do diário" type="date" value={diaryDate} onChange={(event) => { setDiaryDate(event.target.value); setSelectedDate(event.target.value); }} /><button type="button" className="button button-secondary" onClick={() => { setDiaryDate(TODAY); setSelectedDate(TODAY); }}>Hoje</button><button type="button" className="button button-primary" onClick={() => exportDiaryPage(diaryDate)}>Exportar PDF</button></div>}>
               <div className={"journal-page-sheet paper-" + (diaryEntry?.paper || "lined")}>
                 <div className="journal-page-meta"><span>{pageLabel(diaryDate)}</span><span>DIÁRIO PESSOAL</span></div>
                 <input className="notebook-page-title" value={diaryEntry?.title || ''} onChange={(event) => updateDiaryEntry(diaryDate, { title: event.target.value })} placeholder="Dê um título ao seu dia..." aria-label="Título do registro diário" />
                 <textarea className="notebook-page-text" value={diaryEntry?.body || ''} onChange={(event) => updateDiaryEntry(diaryDate, { body: event.target.value })} placeholder="Como foi seu dia? Escreva seus pensamentos, acontecimentos, ideias ou qualquer coisa que queira guardar..." rows={7} aria-label="Texto do diário" />
+                <ImageAttachments images={diaryEntry?.images || []} onChange={(images) => updateDiaryEntry(diaryDate, { images })} />
               </div>
               <DrawingPad
                 strokes={diaryEntry?.strokes || []}
@@ -1672,14 +1878,17 @@ function App() {
                   <div>
                     <button type="button" className="button button-secondary" onClick={() => moveNotebookPage(selectedNotebook.id, selectedPage.id, -1)} disabled={(selectedNotebook.pages || []).findIndex((page) => page.id === selectedPage.id) <= 0} aria-label="Mover página para a esquerda">←</button>
                     <button type="button" className="button button-secondary" onClick={() => moveNotebookPage(selectedNotebook.id, selectedPage.id, 1)} disabled={(selectedNotebook.pages || []).findIndex((page) => page.id === selectedPage.id) >= (selectedNotebook.pages || []).length - 1} aria-label="Mover página para a direita">→</button>
+                    <button type="button" className="button button-secondary" onClick={() => duplicateNotebookPage(selectedNotebook.id, selectedPage.id)}>Duplicar</button>
                     <button type="button" className="button button-primary" onClick={() => addNotebookPage(selectedNotebook.id)}>＋ Nova página</button>
                     <button type="button" className="button button-danger" onClick={() => deleteNotebookPage(selectedNotebook.id, selectedPage.id)} disabled={(selectedNotebook.pages || []).length <= 1}>Excluir página</button>
+                    <button type="button" className="button button-secondary" onClick={() => exportFreeNotebook(selectedNotebook.id)}>Exportar PDF</button>
                   </div>
                 </div>
                 <div className={"journal-page-sheet free-notebook-sheet paper-" + (selectedPage.paper || "lined")}>
                   <div className="journal-page-meta"><span>{formatDate((selectedPage.createdAt || TODAY).slice(0, 10), { day: '2-digit', month: 'long', year: 'numeric' })}</span><span>PÁGINA {(selectedNotebook.pages || []).findIndex((page) => page.id === selectedPage.id) + 1}</span></div>
                   <input className="notebook-page-title" value={selectedPage.title || ''} onChange={(event) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { title: event.target.value })} placeholder="Título da página..." aria-label="Título da página" />
                   <textarea className="notebook-page-text" value={selectedPage.body || ''} onChange={(event) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { body: event.target.value })} placeholder="Escreva suas anotações, ideias, listas ou rascunhos..." rows={7} aria-label="Texto da página" />
+                  <ImageAttachments images={selectedPage.images || []} onChange={(images) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { images })} />
                 </div>
                 <DrawingPad
                   strokes={selectedPage.strokes || []}
