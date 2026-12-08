@@ -7407,10 +7407,12 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     bottom:12px !important;
   }
   .mobile-designed-screen .mobile-radial-item.radial-notes {
-    bottom:62px !important;
+    bottom:70px !important;
+    translate:0 10px;
   }
   .mobile-designed-screen .mobile-radial-item.radial-finance {
-    bottom:62px !important;
+    bottom:70px !important;
+    translate:0 10px;
   }
   .mobile-designed-screen .mobile-radial-menu {
     width:min(360px,calc(100vw - 24px));
