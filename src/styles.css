@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Cinzel:wght@500;600;700&family=Parisienne&family=Playfair+Display:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Cinzel:wght@500;600;700&family=Parisienne&family=Playfair+Display:wght@500;600;700&display=swap');
 
 :root {
   font-family: 'DM Sans', sans-serif;
@@ -7438,3 +7438,286 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     transform:scale(1);
   }
 }
+
+/* =========================================================
+   FOOTBALL CLUB — stadium lights, touchlines and tactics.
+   The existing ocean-atelier storage key is intentionally
+   retained so previously selected themes migrate in place.
+   ========================================================= */
+.app-shell.theme-ocean-atelier {
+  --page:#e6eee3;
+  --surface:#fbfaf2;
+  --surface-soft:#edf2e8;
+  --text:#1c3c2c;
+  --muted:#526f5d;
+  --line:#c5d5c4;
+  --accent:#155438;
+  --accent-strong:#0c422b;
+  --accent-contrast:#fffdf0;
+  --highlight:#bfd94e;
+  --highlight-ink:#668b37;
+  --soft-accent:#dfebcf;
+  --danger:#a85048;
+  --placeholder:#526f5d;
+}
+.theme-ocean-atelier .theme-atmosphere {
+  background:
+    radial-gradient(ellipse at 7% 8%,rgba(190,217,77,.2),transparent 30%),
+    radial-gradient(ellipse at 94% 88%,rgba(21,84,56,.16),transparent 34%),
+    repeating-linear-gradient(90deg,rgba(32,92,58,.045) 0 30px,transparent 30px 60px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0 1px,transparent 1px 5px),
+    linear-gradient(145deg,#edf2e7 0%,#dce9dc 54%,#f0f1e5 100%) !important;
+}
+.theme-ocean-atelier .welcome-card {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid #b8d34c !important;
+  background:
+    radial-gradient(circle at 76% 48%,rgba(191,217,78,.18) 0 1px,transparent 2px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 34px,transparent 34px 68px),
+    linear-gradient(118deg,#0c3927 0%,#155438 58%,#2a6844 100%) !important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.045),0 9px 24px rgba(16,54,34,.14) !important;
+}
+.theme-ocean-atelier .welcome-card::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:210px;
+  height:210px;
+  right:8%;
+  top:50%;
+  border:1px solid rgba(228,241,211,.2);
+  border-radius:50%;
+  transform:translateY(-50%);
+  box-shadow:0 0 0 34px rgba(228,241,211,.045),0 0 0 68px rgba(228,241,211,.03);
+  pointer-events:none;
+}
+.theme-ocean-atelier .welcome-card h2,
+.theme-ocean-atelier .page-heading h1,
+.theme-ocean-atelier .panel-heading-title h2 {
+  font-family:'Barlow Condensed','Arial Narrow',sans-serif !important;
+  font-weight:700 !important;
+  letter-spacing:.045em;
+  text-transform:uppercase;
+}
+.theme-ocean-atelier .welcome-card h2 {
+  font-size:39px;
+  letter-spacing:.055em;
+}
+.theme-ocean-atelier .welcome-card .eyebrow {
+  color:#d2e6a5 !important;
+  letter-spacing:.2em;
+}
+.theme-ocean-atelier .welcome-card p { color:rgba(250,255,239,.82) !important; }
+.theme-ocean-atelier .welcome-date,
+.theme-ocean-atelier .welcome-time { color:#d9ed8c !important; }
+.theme-ocean-atelier .welcome-art .art-circle {
+  border-color:rgba(229,242,203,.4);
+}
+.theme-ocean-atelier .welcome-art .art-circle-two {
+  background:rgba(191,217,78,.12);
+}
+.theme-ocean-atelier .welcome-art .art-leaf {
+  color:#c7e05b;
+}
+.theme-ocean-atelier .stat-card,
+.theme-ocean-atelier .panel,
+.theme-ocean-atelier .habit-card,
+.theme-ocean-atelier .goal-card,
+.theme-ocean-atelier .note-card,
+.theme-ocean-atelier .task-card {
+  background:rgba(251,250,242,.96) !important;
+  border-color:#bfd0bd !important;
+  box-shadow:0 5px 17px rgba(21,61,39,.065),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.theme-ocean-atelier .panel {
+  border-top:3px solid #8eae43 !important;
+}
+.theme-ocean-atelier .panel-heading {
+  border-bottom-color:rgba(21,84,56,.18) !important;
+}
+.theme-ocean-atelier .panel-kicker,
+.theme-ocean-atelier .panel-heading::before,
+.theme-ocean-atelier .panel-heading::after,
+.theme-ocean-atelier .page-heading::after,
+.theme-ocean-atelier .page-heading .eyebrow,
+.theme-ocean-atelier .page-heading-motif,
+.theme-ocean-atelier .panel-title-motif {
+  color:#668b37 !important;
+}
+.theme-ocean-atelier .page-heading h1 {
+  color:#153f2b;
+}
+.theme-ocean-atelier .stat-card strong {
+  color:#174b32;
+  font-family:'Barlow Condensed','Arial Narrow',sans-serif;
+  font-size:31px;
+  letter-spacing:.015em;
+}
+.theme-ocean-atelier .field input,
+.theme-ocean-atelier .field select,
+.theme-ocean-atelier .field textarea,
+.theme-ocean-atelier .search-field input {
+  background:#f5f7ee !important;
+  border-color:#c5d5c4 !important;
+  color:#1c3c2c !important;
+}
+.theme-ocean-atelier .field input:focus,
+.theme-ocean-atelier .field select:focus,
+.theme-ocean-atelier .field textarea:focus {
+  border-color:#8eae43 !important;
+  box-shadow:0 0 0 3px rgba(191,217,78,.2) !important;
+}
+.theme-ocean-atelier .mobile-page-header,
+.theme-ocean-atelier .mobile-app-bottom-nav,
+.theme-ocean-atelier .finance-mobile-bottom-nav {
+  background:rgba(248,250,239,.94) !important;
+  border-color:#c1d2ba !important;
+}
+.theme-ocean-atelier .mobile-app-bottom-nav > button.active,
+.theme-ocean-atelier .nav-item.active {
+  color:#155438 !important;
+  background:#e2eccf !important;
+}
+.theme-ocean-atelier .button-primary,
+.theme-ocean-atelier .finance-submit {
+  background:linear-gradient(135deg,#155438,#2c7045) !important;
+  border-color:#8eae43 !important;
+  color:#fbffed !important;
+  box-shadow:0 3px 9px rgba(21,84,56,.13);
+}
+.theme-ocean-atelier .button-secondary {
+  background:#e8efdf !important;
+  border-color:#c3d3bb !important;
+  color:#245239 !important;
+}
+.theme-ocean-atelier .theme-selected { color:#47732e !important; }
+.theme-ocean-atelier .theme-card {
+  background:#f5f7ee !important;
+  border-color:#c1d2ba !important;
+}
+.theme-ocean-atelier .theme-card.selected { outline-color:#a9c944 !important; }
+.theme-ocean-atelier .theme-preview-ocean-atelier {
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 50%,transparent 0 12px,rgba(239,247,220,.9) 12.5px 13.5px,transparent 14px),
+    linear-gradient(90deg,transparent 49.5%,rgba(239,247,220,.75) 49.5% 50.5%,transparent 50.5%),
+    repeating-linear-gradient(90deg,#174a32 0 16px,#205c3d 16px 32px) !important;
+  border:1px solid #7d9d67;
+}
+.theme-ocean-atelier .theme-preview-ocean-atelier::after {
+  content:"⚽";
+  position:absolute;
+  right:8px;
+  bottom:5px;
+  color:#f6f4e8;
+  font-family:'DM Sans',sans-serif;
+  font-size:18px;
+  filter:grayscale(1);
+}
+.theme-ocean-atelier .theme-preview-ocean-atelier span { border-color:#f5f8e9; }
+.theme-ocean-atelier .theme-motif .motif-ocean-atelier,
+.theme-ocean-atelier .page-heading-motif,
+.theme-ocean-atelier .panel-title-motif { color:#6f963b !important; }
+
+/* Football-pitch illustration and tactical marks. */
+.theme-ocean-atelier .scene-ocean-atelier {
+  display:block;
+  opacity:.86;
+  fill:none;
+  stroke:#d8e7cd;
+  stroke-width:1.55;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.theme-ocean-atelier .football-stadium-frame {
+  stroke:#668e66;
+  stroke-width:2;
+  opacity:.28;
+}
+.theme-ocean-atelier .football-pitch-line,
+.theme-ocean-atelier .football-centre-circle,
+.theme-ocean-atelier .football-centre-spot,
+.theme-ocean-atelier .football-penalty-box,
+.theme-ocean-atelier .football-six-yard-box,
+.theme-ocean-atelier .football-penalty-arcs,
+.theme-ocean-atelier .football-corner-arcs {
+  stroke:#f7f8e9;
+  opacity:.56;
+}
+.theme-ocean-atelier .football-centre-circle { opacity:.38; }
+.theme-ocean-atelier .football-centre-spot { fill:#eef5dc; opacity:.65; }
+.theme-ocean-atelier .football-tactic-route {
+  stroke:#9dbd43;
+  stroke-width:2.2;
+  stroke-dasharray:5 8;
+  opacity:.66;
+}
+.theme-ocean-atelier .football-tactic-dash {
+  stroke:#9dbd43;
+  stroke-width:2.6;
+  opacity:.7;
+}
+.theme-ocean-atelier .football-light-beam {
+  stroke:#fbf7d9;
+  stroke-width:12;
+  opacity:.055;
+}
+.theme-ocean-atelier .football-floodlight {
+  stroke:#d8e88a;
+  stroke-width:2.1;
+  opacity:.65;
+}
+.theme-ocean-atelier .football-grass-mark {
+  stroke:#52835c;
+  stroke-width:2.5;
+  opacity:.48;
+}
+.theme-ocean-atelier .football-ball {
+  fill:#f8f6ea;
+  stroke:#17462f;
+  stroke-width:2;
+  opacity:.78;
+}
+.theme-ocean-atelier .football-ball-drifting {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:football-ball-roll 18s ease-in-out infinite;
+}
+.theme-ocean-atelier .football-ball-small { opacity:.55; }
+@keyframes football-ball-roll {
+  0%,100% { transform:translate(0,0) rotate(0deg); }
+  50% { transform:translate(-20px,14px) rotate(165deg); }
+}
+.theme-ocean-atelier .theme-scenery-art,
+.theme-ocean-atelier .scene-ocean-atelier { pointer-events:none; }
+@media (prefers-reduced-motion:reduce) {
+  .theme-ocean-atelier .football-ball-drifting { animation:none !important; }
+}
+@media (max-width:760px) {
+  .mobile-designed-screen.theme-ocean-atelier .theme-atmosphere {
+    background:
+      radial-gradient(ellipse at 10% 4%,rgba(191,217,78,.2),transparent 30%),
+      repeating-linear-gradient(90deg,rgba(26,86,54,.05) 0 24px,transparent 24px 48px),
+      linear-gradient(160deg,#e9f0e5,#dce9dc 62%,#edf0e4) !important;
+  }
+  .mobile-designed-screen.theme-ocean-atelier .welcome-card {
+    min-height:178px;
+  }
+  .mobile-designed-screen.theme-ocean-atelier .welcome-card h2 {
+    font-size:32px;
+  }
+  .mobile-designed-screen.theme-ocean-atelier .scene-ocean-atelier {
+    opacity:.68;
+  }
+  .mobile-designed-screen.theme-ocean-atelier .football-tactic-route {
+    opacity:.58;
+  }
+  .mobile-designed-screen.theme-ocean-atelier .mobile-app-bottom-nav {
+    background:rgba(248,250,239,.92) !important;
+    border-color:#b9cda9 !important;
+  }
+}
+
