@@ -431,7 +431,7 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
       id: makeId(),
       points: [point],
       color: tool === 'eraser' ? '#ffffff' : inkColor,
-      width: tool === 'eraser' ? 28 : tool === 'highlighter' ? Math.max(13, strokeWidth * 4) : strokeWidth,
+      width: tool === 'eraser' ? 28 : tool === 'highlighter' ? Math.max(13, strokeWidth * 4) : tool === 'pencil' ? Math.max(1, strokeWidth * 0.72) : strokeWidth,
       tool
     };
     activeStrokeRef.current = nextStroke;
@@ -474,7 +474,7 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
       strokeWidth={stroke.width || 3}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeOpacity={stroke.tool === 'highlighter' ? 0.28 : 0.95}
+      strokeOpacity={stroke.tool === 'highlighter' ? 0.28 : stroke.tool === 'pencil' ? 0.58 : 0.95}
       vectorEffect="non-scaling-stroke"
       mask={mask || undefined}
     />
@@ -486,6 +486,7 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
       <div className="drawing-toolbar" aria-label="Ferramentas de desenho">
         <div className="drawing-tool-group">
           <button type="button" className={tool === 'pen' ? 'selected' : ''} onClick={() => setTool('pen')}>Caneta</button>
+          <button type="button" className={tool === 'pencil' ? 'selected' : ''} onClick={() => setTool('pencil')}>Lápis</button>
           <button type="button" className={tool === 'highlighter' ? 'selected' : ''} onClick={() => setTool('highlighter')}>Marca-texto</button>
           <button type="button" className={tool === 'eraser' ? 'selected' : ''} onClick={() => setTool('eraser')}>Borracha</button>
         </div>
@@ -557,7 +558,7 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
               strokeWidth={activeStroke.width}
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeOpacity={activeStroke.tool === 'eraser' ? 0.3 : activeStroke.tool === 'highlighter' ? 0.28 : 0.95}
+              strokeOpacity={activeStroke.tool === 'eraser' ? 0.3 : activeStroke.tool === 'highlighter' ? 0.28 : activeStroke.tool === 'pencil' ? 0.58 : 0.95}
               vectorEffect="non-scaling-stroke"
             />
           )}
@@ -1535,7 +1536,7 @@ function App() {
           <>
             <Panel title="Meu diário" description="Uma página para cada dia. Escolha uma data para escrever ou reler seus registros." className="journal-editor-panel"
               action={<div className="journal-date-actions"><input aria-label="Data do diário" type="date" value={diaryDate} onChange={(event) => { setDiaryDate(event.target.value); setSelectedDate(event.target.value); }} /><button type="button" className="button button-secondary" onClick={() => { setDiaryDate(TODAY); setSelectedDate(TODAY); }}>Hoje</button></div>}>
-              <div className="journal-page-sheet">
+              <div className={"journal-page-sheet paper-" + (diaryEntry?.paper || "lined")}>
                 <div className="journal-page-meta"><span>{pageLabel(diaryDate)}</span><span>DIÁRIO PESSOAL</span></div>
                 <input className="notebook-page-title" value={diaryEntry?.title || ''} onChange={(event) => updateDiaryEntry(diaryDate, { title: event.target.value })} placeholder="Dê um título ao seu dia..." aria-label="Título do registro diário" />
                 <textarea className="notebook-page-text" value={diaryEntry?.body || ''} onChange={(event) => updateDiaryEntry(diaryDate, { body: event.target.value })} placeholder="Como foi seu dia? Escreva seus pensamentos, acontecimentos, ideias ou qualquer coisa que queira guardar..." rows={7} aria-label="Texto do diário" />
@@ -1588,7 +1589,7 @@ function App() {
                     <button type="button" role="tab" aria-selected={page.id === selectedPage.id} key={page.id} className={page.id === selectedPage.id ? 'active' : ''} onClick={() => setSelectedNotebookPageId(page.id)}>Página {index + 1}</button>
                   ))}
                 </div>
-                <div className="journal-page-sheet free-notebook-sheet">
+                <div className={"journal-page-sheet free-notebook-sheet paper-" + (selectedPage.paper || "lined")}>
                   <div className="journal-page-meta"><span>{formatDate((selectedPage.createdAt || TODAY).slice(0, 10), { day: '2-digit', month: 'long', year: 'numeric' })}</span><span>PÁGINA {(selectedNotebook.pages || []).findIndex((page) => page.id === selectedPage.id) + 1}</span></div>
                   <input className="notebook-page-title" value={selectedPage.title || ''} onChange={(event) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { title: event.target.value })} placeholder="Título da página..." aria-label="Título da página" />
                   <textarea className="notebook-page-text" value={selectedPage.body || ''} onChange={(event) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { body: event.target.value })} placeholder="Escreva suas anotações, ideias, listas ou rascunhos..." rows={7} aria-label="Texto da página" />
