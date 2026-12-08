@@ -30,7 +30,7 @@ const THEMES = [
   { id: 'pixel-quest', name: 'Pixel Quest', note: 'Pixel art, mapas e interface de RPG retrô', swatches: ['#171d32', '#8bdf82', '#9279db'] },
   { id: 'art-deco', name: 'Art Deco', note: 'Geometria arquitetônica, esmeralda e ouro', swatches: ['#102f2a', '#c39a4d', '#e7d6ac'] },
 
-  { id: 'ocean-atelier', name: 'Ocean Atelier', note: 'Paisagens costeiras, conchas e aquarela', swatches: ['#d7eeee', '#3f9da0', '#d7b58c'] },
+  { id: 'ocean-atelier', name: 'Football Club', note: 'Gramado, estádio iluminado e identidade de dia de jogo', swatches: ['#153d2b', '#b8d65b', '#f2efe1'] },
   { id: 'dark-fairytale', name: 'Dark Fairytale', note: 'Contos góticos, mariposas e espinhos', swatches: ['#241d2e', '#864d69', '#c8b7d7'] },
   { id: 'paper-collage', name: 'Paper Collage', note: 'Scrapbook, recortes, fitas e carimbos', swatches: ['#efe1c9', '#bd7857', '#405c62'] },
   { id: 'marine-life', name: 'Marine Life', note: 'Animais marinhos e vida subaquática ilustrada', swatches: ['#c9e5e1', '#16838a', '#ec9277'] }
@@ -322,12 +322,13 @@ function ThemeMotif({ className = '' }) {
         <path d="M16 86H112M25 77H103M36 68H92M47 59H81"/>
         <path d="M64 7L72 18L64 29L56 18Z M16 38L24 46L16 54L8 46Z M112 38L120 46L112 54L104 46Z"/>
       </g>
-      <g className="motif-ocean-atelier" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 34C20 22 33 22 45 34S70 46 82 34S108 22 120 34M8 49C20 37 33 37 45 49S70 61 82 49S108 37 120 49M8 64C20 52 33 52 45 64S70 76 82 64S108 52 120 64"/>
-        <path d="M64 8C49 26 45 37 64 52C83 37 79 26 64 8Z"/>
-        <path d="M64 22C57 31 56 39 64 45C72 39 71 31 64 22Z"/>
-        <path d="M64 52V83M54 83H74"/>
-        <circle cx="18" cy="15" r="3"/><circle cx="109" cy="18" r="4"/>
+      <g className="motif-ocean-atelier" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M64 7L103 21V48C103 68 85 82 64 91C43 82 25 68 25 48V21L64 7Z"/>
+        <circle cx="64" cy="47" r="25"/>
+        <path d="M64 34L76 43L72 58H56L52 43L64 34Z"/>
+        <path d="M64 34V22M76 43L91 38M72 58L82 72M56 58L46 72M52 43L37 38"/>
+        <path d="M15 31H28M100 31H113M15 64H27M101 64H113"/>
+        <path d="M17 79L25 71L33 79M95 79L103 71L111 79"/>
       </g>
       <g className="motif-dark-fairytale" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M14 86V45C14 20 35 8 64 8S114 20 114 45V86"/>
@@ -1495,6 +1496,12 @@ function App() {
                 <path d="M0 28V-34M-25 32L-19-21M25 32L19-21M-12 33L-8-31M12 33L8-31M-38 25L-31-8M38 25L31-8"/>
                 <path d="M-42 28Q0 50 42 28"/>
               </symbol>
+              <symbol id="scene-football" viewBox="-48 -48 96 96">
+                <circle cx="0" cy="0" r="39"/>
+                <path d="M0-15L14-5L9 12H-9L-14-5Z"/>
+                <path d="M0-15V-34M14-5L33-11M9 12L21 30M-9 12L-21 30M-14-5L-33-11"/>
+                <path d="M-33-11L-27-29M33-11L27-29M-21 30L-7 39M21 30L7 39"/>
+              </symbol>
               <symbol id="scene-moth" viewBox="-58 -42 116 84">
                 <path d="M-7 0C-52-54-62-4-35 25C-20 38-9 22-3 7ZM7 0C52-54 62-4 35 25C20 38 9 22 3 7Z"/>
                 <path d="M0-20V27M0-15L-9-28M0-15L9-28M-35 4L-16 9M35 4L16 9"/>
@@ -1678,14 +1685,26 @@ function App() {
             </g>
 
             <g className="scene-ocean-atelier">
-              <path className="ocean-wave" d="M-20 170C40 130 100 210 160 170S280 130 340 170S400 210 430 170M-20 190C40 150 100 230 160 190S280 150 340 190S400 230 430 190"/>
-              <path className="ocean-wave" d="M-20 690C40 650 100 730 160 690S280 650 340 690S400 730 430 690M-20 710C40 670 100 750 160 710S280 670 340 710S400 750 430 710"/>
-              <use href="#scene-shell" x="12" y="310" width="75" height="66" className="ocean-shell"/>
-              <use href="#scene-shell" x="300" y="520" width="72" height="63" className="ocean-shell"/>
-              <use href="#scene-shell" x="35" y="730" width="52" height="46" className="ocean-shell"/>
-              <path className="ocean-seaglass" d="M315 300L342 281L365 301L355 333L325 335Z M55 520L73 501L91 520L84 544L60 544Z"/>
-              <circle className="ocean-bubble" cx="102" cy="245" r="5"/><circle className="ocean-bubble" cx="116" cy="220" r="3"/><circle className="ocean-bubble" cx="270" cy="610" r="4"/>
-              <path className="ocean-foam" d="M0 400C30 380 60 420 90 400S150 380 180 400M210 455C240 435 270 475 300 455S360 435 390 455"/>
+              <path className="football-stadium-frame" d="M18 -18V862M26 -18V862M364 -18V862M372 -18V862"/>
+              <path className="football-pitch-line" d="M26 0H364M26 844H364M0 422H390"/>
+              <circle className="football-centre-circle" cx="195" cy="422" r="76"/>
+              <circle className="football-centre-spot" cx="195" cy="422" r="4"/>
+              <path className="football-penalty-box" d="M82 0V105H308V0M82 844V739H308V844"/>
+              <path className="football-six-yard-box" d="M132 0V48H258V0M132 844V796H258V844"/>
+              <path className="football-penalty-arcs" d="M145 105A50 50 0 0 0 245 105M145 739A50 50 0 0 1 245 739"/>
+              <path className="football-corner-arcs" d="M26 24Q49 24 49 0M364 24Q341 24 341 0M26 820Q49 820 49 844M364 820Q341 820 341 844"/>
+              <path className="football-tactic-route" d="M38 250C91 216 111 277 158 246S237 210 281 245S338 253 358 225M32 610C86 578 118 638 165 602S246 567 293 600S339 614 360 584"/>
+              <path className="football-tactic-dash" d="M38 250L57 246L49 263M358 225L343 222L350 238M32 610L50 607L43 623M360 584L342 581L350 597"/>
+              <path className="football-light-beam" d="M38 55L110 222M56 45L139 218M352 55L280 222M334 45L251 218M38 789L112 635M56 799L139 638M352 789L278 635M334 799L251 638"/>
+              <g className="football-floodlight">
+                <path d="M26 42V70M18 42H34M18 49H34M18 56H34"/>
+                <path d="M364 42V70M356 42H372M356 49H372M356 56H372"/>
+                <path d="M26 802V830M18 802H34M18 809H34M18 816H34"/>
+                <path d="M364 802V830M356 802H372M356 809H372M356 816H372"/>
+              </g>
+              <use href="#scene-football" x="292" y="180" width="58" height="58" className="football-ball football-ball-drifting"/>
+              <use href="#scene-football" x="27" y="665" width="43" height="43" className="football-ball football-ball-small"/>
+              <path className="football-grass-mark" d="M0 150L20 138M365 316L390 300M0 520L24 508M362 710L390 694M40 845L57 833M330 10L347 -2"/>
             </g>
 
             <g className="scene-dark-fairytale">
