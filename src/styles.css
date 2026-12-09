@@ -9828,3 +9828,92 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .mobile-designed-screen.theme-football-club .football-hero-illustration svg { max-height:72px; }
   .mobile-designed-screen.theme-football-club .mobile-app-bottom-nav { background:rgba(255,253,246,.96) !important; }
 }
+
+
+/* Free notebook image objects: drag, resize, rotate and reorder on the page canvas. */
+.drawing-image-add {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:33px;
+  padding:7px 11px;
+  border:1px solid color-mix(in srgb,var(--theme-edge-color) 42%,var(--line));
+  border-radius:9px;
+  background:var(--surface);
+  color:var(--accent);
+  font:700 10px 'DM Sans',sans-serif;
+  cursor:pointer;
+}
+.drawing-image-add input {
+  position:absolute;
+  width:1px;
+  height:1px;
+  opacity:0;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+}
+.drawing-object-tools { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
+.drawing-object-tools button { min-height:30px; padding:6px 8px; font-size:9px; }
+.notebook-image-object {
+  position:absolute;
+  display:block;
+  min-width:0;
+  padding:2px;
+  border:1px solid transparent;
+  border-radius:4px;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+  transform-origin:center center;
+}
+.notebook-image-object:active { cursor:grabbing; }
+.notebook-image-object.selected {
+  border:1px dashed var(--accent);
+  outline:1px solid rgba(255,255,255,.9);
+  box-shadow:0 2px 9px rgba(30,35,30,.2);
+}
+.notebook-image-object img {
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:none;
+  border-radius:2px;
+  pointer-events:none;
+  -webkit-user-drag:none;
+}
+.notebook-image-delete,
+.notebook-image-resize {
+  position:absolute;
+  display:grid;
+  place-items:center;
+  width:25px;
+  height:25px;
+  padding:0;
+  border:1px solid rgba(255,255,255,.94);
+  border-radius:50%;
+  background:var(--accent);
+  color:#fff;
+  font:700 15px/1 'DM Sans',sans-serif;
+  box-shadow:0 2px 8px rgba(0,0,0,.22);
+  touch-action:none;
+}
+.notebook-image-delete { top:-12px; right:-12px; }
+.notebook-image-resize { right:-12px; bottom:-12px; cursor:nwse-resize; }
+.free-notebook-sheet .drawing-pad-wrap { margin:18px 2px 2px; }
+.free-notebook-sheet .drawing-paper {
+  min-height:320px;
+  aspect-ratio:1.48;
+  border-color:rgba(150,140,122,.38);
+}
+.free-notebook-sheet .drawing-toolbar { margin-bottom:10px; }
+.free-notebook-sheet .drawing-save-hint { color:#81796d; }
+.drawing-surface { z-index:1; }
+.drawing-paper .drawing-hint { z-index:2; }
+@media (max-width:760px) {
+  .drawing-object-tools { width:100%; }
+  .drawing-object-tools button { flex:1 1 auto; }
+  .drawing-image-add { flex:1 1 auto; }
+  .free-notebook-sheet { padding-bottom:15px; }
+  .free-notebook-sheet .drawing-paper { min-height:265px; }
+  .notebook-image-delete,.notebook-image-resize { width:28px; height:28px; }
+}
