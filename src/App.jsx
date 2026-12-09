@@ -86,6 +86,14 @@ function normalizeNotebookCollection(notebooks) {
   })) : [];
 }
 
+function normalizeDiaryCollection(entries) {
+  return Array.isArray(entries) ? entries.map((entry) => ({
+    ...entry,
+    images: normalizeNotebookImages(entry.images),
+    imageLayout: 'objects'
+  })) : [];
+}
+
 function readStoredData() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -100,7 +108,7 @@ function readStoredData() {
       habits: Array.isArray(parsed.habits) ? parsed.habits : [],
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],
-      diaryEntries: Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [],
+      diaryEntries: normalizeDiaryCollection(parsed.diaryEntries),
       notebooks: normalizeNotebookCollection(parsed.notebooks),
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
       budgets: Array.isArray(parsed.budgets) ? parsed.budgets : []
@@ -961,10 +969,10 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange, im
           );
         })}
         {!storedStrokes.length && !activeStroke && !storedImages.length && (
-          <span className="drawing-hint">{onImagesChange ? 'Desenhe, escreva à mão ou adicione imagens para organizar livremente.' : 'Toque e arraste para escrever ou desenhar'}</span>
+          <span className="drawing-hint">{onImagesChange ? 'Desenhe, escreva à mão ou adicione imagens para criar uma colagem.' : 'Toque e arraste para escrever ou desenhar'}</span>
         )}
       </div>
-      <p className="drawing-save-hint">{onImagesChange ? 'Arraste as imagens para mover, use a alça no canto para redimensionar e os botões para girar ou organizar as camadas.' : 'Os traços são salvos automaticamente neste aparelho.'}</p>
+      <p className="drawing-save-hint">{onImagesChange ? 'Sua página é salva automaticamente. Arraste as imagens para mover, use a alça no canto para redimensionar e os botões para girar ou organizar as camadas.' : 'Os traços são salvos automaticamente neste aparelho.'}</p>
     </div>
   );
 }
@@ -1189,6 +1197,7 @@ function App() {
         strokes: [],
         images: [],
         paper: 'lined',
+        imageLayout: 'objects',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         ...changes
@@ -1317,7 +1326,7 @@ function App() {
 
   const exportDiaryPage = (date) => {
     const entry = data.diaryEntries.find((item) => item.date === date) || {
-      date, title: 'Meu dia', body: '', strokes: [], images: [], paper: 'lined'
+      date, title: 'Meu dia', body: '', strokes: [], images: [], imageLayout: 'objects', paper: 'lined'
     };
     exportNotebookPdf('Diário pessoal', [entry]);
   };
@@ -1593,7 +1602,7 @@ function App() {
         .every((key) => Array.isArray(imported[key] || []));
       if (!valid) throw new Error('Formato de backup não reconhecido.');
       if (!window.confirm('Importar este backup e substituir os dados atuais deste aparelho?')) return;
-      setData({ ...INITIAL_DATA, ...imported, theme: imported.theme === 'ocean-atelier' ? 'football-club' : imported.theme, notebooks: normalizeNotebookCollection(imported.notebooks) });
+      setData({ ...INITIAL_DATA, ...imported, theme: imported.theme === 'ocean-atelier' ? 'football-club' : imported.theme, diaryEntries: normalizeDiaryCollection(imported.diaryEntries), notebooks: normalizeNotebookCollection(imported.notebooks) });
       setActiveView('overview');
       alert('Backup importado.');
     } catch (error) {
@@ -2234,7 +2243,7 @@ function App() {
       <>
         <div className="notebook-intro">
           <span className="notebook-intro-mark">✎</span>
-          <div><strong>Seu espaço de escrita</strong><p>Registre seus dias, guarde ideias e desenhe livremente. Tudo fica salvo neste aparelho.</p></div>
+          <div><strong>Seu espaço de escrita e criação</strong><p>Registre seus dias, desenhe e monte colagens com imagens. Cada página fica salva neste aparelho.</p></div>
           <button type="button" className="notebook-intro-link" onClick={() => { setSelectedDate(diaryDate); setAgendaWeekStart(getAgendaWeekStart(diaryDate)); setActiveView('agenda'); }}>Ver agenda</button>
         </div>
         <div className="notebook-mode-switch" role="tablist" aria-label="Tipo de caderno">
@@ -2244,19 +2253,20 @@ function App() {
 
         {notebookMode === 'diary' ? (
           <>
-            <Panel title="Meu diário" description="Uma página para cada dia. Escolha uma data para escrever ou reler seus registros." className="journal-editor-panel"
+            <Panel title="Meu diário" description="Uma página para cada dia. Escreva, desenhe ou crie colagens com suas imagens." className="journal-editor-panel"
               action={<div className="journal-date-actions"><input aria-label="Data do diário" type="date" value={diaryDate} onChange={(event) => { setDiaryDate(event.target.value); setSelectedDate(event.target.value); }} /><button type="button" className="button button-secondary" onClick={() => { setDiaryDate(TODAY); setSelectedDate(TODAY); }}>Hoje</button><button type="button" className="button button-primary" onClick={() => exportDiaryPage(diaryDate)}>Exportar PDF</button></div>}>
               <div className={"journal-page-sheet paper-" + (diaryEntry?.paper || "lined")}>
                 <div className="journal-page-meta"><span>{pageLabel(diaryDate)}</span><span>DIÁRIO PESSOAL</span></div>
                 <input className="notebook-page-title" value={diaryEntry?.title || ''} onChange={(event) => updateDiaryEntry(diaryDate, { title: event.target.value })} placeholder="Dê um título ao seu dia..." aria-label="Título do registro diário" />
                 <textarea className="notebook-page-text" value={diaryEntry?.body || ''} onChange={(event) => updateDiaryEntry(diaryDate, { body: event.target.value })} placeholder="Como foi seu dia? Escreva seus pensamentos, acontecimentos, ideias ou qualquer coisa que queira guardar..." rows={7} aria-label="Texto do diário" />
-                <ImageAttachments images={diaryEntry?.images || []} onChange={(images) => updateDiaryEntry(diaryDate, { images })} />
               </div>
               <DrawingPad
                 strokes={diaryEntry?.strokes || []}
                 onChange={(strokes) => updateDiaryEntry(diaryDate, { strokes })}
                 paper={diaryEntry?.paper || 'lined'}
                 onPaperChange={(paper) => updateDiaryEntry(diaryDate, { paper })}
+                images={diaryEntry?.images || []}
+                onImagesChange={(images) => updateDiaryEntry(diaryDate, { images, imageLayout: 'objects' })}
               />
             </Panel>
             <Panel title="Seus registros" description={diaryHistory.length ? diaryHistory.length + (diaryHistory.length === 1 ? ' dia registrado' : ' dias registrados') : 'Os dias que você preencher aparecerão aqui.'} className="journal-history-panel">
@@ -2269,7 +2279,7 @@ function App() {
                         <button type="button" key={entry.id} className={'journal-history-item ' + (entry.date === diaryDate ? 'selected' : '')} onClick={() => { setDiaryDate(entry.date); setSelectedDate(entry.date); setAgendaWeekStart(getAgendaWeekStart(entry.date)); }}>
                           <span className="journal-history-date">{formatDate(entry.date, { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                           <strong>{entry.title || 'Meu dia'}</strong>
-                          <small>{entry.body?.trim() ? entry.body.trim().slice(0, 88) + (entry.body.trim().length > 88 ? '…' : '') : (entry.strokes?.length ? 'Página com desenhos ou escrita à mão' : 'Registro sem texto')}</small>
+                          <small>{entry.body?.trim() ? entry.body.trim().slice(0, 88) + (entry.body.trim().length > 88 ? '…' : '') : (entry.images?.length ? 'Página com ' + entry.images.length + (entry.images.length === 1 ? ' imagem em colagem' : ' imagens em colagem') : entry.strokes?.length ? 'Página com desenhos ou escrita à mão' : 'Registro sem texto')}</small>
                         </button>
                       ))}
                     </div>

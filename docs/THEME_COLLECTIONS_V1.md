@@ -1,8 +1,8 @@
 # Projeto Zero — Guia oficial das coleções de temas
 
 **Branch de referência:** `prototype/personal-beta`  
-**Estado registrado:** 7 de dezembro de 2026  
-**Escopo desta versão:** 4 temas originais + 12 temas novos = 16 temas no total.
+**Estado atualizado:** 9 de dezembro de 2026  
+**Escopo atual:** 4 temas originais + 13 temas novos = 17 temas no total.
 
 Este documento preserva as identidades visuais aprovadas. Antes de alterar um tema, consulte sua paleta, seus elementos próprios e as distinções descritas aqui. Não transforme os temas em simples variações de cor.
 
@@ -32,7 +32,7 @@ Este documento preserva as identidades visuais aprovadas. Antes de alterar um te
 | Scandinavian Folk — `scandinavian-folk` | `#f0e7d4`, `#315a83`, `#b94f42` | Arte popular nórdica, flores estilizadas, pássaros, simetria e padrões tradicionais. |
 | Pixel Quest — `pixel-quest` | `#171d32`, `#8bdf82`, `#9279db` | Pixel art, mapas em grade, caminhos, sprites e interface de RPG retrô. Não usar cromado como elemento dominante. |
 | Art Deco — `art-deco` | `#102f2a`, `#c39a4d`, `#e7d6ac` | Esmeralda, ouro, arcos escalonados, leques, raios e geometria arquitetônica dos anos 1920. Distinguir do Luxury: aqui a geometria é protagonista. |
-| Ocean Atelier — `ocean-atelier` | `#d7eeee`, `#3f9da0`, `#d7b58c` | Paisagens costeiras, conchas, ondas, vidro marinho, mapas marítimos e aquarela. É o oceano visto da costa. |
+| Football Club — `football-club` | `#142c22`, `#4f915f`, `#d3ae65` | Estádio, gramado, placar e bola de futebol. Identidade de clube esportivo; não usar como tema infantil genérico. |
 | Dark Fairytale — `dark-fairytale` | `#241d2e`, `#864d69`, `#c8b7d7` | Contos góticos, castelos, mariposas, rosas escuras, espinhos, luas e molduras dramáticas. Não repetir a biblioteca do Dark Academia. |
 | Paper Collage — `paper-collage` | `#efe1c9`, `#bd7857`, `#405c62` | Scrapbook artesanal, recortes de papel, bordas rasgadas, fitas, fotos, selos, carimbos e doodles. |
 | Marine Life — `marine-life` | `#c9e5e1`, `#16838a`, `#ec9277` | Mundo subaquático com peixes, baleia, tartaruga, água-viva, recifes, conchas e bolhas. É vida marinha, não paisagem costeira. |
@@ -42,7 +42,7 @@ Este documento preserva as identidades visuais aprovadas. Antes de alterar um te
 1. **Cada tema deve aparecer nas oito seções:** Visão geral, Agenda, Tarefas, Hábitos, Metas, Anotações, Financeiro e Aparência e dados. Não basta decorar apenas a tela inicial.
 2. **A arte deve ser própria do tema:** usar as cenas SVG `.scene-*`, motivos `.motif-*`, fundos, ornamentos, cartões e controles correspondentes. Não aplicar o mesmo conjunto de ornamentos a todos.
 3. **Não misturar identidades próximas:**
-   - Ocean Atelier = costa, conchas, ondas e aquarela; Marine Life = animais e recifes subaquáticos.
+   - Football Club = estádio, gramado e linguagem de clube esportivo; Marine Life = animais e recifes subaquáticos.
    - Y2K Chrome Pop = cromado e interfaces dos anos 2000; Pixel Quest = pixel art e RPG.
    - Botanical = herbário realista; Enchanted Forest = fantasia, cogumelos e magia.
    - Luxury = papelaria branca e dourado refinado; Art Deco = arquitetura geométrica esmeralda e ouro.
@@ -56,9 +56,9 @@ Este documento preserva as identidades visuais aprovadas. Antes de alterar um te
 ## 5. Estado salvo encontrado na branch
 
 A branch `prototype/personal-beta` já contém:
-- os 12 temas novos na lista `THEMES`;
-- motivos vetoriais próprios para os 12 temas;
-- cenas SVG próprias para os 12 temas;
+- os 13 temas novos na lista `THEMES`;
+- motivos vetoriais próprios para os 13 temas;
+- cenas SVG próprias para os 13 temas;
 - regras de paleta e identidade aplicadas ao restante do planner;
 - revisão de contraste dos heróis e botões da coleção;
 - animações de natação/flutuação do Marine Life;
@@ -68,6 +68,8 @@ O commit de referência da auditoria concluída em 7 de dezembro de 2026 é `b4b
 
 
 ## 6. Auditoria visual e funcional — 7 de dezembro de 2026
+
+**Nota de escopo:** a bateria de 960 verificações abaixo é o registro histórico da coleção de 16 temas, anterior à troca de Ocean Atelier por Football Club. Ela não deve ser interpretada como validação completa dos 17 temas atuais.
 
 A auditoria foi executada sobre a versão local compilada do commit `b4ba1e2ccbd416283eb59c4306646ad27a74a994`.
 

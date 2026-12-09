@@ -4,6 +4,10 @@
 **Versão:** 0.2.0  
 **Objetivo:** testar a experiência principal do planner em um aparelho, sem depender de Supabase.
 
+## Diretriz de produto
+
+O Projeto Zero é um planner versátil para organização pessoal, não um produto exclusivamente infantil. Agenda, tarefas, hábitos, metas e financeiro devem continuar claros e funcionais. O lado mais lúdico e expressivo fica concentrado no Diário e no Caderno livre, que funcionam como espaços criativos para escrita, desenho e colagens. Priorizar acabamento visual, clareza e facilidade de uso; evitar funcionalidades complexas que não melhorem a experiência.
+
 ## O que está disponível
 
 - Painel inicial com resumo de tarefas, agenda, hábitos e lançamentos financeiros.
@@ -12,10 +16,10 @@
 - Tarefas com prazo, categoria e prioridade; criação, edição, conclusão e exclusão.
 - Hábitos diários, semanais ou personalizados, com horários e registros de conclusão.
 - Metas com data-alvo e progresso manual.
-- Diário por data e cadernos livres com páginas, texto, desenho e imagens como objetos posicionáveis (mover, redimensionar, girar e organizar camadas), além de duplicação, ordenação e exportação em PDF.
+- Diário por data e cadernos livres com páginas de texto e desenho; em ambos, imagens podem ser posicionadas livremente (mover, redimensionar, girar e organizar camadas), permitindo criar colagens. O Caderno livre também oferece páginas duplicáveis, ordenação e exportação em PDF.
 - Anotações anteriores com busca, edição e exclusão.
 - Financeiro manual com receitas, despesas, saldo, navegação por mês e limites de gastos por categoria.
-- Dezessete temas visuais: Luxury, Coquette, Dark Academia, Botanical, Celestial, Mediterranean, Retro 70s, Y2K Chrome Pop, Enchanted Forest, Scandinavian Folk, Pixel Quest, Art Deco, Ocean Atelier, Dark Fairytale, Paper Collage, Marine Life e Vintage Stationery.
+- Dezessete temas visuais: Luxury, Coquette, Dark Academia, Botanical, Celestial, Mediterranean, Retro 70s, Y2K Chrome Pop, Enchanted Forest, Scandinavian Folk, Pixel Quest, Art Deco, Football Club, Dark Fairytale, Paper Collage, Marine Life e Vintage Stationery.
 - Navegação inferior flutuante no celular, fixa à janela e independente da rolagem do conteúdo.
 - Persistência local, exportação/importação de backup JSON, manifesto e service worker para instalação PWA e cache básico do app shell.
 
@@ -30,7 +34,7 @@ Esta versão é para teste próprio, não para produção ou venda.
 - Hábitos guardam frequência, horários e datas concluídas, mas não têm notificações nem metas de quantidade/duração.
 - O financeiro é manual. Os limites mensais acompanham gastos registrados por categoria; não há conexão bancária, cartões, faturas, parcelas, conciliação ou importação automática.
 - Lançamentos financeiros e metas não têm fluxo completo de edição; podem ser removidos e cadastrados novamente.
-- No diário, as fotos continuam em uma grade de anexos. No Caderno livre, as imagens são objetos na tela de composição e podem ser movidas, redimensionadas, giradas e reordenadas.
+- Diário e Caderno livre permitem até seis imagens por página como objetos posicionáveis na área de composição; as imagens existentes nos registros antigos são convertidas automaticamente para esse formato. O Diário mantém uma página por data, enquanto o Caderno livre permite organizar várias páginas.
 - Não há checkout, liberação de compra, suporte operacional, termos, política de privacidade revisada ou infraestrutura de produção.
 - O módulo 01 permanece fora desta beta até ser especificado.
 
@@ -59,6 +63,6 @@ A chave de armazenamento é `projeto-zero:personal-beta:v1`. O campo `budgets` f
 ## Próximas etapas técnicas
 
 1. Publicar e verificar a implantação da branch beta.
-2. Testar os fluxos de agenda mensal/semanal, edição, lembretes e limites financeiros em celular e tablet.
+2. Testar agenda mensal/semanal, edição, lembretes, limites financeiros e gestos de desenho/colagem no Diário e no Caderno livre em celular e tablet.
 3. Validar backup e restauração com um arquivo anterior e um arquivo novo.
 4. Planejar autenticação e persistência remota em ambiente separado quando houver necessidade real, sem alterar migrations aplicadas sem uma migration revisada.
