@@ -4,14 +4,13 @@ const STORAGE_KEY = 'projeto-zero:personal-beta:v1';
 const TODAY = toLocalIsoDate(new Date());
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Visão geral', icon: '⌂' },
-  { id: 'agenda', label: 'Agenda', icon: '◷' },
-  { id: 'tasks', label: 'Tarefas', icon: '✓' },
-  { id: 'habits', label: 'Hábitos', icon: '◎' },
-  { id: 'goals', label: 'Metas', icon: '↗' },
-  { id: 'notes', label: 'Seu caderno', icon: '▤' },
-  { id: 'finance', label: 'Financeiro', icon: '◈' },
-  { id: 'appearance', label: 'Aparência e dados', icon: '⚙' }
+  { id: 'overview', label: 'Início', icon: '⌂' },
+  { id: 'agenda', label: 'Minha agenda', icon: '◷' },
+  { id: 'tasks', label: 'Minhas tarefas', icon: '✓' },
+  { id: 'habits', label: 'Minhas rotinas', icon: '◎' },
+  { id: 'goals', label: 'Minhas conquistas', icon: '✧' },
+  { id: 'notes', label: 'Diário e caderno', icon: '✎' },
+  { id: 'themes', label: 'Temas', icon: '✿' }
 ];
 
 const THEMES = [
@@ -60,7 +59,7 @@ const COLORING_PAGES = [
 ];
 
 const INITIAL_DATA = {
-  theme: 'luxury',
+  theme: 'dinosaur-world',
   tasks: [],
   events: [],
   habits: [],
@@ -116,6 +115,11 @@ function normalizeDiaryCollection(entries) {
   })) : [];
 }
 
+function normalizeTheme(theme) {
+  const candidate = theme === 'ocean-atelier' ? 'football-club' : theme;
+  return THEMES.some((item) => item.id === candidate) ? candidate : 'dinosaur-world';
+}
+
 function readStoredData() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -124,7 +128,7 @@ function readStoredData() {
     return {
       ...INITIAL_DATA,
       ...parsed,
-      theme: parsed.theme === 'ocean-atelier' ? 'football-club' : parsed.theme,
+      theme: normalizeTheme(parsed.theme),
       tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
       events: Array.isArray(parsed.events) ? parsed.events : [],
       habits: Array.isArray(parsed.habits) ? parsed.habits : [],
@@ -1243,6 +1247,7 @@ function App() {
   const activeTasks = data.tasks.filter((task) => !task.done);
   const todayEvents = data.events.filter((event) => event.date === TODAY);
   const completedHabits = data.habits.filter((habit) => (habit.completedDates || []).includes(TODAY));
+  const createdPagesCount = data.diaryEntries.length + data.notebooks.reduce((total, notebook) => total + (Array.isArray(notebook.pages) ? notebook.pages.length : 0), 0);
   const balance = data.transactions.reduce((total, item) => {
     return total + (item.kind === 'income' ? Number(item.amount) : -Number(item.amount));
   }, 0);
@@ -1254,7 +1259,8 @@ function App() {
     .filter((item) => item.kind === 'expense' && item.date?.startsWith(monthPrefix))
     .reduce((sum, item) => sum + Number(item.amount), 0);
 
-  const currentNav = NAV_ITEMS.find((item) => item.id === activeView) || NAV_ITEMS[0];
+  const currentNav = NAV_ITEMS.find((item) => item.id === activeView)
+    || (activeView === 'parents' ? { id: 'parents', label: 'Área dos responsáveis', icon: '⚙' } : NAV_ITEMS[0]);
   const editingEvent = data.events.find((item) => item.id === editingEventId) || null;
   const financeMonthTransactions = data.transactions.filter((item) => item.date?.startsWith(financeMonth));
   const financeMonthlyIncome = financeMonthTransactions
@@ -1504,15 +1510,11 @@ function App() {
       alert('Escolha pelo menos uma data e um horário no calendário.');
       return;
     }
-    if (habitFrequency !== 'Personalizada' && !habitTime) {
-      alert('Escolha um horário para este hábito.');
-      return;
-    }
     updateList('habits', (items) => [{
       id: makeId(),
       title,
       frequency: habitFrequency,
-      time: habitFrequency === 'Personalizada' ? '' : habitTime,
+      time: habitFrequency === 'Personalizada' ? '' : (habitTime || ''),
       days: habitFrequency === 'Semanal' ? [...weeklyHabitDays].sort((x, y) => x - y) : [],
       customOccurrences: habitFrequency === 'Personalizada'
         ? [...customHabitOccurrences].sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))
@@ -1695,7 +1697,7 @@ function App() {
         .every((key) => Array.isArray(imported[key] || []));
       if (!valid) throw new Error('Formato de backup não reconhecido.');
       if (!window.confirm('Importar este backup e substituir os dados atuais deste aparelho?')) return;
-      setData({ ...INITIAL_DATA, ...imported, theme: imported.theme === 'ocean-atelier' ? 'football-club' : imported.theme, diaryEntries: normalizeDiaryCollection(imported.diaryEntries), notebooks: normalizeNotebookCollection(imported.notebooks) });
+      setData({ ...INITIAL_DATA, ...imported, theme: normalizeTheme(imported.theme), diaryEntries: normalizeDiaryCollection(imported.diaryEntries), notebooks: normalizeNotebookCollection(imported.notebooks) });
       setActiveView('overview');
       alert('Backup importado.');
     } catch (error) {
@@ -1725,12 +1727,12 @@ function App() {
 
   const renderOverview = () => (
     <>
-      <div className="welcome-card">
+      <div className="welcome-card kids-welcome-card">
         <div>
-          <span className="eyebrow">SEU ESPAÇO, NO SEU RITMO</span>
-          <h2>{greeting()}.</h2>
-          <p>Um lugar para organizar o que importa, sem complicar.</p>
-          <span className="welcome-date">{new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(clock)} <span className="welcome-time">· {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(clock)}</span></span>
+          <span className="eyebrow">SEU CANTINHO CRIATIVO</span>
+          <h2>{greeting()}!</h2>
+          <p>Vamos organizar suas ideias, cuidar das tarefas e criar algo legal hoje?</p>
+          <span className="welcome-date">{new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(clock)}</span>
         </div>
         <div className="welcome-art" aria-hidden="true">
           {data.theme === 'football-club' ? (
@@ -1739,18 +1741,10 @@ function App() {
               <svg viewBox="0 0 190 132" role="presentation">
                 <path className="football-hero-stands" d="M12 56V39Q95 -8 178 39V56M20 48Q95 4 170 48M28 57Q95 20 162 57" />
                 <path className="football-hero-lights" d="M25 27L17 18M31 23L29 11M165 27L173 18M159 23L161 11" />
-                <g className="football-hero-scoreboard">
-                  <rect x="70" y="22" width="50" height="24" rx="4" />
-                  <path d="M82 29V39M108 29V39M94 28V40" />
-                  <circle cx="94" cy="34" r="1.5" />
-                </g>
+                <g className="football-hero-scoreboard"><rect x="70" y="22" width="50" height="24" rx="4" /><path d="M82 29V39M108 29V39M94 28V40" /><circle cx="94" cy="34" r="1.5" /></g>
                 <path className="football-hero-pitch" d="M25 112L42 67H148L165 112Z" />
                 <path className="football-hero-pitch-lines" d="M95 67V112M70 112A25 25 0 0 1 120 112M42 67H148" />
-                <g className="football-hero-ball">
-                  <circle cx="126" cy="78" r="20" />
-                  <path d="M126 66L137 73L133 86H119L115 73Z" />
-                  <path d="M126 66V58M137 73L146 69M133 86L141 96M119 86L111 96M115 73L106 69" />
-                </g>
+                <g className="football-hero-ball"><circle cx="126" cy="78" r="20" /><path d="M126 66L137 73L133 86H119L115 73Z" /><path d="M126 66V58M137 73L146 69M133 86L141 96M119 86L111 96M115 73L106 69" /></g>
                 <path className="football-hero-corner" d="M31 60V48M159 60V48M31 48L43 52M159 48L147 52" />
               </svg>
               <span className="football-hero-caption">JOGO · PAIXÃO · CONQUISTA</span>
@@ -1764,75 +1758,33 @@ function App() {
           )}
         </div>
       </div>
-
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-label">Tarefas em aberto</span>
-          <strong>{activeTasks.length}</strong>
-          <span className="stat-foot">no seu planejamento</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Compromissos hoje</span>
-          <strong>{todayEvents.length}</strong>
-          <span className="stat-foot">na sua agenda</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Hábitos concluídos</span>
-          <strong>{completedHabits.length}<small> / {data.habits.length}</small></strong>
-          <span className="stat-foot">registrados hoje</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-label">Saldo registrado</span>
-          <strong className="stat-money">{formatMoney(balance)}</strong>
-          <span className="stat-foot">com base nos lançamentos manuais</span>
-        </div>
+      <div className="stats-grid kids-stats-grid">
+        <div className="stat-card"><span className="stat-label">Tarefas por fazer</span><strong>{activeTasks.length}</strong><span className="stat-foot">um passo de cada vez</span></div>
+        <div className="stat-card"><span className="stat-label">Coisas marcadas hoje</span><strong>{todayEvents.length}</strong><span className="stat-foot">na sua agenda</span></div>
+        <div className="stat-card"><span className="stat-label">Rotinas feitas</span><strong>{completedHabits.length}<small> / {data.habits.length}</small></strong><span className="stat-foot">no seu ritmo</span></div>
+        <div className="stat-card"><span className="stat-label">Páginas criadas</span><strong>{createdPagesCount}</strong><span className="stat-foot">no diário e caderno</span></div>
       </div>
-
-      <div className="dashboard-grid">
-        <Panel title="Próximas tarefas" description="O que ainda está em aberto."
-          action={<button className="text-button" onClick={() => setActiveView('tasks')}>Ver todas</button>}>
-          {activeTasks.length === 0 ? (
-            <EmptyState title="Tudo começa por aqui" message="Adicione uma tarefa para organizar seu dia." />
-          ) : (
-            <div className="item-list">
-              {activeTasks.slice(0, 4).map((task) => (
-                <div className="task-row" key={task.id}>
-                  <button className="check-button" aria-label="Concluir tarefa" onClick={() => toggleTask(task.id)}></button>
-                  <div className="item-copy">
-                    <strong>{task.title}</strong>
-                    <span>{task.dueDate ? 'Prazo: ' + formatDate(task.dueDate) : task.category}</span>
-                  </div>
-                  <span className={'priority priority-' + task.priority}>{task.priority === 'urgent' ? 'Urgente' : task.priority === 'high' ? 'Alta' : task.priority === 'low' ? 'Baixa' : 'Normal'}</span>
-                </div>
-              ))}
-            </div>
+      <div className="dashboard-grid kids-dashboard-grid">
+        <Panel title="Próximas tarefas" description="Veja o que você escolheu fazer." action={<button className="text-button" onClick={() => setActiveView('tasks')}>Ver tarefas</button>}>
+          {activeTasks.length === 0 ? <EmptyState title="Tudo começa com uma ideia" message="Adicione uma tarefa pequena para organizar seu dia." /> : (
+            <div className="item-list">{activeTasks.slice(0, 4).map((task) => (
+              <div className="task-row" key={task.id}><button className="check-button" aria-label="Marcar tarefa como concluída" onClick={() => toggleTask(task.id)}></button><div className="item-copy"><strong>{task.title}</strong><span>{task.dueDate ? 'Para ' + formatDate(task.dueDate) : 'Sem data marcada'}</span></div></div>
+            ))}</div>
           )}
         </Panel>
-        <Panel title="Agenda de hoje" description="Seus compromissos do dia."
-          action={<button className="text-button" onClick={() => setActiveView('agenda')}>Abrir agenda</button>}>
-          {todayEvents.length === 0 ? (
-            <EmptyState title="Seu dia está livre" message="Quando adicionar um compromisso, ele aparecerá aqui." />
-          ) : (
-            <div className="item-list">
-              {todayEvents.slice(0, 4).map((item) => (
-                <div className="event-row" key={item.id}>
-                  <div className="event-time">{item.time || 'Dia todo'}</div>
-                  <div className="item-copy"><strong>{item.title}</strong><span>{item.location || 'Compromisso'}</span></div>
-                </div>
-              ))}
-            </div>
+        <Panel title="O que vem por aí?" description="Seus compromissos de hoje." action={<button className="text-button" onClick={() => setActiveView('agenda')}>Abrir agenda</button>}>
+          {todayEvents.length === 0 ? <EmptyState title="Nenhum compromisso por enquanto" message="Quando tiver uma atividade marcada, ela vai aparecer aqui." /> : (
+            <div className="item-list">{todayEvents.slice(0, 4).map((item) => (
+              <div className="event-row" key={item.id}><div className="event-time">{item.time || 'Hoje'}</div><div className="item-copy"><strong>{item.title}</strong><span>{formatDate(item.date, { day: 'numeric', month: 'long' })}</span></div></div>
+            ))}</div>
           )}
         </Panel>
       </div>
-
-      <Panel title="Visão financeira do mês" description="Acompanhamento manual, sem conexão bancária.">
-        <div className="finance-overview">
-          <div><span>Entradas</span><strong className="positive">{formatMoney(monthlyIncome)}</strong></div>
-          <div><span>Saídas</span><strong className="negative">{formatMoney(monthlyExpenses)}</strong></div>
-          <div><span>Resultado</span><strong>{formatMoney(monthlyIncome - monthlyExpenses)}</strong></div>
-          <button className="button button-secondary" onClick={() => setActiveView('finance')}>Abrir financeiro</button>
-        </div>
-      </Panel>
+      <section className="kids-quick-actions" aria-label="Atalhos">
+        <button type="button" className="kids-quick-action" onClick={() => setActiveView('tasks')}><span className="kids-quick-icon">✓</span><strong>Organizar tarefas</strong><small>Escolha seu próximo passo</small></button>
+        <button type="button" className="kids-quick-action" onClick={() => { setNotebookMode('free'); setActiveView('notes'); }}><span className="kids-quick-icon">✎</span><strong>Desenhar e criar</strong><small>Abra o caderno livre e os desenhos</small></button>
+        <button type="button" className="kids-quick-action" onClick={() => setActiveView('themes')}><span className="kids-quick-icon">✿</span><strong>Escolher um tema</strong><small>Deixe seu espaço com a sua cara</small></button>
+      </section>
     </>
   );
 
@@ -1920,28 +1872,24 @@ function App() {
         </div>
         <Panel title={editingEvent ? 'Editar compromisso' : 'Novo compromisso'} description={editingEvent ? 'Atualize os dados deste compromisso.' : 'Guarde um horário importante.'} className="mobile-create-panel mobile-agenda-compose">
           <form key={editingEvent?.id || 'new-event'} className="entry-form" onSubmit={addEvent}>
-            <Field label="O que está marcado?"><input name="title" defaultValue={editingEvent?.title || ''} placeholder="Ex.: Consulta, aula, reunião..." required /></Field>
+            <Field label="O que você tem marcado?"><input name="title" defaultValue={editingEvent?.title || ''} maxLength="100" placeholder="Ex.: Aula de música, treino, passeio..." required /></Field>
             <div className="agenda-date-time-fields">
               <Field label="Data"><input name="date" type="date" value={selectedDate} onChange={(event) => changeAgendaDate(event.target.value)} required /></Field>
               <Field label="Horário"><input name="time" type="time" defaultValue={editingEvent?.time || ''} /></Field>
             </div>
-            <Field label="Local (opcional)"><input name="location" defaultValue={editingEvent?.location || ''} placeholder="Onde será?" /></Field>
-            <Field label="Lembrete">
+            <input type="hidden" name="location" value={editingEvent?.location || ''} />
+            <Field label="Lembrete (opcional)">
               <select name="reminderMinutes" defaultValue={editingEvent && editingEvent.reminderMinutes != null ? String(editingEvent.reminderMinutes) : '-1'}>
                 <option value="-1">Sem lembrete</option>
                 <option value="0">No horário</option>
-                <option value="5">5 minutos antes</option>
                 <option value="15">15 minutos antes</option>
-                <option value="30">30 minutos antes</option>
-                <option value="60">1 hora antes</option>
-                <option value="1440">1 dia antes</option>
               </select>
             </Field>
             <div className="form-actions">
               <FormButton>{editingEvent ? 'Salvar alterações' : 'Salvar compromisso'}</FormButton>
               {editingEvent && <button type="button" className="button button-secondary" onClick={() => setEditingEventId(null)}>Cancelar</button>}
             </div>
-            {notificationPermission !== 'granted' && <small className="agenda-reminder-note">Para receber alertas, habilite os lembretes em Aparência e dados. Eles só funcionam enquanto o app estiver ativo neste aparelho.</small>}
+            {notificationPermission !== 'granted' && <small className="agenda-reminder-note">Os lembretes precisam ser ativados por um responsável na Área dos responsáveis. Eles funcionam neste aparelho.</small>}
           </form>
         </Panel>
         <Panel title="Seus compromissos" description="Toque em um dia para ver o que está marcado." className="mobile-agenda-list"
@@ -1951,7 +1899,7 @@ function App() {
               {dayEvents.map((item) => (
                 <div className="event-row event-row-large" key={item.id}>
                   <div className="event-time">{item.time || 'Dia todo'}</div>
-                  <div className="item-copy"><strong>{item.title}</strong><span>{item.location || formatDate(item.date, { day: 'numeric', month: 'long', year: 'numeric' })}{item.reminderMinutes != null && item.reminderMinutes >= 0 ? ' · Com lembrete' : ''}</span></div>
+                  <div className="item-copy"><strong>{item.title}</strong><span>{formatDate(item.date, { day: 'numeric', month: 'long', year: 'numeric' })}{item.reminderMinutes != null && item.reminderMinutes >= 0 ? ' · Com lembrete' : ''}</span></div>
                   <button className="icon-button" onClick={() => { setSelectedDate(item.date); setAgendaMonth(item.date.slice(0, 7)); setAgendaWeekStart(getAgendaWeekStart(item.date)); setEditingEventId(item.id); }} aria-label="Editar compromisso">✎</button>
                   <button className="icon-button" onClick={() => removeItem('events', item.id)} aria-label="Excluir compromisso">×</button>
                 </div>
@@ -1965,54 +1913,30 @@ function App() {
 
   const renderTasks = () => (
     <>
-      <Panel title="Nova tarefa" description="Anote o próximo passo e siga no seu ritmo." className="mobile-create-panel mobile-task-compose">
-        <form className="entry-form" onSubmit={addTask}>
-          <Field label="O que você precisa fazer?"><input name="title" placeholder="Ex.: Estudar, comprar, resolver..." required /></Field>
-          <Field label="Prazo (opcional)"><input name="dueDate" type="date" /></Field>
-          <div className="task-choice-group">
-            <strong>Prioridade</strong>
-            <div className="task-choice-chips">
-              {[{value:'low',label:'Baixa'},{value:'normal',label:'Normal'},{value:'high',label:'Alta'},{value:'urgent',label:'Urgente'}].map((item) => (
-                <button type="button" key={item.value} className={'task-choice-chip priority-choice priority-' + item.value + (taskPriority === item.value ? ' selected' : '')} aria-pressed={taskPriority === item.value} onClick={() => setTaskPriority(item.value)}>{item.label}</button>
-              ))}
-            </div>
-          </div>
-          <div className="task-choice-group">
-            <strong>Área</strong>
-            <div className="task-choice-chips">
-              {['Pessoal','Estudos','Trabalho','Casa','Outra'].map((item) => (
-                <button type="button" key={item} className={'task-choice-chip ' + (taskCategory === item ? 'selected' : '')} aria-pressed={taskCategory === item} onClick={() => setTaskCategory(item)}>{item}</button>
-              ))}
-            </div>
-            {taskCategory === 'Outra' && <Field label="Nome da área"><input name="categoryCustom" value={taskCustomCategory} onChange={(event) => setTaskCustomCategory(event.target.value)} placeholder="Ex.: Saúde, projeto..." /></Field>}
-          </div>
-          <FormButton>Adicionar à lista</FormButton>
+      <Panel title="O que você quer fazer?" description="Escolha uma coisa de cada vez. Você pode adicionar uma data se quiser." className="mobile-create-panel mobile-task-compose">
+        <form className="entry-form kids-simple-form" onSubmit={addTask}>
+          <Field label="Minha tarefa"><input name="title" maxLength="100" placeholder="Ex.: Ler um capítulo ou arrumar a mochila..." required /></Field>
+          <Field label="Quando? (opcional)"><input name="dueDate" type="date" /></Field>
+          <FormButton>＋ Adicionar tarefa</FormButton>
         </form>
       </Panel>
-      <Panel title="Sua lista" description={activeTasks.length + ' em aberto · ' + (data.tasks.length - activeTasks.length) + ' concluídas'} className="mobile-task-list">
-        {data.tasks.length === 0 ? <EmptyState title="Nenhuma tarefa cadastrada" message="Adicione sua primeira tarefa no formulário acima." /> : (
+      <Panel title="Minhas tarefas" description={activeTasks.length + ' para fazer · ' + (data.tasks.length - activeTasks.length) + ' concluídas'} className="mobile-task-list">
+        {data.tasks.length === 0 ? <EmptyState title="Sua lista está vazia" message="Adicione uma tarefa pequena para começar." /> : (
           <div className="item-list">
             {data.tasks.map((task) => (
               <div className={'task-row ' + (task.done ? 'is-done' : '')} key={task.id}>
                 {editingTaskId === task.id ? (
-                  <form className="task-edit-form" onSubmit={(event) => saveTask(event, task)}>
-                    <Field label="Tarefa"><input name="title" defaultValue={task.title} required /></Field>
-                    <div className="task-edit-fields">
-                      <Field label="Prazo"><input name="dueDate" type="date" defaultValue={task.dueDate || ''} /></Field>
-                      <Field label="Prioridade">
-                        <select name="priority" defaultValue={task.priority || 'normal'}>
-                          <option value="low">Baixa</option><option value="normal">Normal</option><option value="high">Alta</option><option value="urgent">Urgente</option>
-                        </select>
-                      </Field>
-                      <Field label="Área"><input name="category" defaultValue={task.category || 'Pessoal'} /></Field>
-                    </div>
-                    <div className="form-actions"><FormButton>Salvar tarefa</FormButton><button type="button" className="button button-secondary" onClick={() => setEditingTaskId(null)}>Cancelar</button></div>
+                  <form className="task-edit-form kids-simple-form" onSubmit={(event) => saveTask(event, task)}>
+                    <Field label="Minha tarefa"><input name="title" defaultValue={task.title} maxLength="100" required /></Field>
+                    <Field label="Quando? (opcional)"><input name="dueDate" type="date" defaultValue={task.dueDate || ''} /></Field>
+                    <input type="hidden" name="priority" value={task.priority || 'normal'} />
+                    <input type="hidden" name="category" value={task.category || 'Pessoal'} />
+                    <div className="form-actions"><FormButton>Salvar</FormButton><button type="button" className="button button-secondary" onClick={() => setEditingTaskId(null)}>Cancelar</button></div>
                   </form>
                 ) : (
                   <>
-                    <button className={'check-button ' + (task.done ? 'checked' : '')} aria-label="Alterar conclusão" onClick={() => toggleTask(task.id)}>{task.done ? '✓' : ''}</button>
-                    <div className="item-copy"><strong>{task.title}</strong><span>{task.dueDate ? 'Prazo: ' + formatDate(task.dueDate) : 'Sem prazo'} · {task.category}</span></div>
-                    <span className={'priority priority-' + task.priority}>{task.priority === 'urgent' ? 'Urgente' : task.priority === 'high' ? 'Alta' : task.priority === 'low' ? 'Baixa' : 'Normal'}</span>
+                    <button className={'check-button ' + (task.done ? 'checked' : '')} aria-label={task.done ? 'Desmarcar tarefa' : 'Marcar tarefa como concluída'} onClick={() => toggleTask(task.id)}>{task.done ? '✓' : ''}</button>
+                    <div className="item-copy"><strong>{task.title}</strong><span>{task.dueDate ? 'Para ' + formatDate(task.dueDate) : 'Sem data marcada'}</span></div>
                     <button className="icon-button" aria-label="Editar tarefa" onClick={() => setEditingTaskId(task.id)}>✎</button>
                     <button className="icon-button" aria-label="Excluir tarefa" onClick={() => removeItem('tasks', task.id)}>×</button>
                   </>
@@ -2093,201 +2017,48 @@ function App() {
 
   const renderHabits = () => (
     <>
-      <Panel title="Nova rotina" description="Escolha algo pequeno que queira repetir." className="mobile-create-panel mobile-habit-compose">
-        <form className="entry-form habit-form" onSubmit={addHabit}>
-          <Field label="Hábito"><input name="title" placeholder="Ex.: Ler, caminhar, estudar..." required /></Field>
+      <Panel title="Escolha uma rotina" description="Pode ser algo simples: ler, alongar, cuidar de uma planta ou praticar um instrumento." className="mobile-create-panel mobile-habit-compose">
+        <form className="entry-form habit-form kids-simple-form" onSubmit={addHabit}>
+          <Field label="O que você quer praticar?"><input name="title" maxLength="100" placeholder="Ex.: Ler por alguns minutos..." required /></Field>
           <div className="habit-frequency-picker">
-            <strong>Quando acontece?</strong>
+            <strong>Quando você quer repetir?</strong>
             <div className="habit-frequency-options">
-              {['Diário','Semanal','Personalizada'].map((frequency) => (
-                <button type="button" key={frequency} className={habitFrequency === frequency ? 'selected' : ''} aria-pressed={habitFrequency === frequency} onClick={() => {
-                  setHabitFrequency(frequency);
-                  if (frequency === 'Personalizada') setCustomCalendarMonth(customHabitDate.slice(0, 7));
-                }}>{frequency}</button>
+              {[{ value: 'Diário', label: 'Todos os dias' }, { value: 'Semanal', label: 'Escolher dias' }].map((item) => (
+                <button type="button" key={item.value} className={habitFrequency === item.value ? 'selected' : ''} aria-pressed={habitFrequency === item.value} onClick={() => setHabitFrequency(item.value)}>{item.label}</button>
               ))}
             </div>
             <input type="hidden" name="frequency" value={habitFrequency} />
           </div>
-          {habitFrequency !== 'Personalizada' && (
-            <Field label="Horário">
-              <input type="time" value={habitTime} onChange={(event) => setHabitTime(event.target.value)} required />
-            </Field>
-          )}
           {habitFrequency === 'Semanal' && (
             <div className="habit-custom-days">
-              <strong>Quais dias da semana?</strong>
-              <p>O hábito ficará programado nos dias selecionados.</p>
+              <strong>Quais dias?</strong>
               <div className="habit-day-options">
                 {HABIT_WEEKDAYS.map((day) => (
                   <label className={'habit-day-option ' + (weeklyHabitDays.includes(day.value) ? 'selected' : '')} key={day.value}>
-                    <input
-                      type="checkbox"
-                      checked={weeklyHabitDays.includes(day.value)}
-                      onChange={(event) => setWeeklyHabitDays((current) => event.target.checked
-                        ? [...current, day.value]
-                        : current.filter((value) => value !== day.value)
-                      )}
-                    />
+                    <input type="checkbox" checked={weeklyHabitDays.includes(day.value)} onChange={(event) => setWeeklyHabitDays((current) => event.target.checked ? [...current, day.value] : current.filter((value) => value !== day.value))} />
                     <span>{day.short}</span>
                   </label>
                 ))}
               </div>
             </div>
           )}
-          {habitFrequency === 'Personalizada' && (
-            <div className="habit-custom-days habit-date-picker">
-              <strong>Escolha as datas e horários</strong>
-              <p>O calendário já fica aberto. Selecione um dia, defina o horário e adicione a ocorrência.</p>
-              <div className="habit-inline-calendar">
-                <div className="habit-calendar-header">
-                  <button
-                    className="habit-calendar-nav"
-                    type="button"
-                    aria-label="Mês anterior"
-                    disabled={customCalendarMonth <= TODAY.slice(0, 7)}
-                    onClick={() => setCustomCalendarMonth((month) => moveHabitCalendarMonth(month, -1))}
-                  >‹</button>
-                  <strong>{getHabitCalendarMonth(customCalendarMonth).label}</strong>
-                  <button
-                    className="habit-calendar-nav"
-                    type="button"
-                    aria-label="Próximo mês"
-                    onClick={() => setCustomCalendarMonth((month) => moveHabitCalendarMonth(month, 1))}
-                  >›</button>
-                </div>
-                <div className="habit-calendar-grid">
-                  {HABIT_CALENDAR_WEEKDAYS.map((day) => (
-                    <span className="habit-calendar-weekday" key={day}>{day}</span>
-                  ))}
-                  {Array.from({ length: getHabitCalendarMonth(customCalendarMonth).firstWeekday }, (_, index) => (
-                    <span className="habit-calendar-empty" key={'blank-' + index}></span>
-                  ))}
-                  {Array.from({ length: getHabitCalendarMonth(customCalendarMonth).daysInMonth }, (_, index) => index + 1).map((day) => {
-                    const date = getHabitCalendarDate(customCalendarMonth, day);
-                    const scheduled = customHabitOccurrences.some((item) => item.date === date);
-                    const selected = customHabitDate === date;
-                    return (
-                      <button
-                        className={'habit-calendar-day ' + (selected ? 'selected' : '') + (scheduled ? ' scheduled' : '')}
-                        type="button"
-                        key={date}
-                        disabled={date < TODAY}
-                        aria-pressed={selected}
-                        aria-label={formatHabitDate(date) + (scheduled ? ', já adicionada' : '')}
-                        onClick={() => {
-                          setCustomHabitDate(date);
-                          setCustomHabitTime(customHabitOccurrences.find((item) => item.date === date)?.time || '');
-                        }}
-                      >
-                        {day}
-                        {scheduled && <span className="habit-calendar-dot"></span>}
-                      </button>
-                    );
-                  })}
-                </div>
-                <small className="habit-calendar-selection">
-                  Data selecionada: <strong>{formatHabitDate(customHabitDate)}</strong>
-                </small>
-              </div>
-              <div className="habit-date-add-row habit-date-add-row-custom">
-                <Field label="Horário dessa data"><input type="time" value={customHabitTime} onChange={(event) => setCustomHabitTime(event.target.value)} required /></Field>
-                <button
-                  className="button button-secondary"
-                  type="button"
-                  disabled={!customHabitDate || !customHabitTime || customHabitOccurrences.some((item) => item.date === customHabitDate)}
-                  onClick={() => setCustomHabitOccurrences((current) => [...current, { date: customHabitDate, time: customHabitTime }].sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time)))}
-                >
-                  Adicionar data
-                </button>
-              </div>
-              {customHabitOccurrences.length > 0 ? (
-                <div className="habit-selected-dates">
-                  {customHabitOccurrences.map((item) => (
-                    <span className="habit-date-chip" key={item.date}>
-                      {formatHabitDate(item.date)} · {item.time}
-                      <button type="button" aria-label="Remover data" onClick={() => setCustomHabitOccurrences((current) => current.filter((value) => value.date !== item.date))}>×</button>
-                    </span>
-                  ))}
-                </div>
-              ) : <small className="habit-date-empty">Nenhuma data e horário adicionados ainda.</small>}
-            </div>
-          )}
-          <FormButton>Adicionar hábito</FormButton>
+          <FormButton>＋ Adicionar rotina</FormButton>
         </form>
       </Panel>
-      <Panel title="Suas rotinas" description="Marque quando concluir. O registro pode ser desfeito.">
-        {data.habits.length === 0 ? <EmptyState title="Comece com um hábito" message="Adicione uma rotina para acompanhar sua regularidade." /> : (
+      <Panel title="Minhas rotinas" description="Marque quando fizer. Você pode ajustar sua lista sempre que quiser.">
+        {data.habits.length === 0 ? <EmptyState title="Comece com uma rotina" message="Escolha uma pequena atividade que gostaria de repetir." /> : (
           <div className="habit-grid">
             {data.habits.map((habit) => {
               const done = isHabitDone(habit);
               const scheduledToday = isHabitScheduledToday(habit);
               return (
                 <article className={'habit-card ' + (done ? 'habit-done' : '')} key={habit.id}>
-                  <div className="habit-card-top"><span className="habit-symbol">{done ? '✓' : '◎'}</span><button className="icon-button" onClick={() => removeItem('habits', habit.id)} aria-label="Excluir hábito">×</button></div>
+                  <div className="habit-card-top"><span className="habit-symbol">{done ? '✓' : '◎'}</span><button className="icon-button" onClick={() => removeItem('habits', habit.id)} aria-label="Excluir rotina">×</button></div>
                   <strong>{habit.title}</strong>
                   <span>{getHabitFrequencyLabel(habit)}</span>
-                  <small className="habit-time-label">{getHabitTimeLabel(habit)}</small>
-                  {habit.frequency === 'Personalizada' ? (
-                    <div className="habit-time-overrides">
-                      {getCustomHabitOccurrences(habit).map((item) => (
-                        <span className="habit-time-override" key={item.date}>
-                          {formatHabitDate(item.date)} · {item.time || 'sem horário'}
-                          <button type="button" aria-label="Remover data e horário" onClick={() => removeHabitScheduledTime(habit, item.date)}>×</button>
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="habit-time-overrides">
-                      {(habit.timeOverrides || []).slice().sort((x, y) => x.date.localeCompare(y.date)).map((item) => (
-                        <span className="habit-time-override" key={item.date}>
-                          {formatHabitDate(item.date)} · {item.time}
-                          <button type="button" aria-label="Voltar ao horário padrão" onClick={() => removeHabitScheduledTime(habit, item.date)}>×</button>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <button
-                    className="button button-secondary habit-edit-time"
-                    type="button"
-                    onClick={() => {
-                      const opening = editingHabitScheduleId !== habit.id;
-                      setEditingHabitScheduleId(opening ? habit.id : null);
-                      setEditingHabitBaseTime(habit.time || '');
-                      setEditingHabitDate('');
-                      setEditingHabitTime('');
-                    }}
-                  >
-                    {editingHabitScheduleId === habit.id ? 'Fechar horários' : 'Ajustar horários'}
-                  </button>
-                  {editingHabitScheduleId === habit.id && (
-                    <div className="habit-saved-time-editor">
-                      {habit.frequency !== 'Personalizada' && (
-                        <div className="habit-base-time-editor">
-                          <Field label="Horário padrão"><input type="time" value={editingHabitBaseTime} onChange={(event) => setEditingHabitBaseTime(event.target.value)} /></Field>
-                          <button className="button button-secondary" type="button" onClick={() => saveHabitBaseTime(habit)}>Salvar padrão</button>
-                        </div>
-                      )}
-                      <div className="habit-date-add-row">
-                        <Field label="Data da ocorrência"><input type="date" min={TODAY} value={editingHabitDate} onChange={(event) => setEditingHabitDate(event.target.value)} /></Field>
-                        <Field label="Horário dessa data"><input type="time" value={editingHabitTime} onChange={(event) => setEditingHabitTime(event.target.value)} /></Field>
-                        <button className="button button-primary" type="button" disabled={!editingHabitDate || !editingHabitTime} onClick={() => saveHabitOccurrenceTime(habit)}>
-                          {habit.frequency === 'Personalizada' ? 'Adicionar data' : 'Salvar exceção'}
-                        </button>
-                      </div>
-                      <small className="habit-date-empty">
-                        {habit.frequency === 'Personalizada'
-                          ? 'Adicione uma data com seu próprio horário ou altere uma data já existente.'
-                          : 'O horário escolhido vale apenas para essa data. Nas outras, vale o horário padrão.'}
-                      </small>
-                    </div>
-                  )}
-                  {!scheduledToday && <small className="habit-next-day">Próximo: {getNextHabitDay(habit)}</small>}
-                  <button
-                    className={'button ' + (done ? 'button-secondary' : 'button-primary')}
-                    disabled={!scheduledToday}
-                    onClick={() => toggleHabit(habit.id)}
-                  >
-                    {done ? (habit.frequency === 'Semanal' ? 'Concluído nesta semana' : 'Concluído hoje') : scheduledToday ? 'Marcar como feito' : 'Fora dos dias escolhidos'}
+                  {!scheduledToday && <small className="habit-next-day">Próxima vez: {getNextHabitDay(habit)}</small>}
+                  <button className={'button ' + (done ? 'button-secondary' : 'button-primary')} disabled={!scheduledToday} onClick={() => toggleHabit(habit.id)}>
+                    {done ? (habit.frequency === 'Semanal' ? 'Concluída nesta semana' : 'Feita por hoje') : scheduledToday ? 'Marcar como feita' : 'Dia de pausa'}
                   </button>
                 </article>
               );
@@ -2300,14 +2071,14 @@ function App() {
 
   const renderGoals = () => (
     <>
-      <Panel title="Novo objetivo" description="Transforme uma intenção em um próximo passo." className="mobile-create-panel mobile-goal-compose">
+      <Panel title="Uma coisa que quero conquistar" description="Escolha algo que gostaria de aprender, criar ou realizar." className="mobile-create-panel mobile-goal-compose">
         <form className="entry-form" onSubmit={addGoal}>
-          <Field label="O que você quer alcançar?"><input name="title" placeholder="Ex.: Concluir um curso..." required /></Field>
+          <Field label="O que você quer conquistar?"><input name="title" maxLength="100" placeholder="Ex.: Aprender uma música nova..." required /></Field>
           <Field label="Data desejada (opcional)"><input name="targetDate" type="date" /></Field>
           <FormButton>Guardar objetivo</FormButton>
         </form>
       </Panel>
-      <Panel title="Seus objetivos" description="Acompanhe cada conquista no seu ritmo." className="mobile-goal-list">
+      <Panel title="Minhas conquistas" description="Acompanhe o que já conseguiu fazer, sem pressa." className="mobile-goal-list">
         {data.goals.length === 0 ? <EmptyState title="Nenhuma meta por enquanto" message="Adicione uma meta e acompanhe seu progresso." /> : (
           <div className="goal-list">
             {data.goals.map((goal) => (
@@ -2336,7 +2107,7 @@ function App() {
       <>
         <div className="notebook-intro">
           <span className="notebook-intro-mark">✎</span>
-          <div><strong>Seu espaço de escrita e criação</strong><p>Registre seus dias, desenhe e monte colagens com imagens. Cada página fica salva neste aparelho.</p></div>
+          <div><strong>Um lugar para escrever, desenhar e imaginar</strong><p>Conte sobre seu dia, pinte desenhos, faça colagens e crie páginas do seu jeito. Tudo fica salvo neste aparelho.</p></div>
           <button type="button" className="notebook-intro-link" onClick={() => { setSelectedDate(diaryDate); setAgendaWeekStart(getAgendaWeekStart(diaryDate)); setActiveView('agenda'); }}>Ver agenda</button>
         </div>
         <div className="notebook-mode-switch" role="tablist" aria-label="Tipo de caderno">
@@ -2346,8 +2117,8 @@ function App() {
 
         {notebookMode === 'diary' ? (
           <>
-            <Panel title="Meu diário" description="Uma página para cada dia. Escreva, desenhe ou crie colagens com suas imagens." className="journal-editor-panel"
-              action={<div className="journal-date-actions"><input aria-label="Data do diário" type="date" value={diaryDate} onChange={(event) => { setDiaryDate(event.target.value); setSelectedDate(event.target.value); }} /><button type="button" className="button button-secondary" onClick={() => { setDiaryDate(TODAY); setSelectedDate(TODAY); }}>Hoje</button><button type="button" className="button button-primary" onClick={() => exportDiaryPage(diaryDate)}>Exportar PDF</button></div>}>
+            <Panel title="Meu diário" description="Uma página para cada dia. Escreva, desenhe, pinte e crie do seu jeito." className="journal-editor-panel"
+              action={<div className="journal-date-actions"><input aria-label="Data do diário" type="date" value={diaryDate} onChange={(event) => { setDiaryDate(event.target.value); setSelectedDate(event.target.value); }} /><button type="button" className="button button-secondary" onClick={() => { setDiaryDate(TODAY); setSelectedDate(TODAY); }}>Hoje</button></div>}>
               <div className={"journal-page-sheet paper-" + (diaryEntry?.paper || "lined")}>
                 <div className="journal-page-meta"><span>{pageLabel(diaryDate)}</span><span>DIÁRIO PESSOAL</span></div>
                 <input className="notebook-page-title" value={diaryEntry?.title || ''} onChange={(event) => updateDiaryEntry(diaryDate, { title: event.target.value })} placeholder="Dê um título ao seu dia..." aria-label="Título do registro diário" />
@@ -2421,7 +2192,7 @@ function App() {
                     <button type="button" className="button button-secondary" onClick={() => duplicateNotebookPage(selectedNotebook.id, selectedPage.id)}>Duplicar</button>
                     <button type="button" className="button button-primary" onClick={() => addNotebookPage(selectedNotebook.id)}>＋ Nova página</button>
                     <button type="button" className="button button-danger" onClick={() => deleteNotebookPage(selectedNotebook.id, selectedPage.id)} disabled={(selectedNotebook.pages || []).length <= 1}>Excluir página</button>
-                    <button type="button" className="button button-secondary" onClick={() => exportFreeNotebook(selectedNotebook.id)}>Exportar PDF</button>
+                    
                   </div>
                 </div>
                 <div className={"journal-page-sheet free-notebook-sheet paper-" + (selectedPage.paper || "lined")}>
@@ -2619,46 +2390,63 @@ function App() {
     </>
   );
 
-    const renderAppearance = () => (
+  const renderThemes = () => (
     <>
-      <Panel title="Temas incluídos" description="A aparência muda sem alterar seus dados.">
+      <div className="kids-section-intro"><span className="kids-section-mark">✿</span><div><strong>Qual tema combina com você?</strong><p>Escolha um visual e mude quando bater vontade. Seus desenhos e tarefas continuam salvos.</p></div></div>
+      <Panel title="Seus mundos" description="Explore os temas e escolha o que mais gosta.">
         <div className="theme-grid">
           {THEMES.map((theme) => (
-            <button type="button" key={theme.id} className={'theme-card ' + (data.theme === theme.id ? 'selected' : '')} onClick={() => setData((current) => ({ ...current, theme: theme.id }))}>
+            <button type="button" key={theme.id} className={'theme-card ' + (data.theme === theme.id ? 'selected' : '')} aria-pressed={data.theme === theme.id} onClick={() => setData((current) => ({ ...current, theme: theme.id }))}>
               <div className={'theme-preview theme-preview-' + theme.id} style={{ background: theme.swatches[0] }}><span style={{ background: theme.swatches[1] }}></span><span style={{ background: theme.swatches[2] }}></span><span style={{ background: theme.swatches[1] }}></span></div>
-              <strong>{theme.name}</strong><small>{theme.note}</small>
-              {data.theme === theme.id && <span className="theme-selected">Selecionado</span>}
+              <strong>{theme.name}</strong><small>{theme.note}</small>{data.theme === theme.id && <span className="theme-selected">Em uso</span>}
             </button>
           ))}
         </div>
       </Panel>
-      <Panel title="Seus dados" description="Por enquanto, os dados ficam somente neste navegador e aparelho.">
-        <div className="data-tools">
-          <div><strong>Exportar backup</strong><p>Baixe uma cópia em JSON para guardar ou transferir manualmente.</p></div>
-          <button className="button button-secondary" onClick={exportData}>Exportar dados</button>
-          <div><strong>Importar backup</strong><p>Substitui os dados locais pelos dados de um arquivo JSON exportado.</p></div>
-          <label className="button button-secondary file-button">Escolher arquivo<input type="file" accept="application/json,.json" onChange={importData} /></label>
-          <div className="data-danger"><strong>Limpar dados deste aparelho</strong><p>Apaga tarefas, agenda, hábitos, metas, anotações e lançamentos locais.</p></div>
-          <button className="button button-danger" onClick={resetData}>Limpar dados</button>
+    </>
+  );
+
+  const renderParents = () => (
+    <>
+      <div className="parents-intro"><span className="parents-intro-mark">⚙</span><div><strong>Área dos responsáveis</strong><p>Ferramentas de organização, cópia de segurança, impressão e instalação do aplicativo.</p></div></div>
+      <Panel title="Imprimir ou guardar em PDF" description="A impressão fica separada da experiência da criança.">
+        <div className="parent-pdf-tools">
+          <div className="parent-pdf-row">
+            <Field label="Data do diário"><input type="date" value={diaryDate} onChange={(event) => setDiaryDate(event.target.value)} /></Field>
+            <button type="button" className="button button-secondary" onClick={() => exportDiaryPage(diaryDate)} disabled={!data.diaryEntries.some((entry) => entry.date === diaryDate)}>Exportar diário em PDF</button>
+          </div>
+          <div className="parent-notebook-pdfs"><strong>Cadernos livres</strong>
+            {data.notebooks.length === 0 ? <p>Ainda não há cadernos para imprimir.</p> : data.notebooks.map((notebook) => <button type="button" key={notebook.id} className="button button-secondary" onClick={() => exportFreeNotebook(notebook.id)}>PDF · {notebook.title}</button>)}
+          </div>
         </div>
       </Panel>
-      <Panel title="Lembretes locais" description="Ative alertas para os compromissos que tiverem lembrete configurado.">
+      <Panel title="Dados deste aparelho" description="Os registros ficam salvos neste navegador e aparelho.">
+        <div className="data-tools">
+          <div><strong>Fazer backup</strong><p>Baixe uma cópia dos dados para guardar ou transferir manualmente.</p></div>
+          <button className="button button-secondary" onClick={exportData}>Exportar backup</button>
+          <div><strong>Restaurar backup</strong><p>Substitui os dados atuais pelos dados de um arquivo JSON exportado anteriormente.</p></div>
+          <label className="button button-secondary file-button">Escolher arquivo<input type="file" accept="application/json,.json" onChange={importData} /></label>
+          <div className="data-danger"><strong>Apagar dados deste aparelho</strong><p>Remove os registros salvos localmente no Projeto Zero.</p></div>
+          <button className="button button-danger" onClick={resetData}>Apagar dados</button>
+        </div>
+      </Panel>
+      <Panel title="Lembretes" description="Ative os alertas deste aparelho somente com a ajuda de um responsável.">
         <div className="notification-settings">
           <div>
             <strong>{notificationPermission === 'granted' ? 'Lembretes permitidos' : notificationPermission === 'denied' ? 'Permissão bloqueada — altere nas configurações do navegador' : notificationPermission === 'unsupported' ? 'Não suportado neste navegador' : 'Permissão ainda não concedida'}</strong>
-            <p>Os lembretes usam o próprio navegador e este aparelho. Não há envio remoto nem garantia de aviso quando o app ou navegador estiver fechado.</p>
+            <p>Os lembretes são locais. Não há envio remoto e eles podem não aparecer quando o aplicativo ou navegador estiver fechado.</p>
           </div>
-          <button type="button" className="button button-secondary" onClick={enableNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported' || notificationPermission === 'denied'}>
-            {notificationPermission === 'granted' ? 'Ativado' : notificationPermission === 'denied' ? 'Permissão bloqueada' : 'Ativar lembretes'}
-          </button>
+          <button type="button" className="button button-secondary" onClick={enableNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported' || notificationPermission === 'denied'}>{notificationPermission === 'granted' ? 'Ativado' : notificationPermission === 'denied' ? 'Permissão bloqueada' : 'Ativar lembretes'}</button>
         </div>
       </Panel>
-      <Panel title="Instalação" description="Use o Projeto Zero como um aplicativo na tela inicial.">
-        <div className="install-row"><div><strong>{isInstalled ? 'Aplicativo instalado' : 'Instalar no aparelho'}</strong><p>{isInstalled ? 'O Projeto Zero está em modo de aplicativo.' : 'A instalação depende do navegador e da hospedagem em HTTPS.'}</p></div><button className="button button-primary" onClick={installApp} disabled={isInstalled}> {isInstalled ? 'Instalado' : 'Instalar'}</button></div>
+      <Panel title="Instalação" description="Adicione o Projeto Zero à tela inicial do aparelho.">
+        <div className="install-row"><div><strong>{isInstalled ? 'Aplicativo instalado' : 'Instalar no aparelho'}</strong><p>{isInstalled ? 'O Projeto Zero está em modo de aplicativo.' : 'A instalação depende do navegador e da hospedagem em HTTPS.'}</p></div><button className="button button-primary" onClick={installApp} disabled={isInstalled}>{isInstalled ? 'Instalado' : 'Instalar'}</button></div>
       </Panel>
-      <div className="privacy-note"><strong>Privacidade nesta versão</strong><p>Os dados ficam somente neste navegador e aparelho; lembretes são locais e dependem de permissão. Não cadastre senhas, documentos, dados bancários ou informações que você não queira manter no armazenamento do navegador. Limpar os dados do navegador pode apagar este planner. Exporte backups regularmente.</p></div>
+      <div className="privacy-note"><strong>Privacidade e uso</strong><p>Esta versão não exige conta e mantém tarefas, agenda, diário, cadernos e imagens no armazenamento deste aparelho; não há perfil público, conversa entre usuários ou sincronização dos registros com a nuvem. A criança não precisa informar nome completo, endereço, escola ou outros dados de identificação para usar o planner. As imagens adicionadas ficam no aparelho e podem entrar no arquivo de backup. Faça cópias de segurança e acompanhe a configuração do dispositivo.</p></div>
     </>
   );
+
+  const renderView = () => {
 
   const renderView = () => {
     switch (activeView) {
@@ -2667,8 +2455,8 @@ function App() {
       case 'habits': return renderHabits();
       case 'goals': return renderGoals();
       case 'notes': return renderNotes();
-      case 'finance': return renderFinance();
-      case 'appearance': return renderAppearance();
+      case 'themes': return renderThemes();
+      case 'parents': return renderParents();
       default: return renderOverview();
     }
   };
@@ -3113,13 +2901,13 @@ function App() {
   ), [data.theme]);
 
   return (
-    <div className={'app-shell theme-' + data.theme + ' mobile-designed-screen' + (activeView === 'finance' ? ' finance-screen' : '')}>
+    <div className={'app-shell kids-experience theme-' + data.theme + ' mobile-designed-screen'}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark"><span>Z</span></div>
-          <div><strong>Projeto Zero</strong><small>organize seu mundo</small></div>
+          <div><strong>Projeto Zero</strong><small>seu cantinho criativo</small></div>
         </div>
-        <div className="sidebar-label">ESPAÇO PESSOAL</div>
+        <div className="sidebar-label">MEU ESPAÇO</div>
         <nav className="main-nav" aria-label="Navegação principal">
           {NAV_ITEMS.map((item) => (
             <button type="button" key={item.id} className={'nav-item ' + (activeView === item.id ? 'active' : '')} onClick={() => setActiveView(item.id)}>
@@ -3127,9 +2915,10 @@ function App() {
             </button>
           ))}
         </nav>
+        <div className="sidebar-parent-area"><button type="button" className={activeView === 'parents' ? 'active' : ''} onClick={() => setActiveView('parents')}><span aria-hidden="true">⚙</span><span>Área dos responsáveis</span></button></div>
         <div className="sidebar-bottom">
           <span className="local-indicator"></span>
-          <div><strong>{savedLabel}</strong><small>modo de teste pessoal</small></div>
+          <div><strong>{savedLabel}</strong><small>neste aparelho</small></div>
         </div>
       </aside>
 
@@ -3166,30 +2955,32 @@ function App() {
         </header>
         <div className="page-content">
           <div className="page-heading">
-            <div><span className="eyebrow">PROJETO ZERO</span><h1>{currentNav.label}</h1><p>{activeView === 'overview' ? 'Seu dia, suas prioridades e seu espaço.' : 'Organize e acompanhe suas informações.'}</p></div>
+            <div><span className="eyebrow">PROJETO ZERO</span><h1>{currentNav.label}</h1><p>{activeView === 'overview' ? 'Seu cantinho para organizar, criar e guardar suas ideias.' : activeView === 'parents' ? 'Configurações e ferramentas para adultos.' : 'Escolha, explore e faça no seu ritmo.'}</p></div>
             <ThemeMotif className="page-heading-motif" />
           </div>
           {renderView()}
         </div>
         <footer className="app-footer"><span>Projeto Zero · versão de teste pessoal</span><span>Seus dados ficam neste aparelho</span></footer>
         {mobileMenuOpen && <div className="mobile-menu-drawer" role="dialog" aria-label="Todas as seções">
-          <div className="mobile-menu-title"><strong>Seu espaço</strong><button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Fechar menu">×</button></div>
+          <div className="mobile-menu-title"><strong>Meu espaço</strong><button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Fechar menu">×</button></div>
           {NAV_ITEMS.map((item) => <button type="button" key={item.id} className={activeView === item.id ? 'active' : ''} onClick={() => { setActiveView(item.id); setMobileMenuOpen(false); setMobileRadialOpen(false); }}><span>{item.icon}</span>{item.label}<span className="mobile-menu-arrow">›</span></button>)}
+          <div className="mobile-menu-parent-divider"></div>
+          <button type="button" className={'mobile-menu-parent-link' + (activeView === 'parents' ? ' active' : '')} onClick={() => { setActiveView('parents'); setMobileMenuOpen(false); setMobileRadialOpen(false); }}><span>⚙</span>Área dos responsáveis<span className="mobile-menu-arrow">›</span></button>
         </div>}
         {mobileRadialOpen && <button type="button" className="mobile-radial-backdrop" aria-label="Fechar menu Mais" onClick={() => setMobileRadialOpen(false)} />}
         <div className={'mobile-radial-menu' + (mobileRadialOpen ? ' is-open' : '')} role="menu" aria-label="Mais opções" aria-hidden={!mobileRadialOpen}>
-          <button type="button" role="menuitem" className="mobile-radial-item radial-overview" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('overview'); setMobileRadialOpen(false); }}><span>⌂</span><small>Visão geral</small></button>
-          <button type="button" role="menuitem" className="mobile-radial-item radial-notes" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('notes'); setMobileRadialOpen(false); }}><span>▤</span><small>Seu caderno</small></button>
-          <button type="button" role="menuitem" className="mobile-radial-item radial-finance" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('finance'); setMobileRadialOpen(false); }}><span>◈</span><small>Financeiro</small></button>
-          <button type="button" role="menuitem" className="mobile-radial-item radial-appearance" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('appearance'); setMobileRadialOpen(false); }}><span>⚙</span><small>Aparência</small></button>
+          <button type="button" role="menuitem" className="mobile-radial-item radial-overview" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('overview'); setMobileRadialOpen(false); }}><span>⌂</span><small>Início</small></button>
+          <button type="button" role="menuitem" className="mobile-radial-item radial-notes" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('notes'); setMobileRadialOpen(false); }}><span>✎</span><small>Diário e caderno</small></button>
+          <button type="button" role="menuitem" className="mobile-radial-item radial-finance" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('themes'); setMobileRadialOpen(false); }}><span>✿</span><small>Temas</small></button>
+          <button type="button" role="menuitem" className="mobile-radial-item radial-appearance" tabIndex={mobileRadialOpen ? 0 : -1} onClick={() => { setActiveView('parents'); setMobileRadialOpen(false); }}><span>⚙</span><small>Responsáveis</small></button>
         </div>
       </main>
         <nav className="finance-mobile-bottom-nav mobile-app-bottom-nav" aria-label="Navegação do celular">
           <button type="button" className={activeView === 'agenda' ? 'active' : ''} onClick={() => { setActiveView('agenda'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Agenda"><span>▦</span><small>Agenda</small></button>
           <button type="button" className={activeView === 'tasks' ? 'active' : ''} onClick={() => { setActiveView('tasks'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Tarefas"><span>✓</span><small>Tarefas</small></button>
           <button type="button" className={'finance-mobile-add radial-menu-trigger' + (mobileRadialOpen ? ' is-open' : '')} aria-haspopup="menu" aria-expanded={mobileRadialOpen} onClick={() => { setMobileMenuOpen(false); setMobileRadialOpen((open) => !open); }} aria-label={mobileRadialOpen ? 'Fechar Mais' : 'Mais'}><span>{mobileRadialOpen ? '×' : '＋'}</span><small>{mobileRadialOpen ? 'Fechar' : 'Mais'}</small></button>
-          <button type="button" className={activeView === 'habits' ? 'active' : ''} onClick={() => { setActiveView('habits'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Hábitos"><span>❧</span><small>Hábitos</small></button>
-          <button type="button" className={activeView === 'goals' ? 'active' : ''} onClick={() => { setActiveView('goals'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Metas"><span>↗</span><small>Metas</small></button>
+          <button type="button" className={activeView === 'habits' ? 'active' : ''} onClick={() => { setActiveView('habits'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Hábitos"><span>❧</span><small>Rotinas</small></button>
+          <button type="button" className={activeView === 'goals' ? 'active' : ''} onClick={() => { setActiveView('goals'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Metas"><span>↗</span><small>Conquistas</small></button>
         </nav>
     </div>
   );
