@@ -66,3 +66,10 @@ A chave de armazenamento é `projeto-zero:personal-beta:v1`. O campo `budgets` f
 2. Testar agenda mensal/semanal, edição, lembretes, limites financeiros e gestos de desenho/colagem no Diário e no Caderno livre em celular e tablet.
 3. Validar backup e restauração com um arquivo anterior e um arquivo novo.
 4. Planejar autenticação e persistência remota em ambiente separado quando houver necessidade real, sem alterar migrations aplicadas sem uma migration revisada.
+
+
+## Biblioteca de desenhos para colorir
+- A galeria opcional do Diário e do Caderno livre inclui 12 ilustrações vetoriais originais em SVG, categorizadas por animais, fantasia, veículos, espaço e natureza.
+- As páginas para colorir são salvas localmente junto dos traços do usuário e também entram na exportação em PDF.
+- Os SVGs fazem parte do repositório em `public/coloring-pages/`; a versão PWA os pré-carrega para uso offline.
+- Para ampliar a coleção com material externo, usar somente arquivos cuja licença individual permita redistribuição e uso comercial no produto, guardando autor, origem, licença e atribuição exigida.
