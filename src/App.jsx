@@ -417,7 +417,32 @@ function ThemeMotif({ className = '' }) {
         <path d="M65 72L88 72"/>
         <circle cx="18" cy="13" r="2.5"/><circle cx="116" cy="82" r="2.5"/>
       </g>
-${motifs}
+      <g className="motif-dinosaur-world" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M10 71L25 59L40 54L52 34L77 30L92 42L116 47L111 64L92 67L83 84L68 84L65 68L43 68L38 85L22 85L24 66Z"/>
+        <path d="M75 35L82 20L94 36M96 51L109 55M26 59L13 45L7 57Z"/><circle cx="98" cy="44" r="2.5"/>
+        <path d="M15 18L21 12L27 18L21 24Z M108 16L114 10L120 16L114 22Z"/>
+      </g>
+      <g className="motif-princess-kingdom" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 80V43L30 58L47 26L64 55L82 24L99 58L116 43V80Z M20 80V90H108V80"/>
+        <path d="M48 90V72Q64 55 80 72V90M35 80V66H48V80M80 80V66H93V80"/>
+        <circle cx="30" cy="58" r="3"/><circle cx="82" cy="24" r="3"/>
+      </g>
+      <g className="motif-cars-adventure" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 68L19 52L40 46L53 31H83L100 48L113 54L118 78H12Z M46 46L56 35H80L94 48"/>
+        <circle cx="36" cy="78" r="9"/><circle cx="95" cy="78" r="9"/><circle cx="36" cy="78" r="3"/><circle cx="95" cy="78" r="3"/>
+        <path d="M63 58L68 62L73 58M56 67Q68 75 80 67"/>
+      </g>
+      <g className="motif-astronaut" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="64" cy="40" r="30"/><path d="M43 42Q64 17 85 42Q79 63 64 64Q49 63 43 42Z"/>
+        <path d="M45 70L37 88H91L83 70M52 87V95M76 87V95"/>
+        <path d="M13 17L17 27L27 30L17 33L13 43L9 33L0 30L9 27Z M109 14L113 22L121 25L113 28L109 36L105 28L97 25L105 22Z"/>
+      </g>
+      <g className="motif-formula-one" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M8 56H31L43 43H84L97 56H120V70H103L96 81H81L74 70H47L40 81H25L17 70H8Z"/>
+        <path d="M48 43L55 28H74L82 43M58 28V18H70V28M9 62H120"/>
+        <circle cx="32" cy="74" r="7"/><circle cx="91" cy="74" r="7"/>
+        <path d="M100 11L112 18L100 25L112 32M16 11L28 18L16 25L28 32"/>
+      </g>
       </g>
     </svg>
   );
@@ -2747,15 +2772,26 @@ function App() {
               <path className="academia-seal" d="M195 27L204 38L195 49L186 38Z M195 795L204 806L195 817L186 806Z"/>
             </g>
             <g className="scene-celestial">
-              <path className="celestial-orbit" d="M-30 155C40 25 350 30 420 160S350 400 10 415"/>
-              <path className="celestial-orbit" d="M-10 570C75 455 320 455 410 590"/>
-              <circle className="celestial-moon" cx="315" cy="102" r="38"/>
-              <path className="celestial-moon-cut" d="M326 65C293 83 294 127 328 140C298 149 270 126 273 98C276 70 304 54 326 65Z"/>
-              <circle className="celestial-planet" cx="65" cy="280" r="24"/>
-              <ellipse className="celestial-ring" cx="65" cy="280" rx="43" ry="11" transform="rotate(-23 65 280)"/>
+              <path className="celestial-orbit" d="M-38 420C-38 205 428 205 428 420S-38 635 -38 420Z"/>
+              <path className="celestial-orbit" d="M-7 420C-7 275 397 275 397 420S-7 565 -7 420Z"/>
+              <path className="celestial-orbit" d="M68 420C68 330 322 330 322 420S68 510 68 420Z"/>
+              <circle className="solar-sun" cx="195" cy="420" r="47"/>
+              <path className="solar-sun-rays" d="M195 345V324M195 516V495M120 420H99M291 420H270M142 367L127 352M263 488L248 473M248 367L263 352M127 488L142 473"/>
+              <circle className="solar-planet solar-mercury" cx="116" cy="385" r="7"/>
+              <circle className="solar-planet solar-venus" cx="76" cy="420" r="12"/>
+              <circle className="solar-planet solar-earth" cx="195" cy="292" r="17"/>
+              <path className="solar-earth-detail" d="M188 281L199 278L205 286L199 291L201 300L191 303L185 294Z"/>
+              <circle className="solar-planet solar-mars" cx="315" cy="420" r="13"/>
+              <circle className="solar-planet solar-jupiter" cx="195" cy="555" r="25"/>
+              <path className="solar-jupiter-bands" d="M174 548Q195 556 216 548M172 560Q195 568 218 560"/>
+              <circle className="solar-planet solar-saturn" cx="352" cy="315" r="18"/>
+              <ellipse className="solar-saturn-ring" cx="352" cy="315" rx="31" ry="9" transform="rotate(-24 352 315)"/>
+              <circle className="solar-planet solar-uranus" cx="55" cy="620" r="15"/>
+              <circle className="solar-planet solar-neptune" cx="332" cy="650" r="16"/>
               <use href="#scene-pixel-star" x="24" y="75" width="17" height="17" className="celestial-star"/>
               <use href="#scene-pixel-star" x="342" y="250" width="13" height="13" className="celestial-star"/>
-              <use href="#scene-pixel-star" x="82" y="610" width="14" height="14" className="celestial-star"/>
+              <use href="#scene-pixel-star" x="82" y="710" width="14" height="14" className="celestial-star"/>
+              <use href="#scene-pixel-star" x="280" y="130" width="11" height="11" className="celestial-star"/>
               <path d="M195 18V42M183 30H207M195 802V826M183 814H207" className="celestial-cross"/>
               <circle cx="35" cy="455" r="3" className="celestial-dot"/><circle cx="360" cy="520" r="2.5" className="celestial-dot"/><circle cx="284" cy="705" r="3" className="celestial-dot"/>
             </g>
