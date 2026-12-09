@@ -12,7 +12,7 @@
 - Tarefas com prazo, categoria e prioridade; criação, edição, conclusão e exclusão.
 - Hábitos diários, semanais ou personalizados, com horários e registros de conclusão.
 - Metas com data-alvo e progresso manual.
-- Diário por data e cadernos livres com páginas, texto, desenho, imagens anexadas, duplicação, ordenação e exportação em PDF.
+- Diário por data e cadernos livres com páginas, texto, desenho e imagens como objetos posicionáveis (mover, redimensionar, girar e organizar camadas), além de duplicação, ordenação e exportação em PDF.
 - Anotações anteriores com busca, edição e exclusão.
 - Financeiro manual com receitas, despesas, saldo, navegação por mês e limites de gastos por categoria.
 - Dezessete temas visuais: Luxury, Coquette, Dark Academia, Botanical, Celestial, Mediterranean, Retro 70s, Y2K Chrome Pop, Enchanted Forest, Scandinavian Folk, Pixel Quest, Art Deco, Ocean Atelier, Dark Fairytale, Paper Collage, Marine Life e Vintage Stationery.
@@ -30,7 +30,7 @@ Esta versão é para teste próprio, não para produção ou venda.
 - Hábitos guardam frequência, horários e datas concluídas, mas não têm notificações nem metas de quantidade/duração.
 - O financeiro é manual. Os limites mensais acompanham gastos registrados por categoria; não há conexão bancária, cartões, faturas, parcelas, conciliação ou importação automática.
 - Lançamentos financeiros e metas não têm fluxo completo de edição; podem ser removidos e cadastrados novamente.
-- No caderno, texto, desenho e anexos continuam em áreas distintas. As imagens são anexos em grade, não objetos livres que possam ser movidos, girados ou redimensionados pela página.
+- No diário, as fotos continuam em uma grade de anexos. No Caderno livre, as imagens são objetos na tela de composição e podem ser movidas, redimensionadas, giradas e reordenadas.
 - Não há checkout, liberação de compra, suporte operacional, termos, política de privacidade revisada ou infraestrutura de produção.
 - O módulo 01 permanece fora desta beta até ser especificado.
 
