@@ -54,6 +54,38 @@ function makeId() {
   return globalThis.crypto?.randomUUID?.() || String(Date.now()) + Math.random().toString(16).slice(2);
 }
 
+
+function normalizeNotebookImages(images) {
+  const defaults = [
+    { x: 5, y: 6 }, { x: 36, y: 6 }, { x: 67, y: 6 },
+    { x: 5, y: 49 }, { x: 36, y: 49 }, { x: 67, y: 49 }
+  ];
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  return (Array.isArray(images) ? images : []).map((image, index) => {
+    const fallback = defaults[index % defaults.length];
+    const hasLayout = Number.isFinite(image?.x) && Number.isFinite(image?.y) && Number.isFinite(image?.width);
+    return {
+      ...image,
+      x: hasLayout ? clamp(image.x, 0, 94) : fallback.x,
+      y: hasLayout ? clamp(image.y, 0, 96) : fallback.y,
+      width: hasLayout ? clamp(image.width, 12, 82) : 28,
+      rotation: Number.isFinite(image?.rotation) ? image.rotation : 0,
+      zIndex: Number.isFinite(image?.zIndex) ? image.zIndex : index + 10
+    };
+  });
+}
+
+function normalizeNotebookCollection(notebooks) {
+  return Array.isArray(notebooks) ? notebooks.map((notebook) => ({
+    ...notebook,
+    pages: Array.isArray(notebook.pages) ? notebook.pages.map((page) => ({
+      ...page,
+      images: normalizeNotebookImages(page.images),
+      imageLayout: 'objects'
+    })) : []
+  })) : [];
+}
+
 function readStoredData() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -69,7 +101,7 @@ function readStoredData() {
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],
       diaryEntries: Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [],
-      notebooks: Array.isArray(parsed.notebooks) ? parsed.notebooks.map((notebook) => ({ ...notebook, pages: Array.isArray(notebook.pages) ? notebook.pages : [] })) : [],
+      notebooks: normalizeNotebookCollection(parsed.notebooks),
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
       budgets: Array.isArray(parsed.budgets) ? parsed.budgets : []
     };
@@ -518,7 +550,7 @@ function escapePrintHtml(value) {
   })[character]);
 }
 
-function printableStrokeSvg(strokes = [], namespace = 'page') {
+function printableStrokeSvg(strokes = [], namespace = 'page', className = 'print-drawing') {
   const list = Array.isArray(strokes) ? strokes : [];
   const pointString = (stroke) => (stroke.points || []).map((point) => point[0] + ',' + point[1]).join(' ');
   const masks = list.map((stroke, index) => {
@@ -534,22 +566,38 @@ function printableStrokeSvg(strokes = [], namespace = 'page') {
     const opacity = stroke.tool === 'highlighter' ? 0.28 : stroke.tool === 'pencil' ? 0.58 : 0.95;
     return '<polyline points="' + pointString(stroke) + '" fill="none" stroke="' + escapePrintHtml(stroke.color || '#26364a') + '" stroke-width="' + Number(stroke.width || 3) + '" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="' + opacity + '"' + mask + '/>';
   }).join('');
-  return list.length ? '<svg class="print-drawing" viewBox="0 0 1000 700" preserveAspectRatio="none"><defs>' + masks + '</defs>' + lines + '</svg>' : '';
+  return list.length ? '<svg class="' + className + '" viewBox="0 0 1000 700" preserveAspectRatio="none"><defs>' + masks + '</defs>' + lines + '</svg>' : '';
 }
 
 function exportNotebookPdf(title, pages) {
   const validPapers = ['lined','dotted','grid','blank','narrow-lined','cornell'];
+  const clamp = (value, min, max, fallback) => Number.isFinite(Number(value)) ? Math.max(min, Math.min(max, Number(value))) : fallback;
   const pageHtml = (Array.isArray(pages) ? pages : []).map((page, index) => {
     const paper = validPapers.includes(page.paper) ? page.paper : 'lined';
     const date = page.date || page.createdAt?.slice(0, 10) || '';
-    const imageItems = (page.images || []).map((image) =>
+    const pageImages = Array.isArray(page.images) ? page.images : [];
+    const objectLayout = page.imageLayout === 'objects';
+    const imageItems = pageImages.map((image) =>
       '<figure class="print-image"><img src="' + escapePrintHtml(image.dataUrl) + '" alt="' + escapePrintHtml(image.name || 'Imagem') + '"/><figcaption>' + escapePrintHtml(image.name || '') + '</figcaption></figure>'
     ).join('');
-    const images = imageItems ? '<div class="print-image-grid">' + imageItems + '</div>' : '';
+    const imageGrid = imageItems ? '<div class="print-image-grid">' + imageItems + '</div>' : '';
+    const positionedImages = objectLayout ? pageImages.map((image, imageIndex) => {
+      const left = clamp(image.x, 0, 94, 5);
+      const top = clamp(image.y, 0, 96, 5);
+      const width = clamp(image.width, 12, 82, 28);
+      const rotation = clamp(image.rotation, -180, 180, 0);
+      const zIndex = clamp(image.zIndex, 1, 1000, imageIndex + 10);
+      return '<img class="print-object-image" style="left:' + left + '%;top:' + top + '%;width:' + width + '%;transform:rotate(' + rotation + 'deg);z-index:' + zIndex + ';" src="' + escapePrintHtml(image.dataUrl) + '" alt="' + escapePrintHtml(image.name || 'Imagem') + '"/>';
+    }).join('') : '';
     const body = escapePrintHtml(page.body || '').replace(/\n/g, '<br>');
+    const drawing = printableStrokeSvg(page.strokes || [], 'page-' + index, objectLayout ? 'print-composition-drawing' : 'print-drawing');
+    const objectCanvas = objectLayout && (positionedImages || drawing)
+      ? '<div class="print-object-canvas">' + positionedImages + drawing + '</div>'
+      : '';
+    const images = objectLayout ? objectCanvas : imageGrid + drawing;
     return '<section class="print-sheet paper-' + paper + '">' +
       '<header><div><small>' + escapePrintHtml(title) + '</small><h1>' + escapePrintHtml(page.title || ('Página ' + (index + 1))) + '</h1></div><time>' + escapePrintHtml(date ? formatDate(date, { day:'2-digit', month:'long', year:'numeric' }) : '') + '</time></header>' +
-      '<div class="print-body">' + body + '</div>' + images + printableStrokeSvg(page.strokes || [], 'page-' + index) +
+      '<div class="print-body">' + body + '</div>' + images +
       '<footer>Projeto Zero · ' + (index + 1) + ' / ' + pages.length + '</footer></section>';
   }).join('');
   if (!pageHtml) {
@@ -562,14 +610,14 @@ function exportNotebookPdf(title, pages) {
     return;
   }
   const documentHtml = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>' + escapePrintHtml(title) + '</title><style>' +
-    '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;color:#303b47;font-family:Arial,sans-serif;background:#fff}.print-sheet{position:relative;min-height:265mm;padding:16mm 15mm 20mm;border:1px solid #ddd;margin:0 auto 12mm;break-after:page;page-break-after:always;overflow:hidden;background-color:#fffefa;background-image:repeating-linear-gradient(to bottom,transparent 0 30px,#e8edf2 31px,#fffefa 32px)}.print-sheet:last-child{break-after:auto;page-break-after:auto}.print-sheet.paper-dotted{background-image:radial-gradient(#d8dfe5 .8px,transparent 1px);background-size:18px 18px}.print-sheet.paper-grid{background-image:linear-gradient(#e1e7ec 1px,transparent 1px),linear-gradient(90deg,#e1e7ec 1px,transparent 1px);background-size:22px 22px}.print-sheet.paper-blank{background:#fff}.print-sheet.paper-narrow-lined{background-image:repeating-linear-gradient(to bottom,transparent 0 22px,#e8edf2 23px,#fffefa 24px)}.print-sheet.paper-cornell{background-image:repeating-linear-gradient(to bottom,transparent 0 30px,#e8edf2 31px,#fffefa 32px),linear-gradient(90deg,transparent 0 29%,#d9a7a0 29% 29.2%,transparent 29.2%);background-color:#fffefa}.print-sheet header{display:flex;justify-content:space-between;gap:18px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #d9d2c7}.print-sheet header small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a7d6d}.print-sheet h1{margin:6px 0 0;font:600 25px Georgia,serif;color:#33475c}.print-sheet time{font-size:10px;color:#81786b;white-space:nowrap}.print-body{min-height:75mm;font-size:12px;line-height:1.9;white-space:normal;overflow-wrap:anywhere}.print-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.print-image{margin:10px 0;break-inside:avoid}.print-image img{display:block;max-width:100%;max-height:95mm;object-fit:contain;border:1px solid #ddd;padding:4px;background:#fff}.print-image figcaption{font-size:8px;color:#81786b;margin-top:3px}.print-drawing{display:block;width:100%;height:auto;max-height:110mm;margin-top:12mm;touch-action:auto}.print-sheet footer{position:absolute;bottom:8mm;left:15mm;right:15mm;border-top:1px solid #ddd;padding-top:6px;color:#999;font-size:8px;text-align:center}@media print{body{background:#fff}.print-sheet{margin:0;border:0;min-height:265mm}.print-sheet:last-child{break-after:auto}}' +
+    '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;color:#303b47;font-family:Arial,sans-serif;background:#fff}.print-sheet{position:relative;min-height:265mm;padding:16mm 15mm 20mm;border:1px solid #ddd;margin:0 auto 12mm;break-after:page;page-break-after:always;overflow:hidden;background-color:#fffefa;background-image:repeating-linear-gradient(to bottom,transparent 0 30px,#e8edf2 31px,#fffefa 32px)}.print-sheet:last-child{break-after:auto;page-break-after:auto}.print-sheet.paper-dotted{background-image:radial-gradient(#d8dfe5 .8px,transparent 1px);background-size:18px 18px}.print-sheet.paper-grid{background-image:linear-gradient(#e1e7ec 1px,transparent 1px),linear-gradient(90deg,#e1e7ec 1px,transparent 1px);background-size:22px 22px}.print-sheet.paper-blank{background:#fff}.print-sheet.paper-narrow-lined{background-image:repeating-linear-gradient(to bottom,transparent 0 22px,#e8edf2 23px,#fffefa 24px)}.print-sheet.paper-cornell{background-image:repeating-linear-gradient(to bottom,transparent 0 30px,#e8edf2 31px,#fffefa 32px),linear-gradient(90deg,transparent 0 29%,#d9a7a0 29% 29.2%,transparent 29.2%);background-color:#fffefa}.print-sheet header{display:flex;justify-content:space-between;gap:18px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #d9d2c7}.print-sheet header small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a7d6d}.print-sheet h1{margin:6px 0 0;font:600 25px Georgia,serif;color:#33475c}.print-sheet time{font-size:10px;color:#81786b;white-space:nowrap}.print-body{min-height:75mm;font-size:12px;line-height:1.9;white-space:normal;overflow-wrap:anywhere}.print-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.print-image{margin:10px 0;break-inside:avoid}.print-image img{display:block;max-width:100%;max-height:95mm;object-fit:contain;border:1px solid #ddd;padding:4px;background:#fff}.print-image figcaption{font-size:8px;color:#81786b;margin-top:3px}.print-object-canvas{position:relative;width:100%;aspect-ratio:1.48;min-height:110mm;margin:10mm 0 0;overflow:hidden;border:1px solid #ddd;background-color:#fffefa;background-image:repeating-linear-gradient(to bottom,transparent 0 30px,#e8edf2 31px,#fffefa 32px)}.print-object-image{position:absolute;display:block;height:auto;max-width:none;object-fit:contain;border:1px solid #c8c8c8;background:#fff;padding:2px}.print-composition-drawing{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:auto}.print-drawing{display:block;width:100%;height:auto;max-height:110mm;margin-top:12mm;touch-action:auto}.print-sheet footer{position:absolute;bottom:8mm;left:15mm;right:15mm;border-top:1px solid #ddd;padding-top:6px;color:#999;font-size:8px;text-align:center}@media print{body{background:#fff}.print-sheet{margin:0;border:0;min-height:265mm}.print-sheet:last-child{break-after:auto}}' +
     '</style></head><body>' + pageHtml + '<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print();},350);});<\/script></body></html>';
   printWindow.document.open();
   printWindow.document.write(documentHtml);
   printWindow.document.close();
 }
 
-function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) {
+function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange, images = [], onImagesChange }) {
   const [tool, setTool] = useState('pen');
   const [inkColor, setInkColor] = useState('#26364a');
   const [strokeWidth, setStrokeWidth] = useState(3);
@@ -578,7 +626,119 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
   const activeStrokeRef = useRef(null);
   const generatedId = useId().replace(/:/g, '');
   const storedStrokes = Array.isArray(strokes) ? strokes : [];
+  const storedImages = Array.isArray(images) ? images : [];
+  const [selectedImageId, setSelectedImageId] = useState(null);
+  const [processingImages, setProcessingImages] = useState(false);
+  const [liveImageLayout, setLiveImageLayout] = useState(null);
+  const imageGestureRef = useRef(null);
+  const selectedImage = storedImages.find((image) => image.id === selectedImageId);
   const maskPrefix = 'drawing-mask-' + generatedId;
+
+
+  const addImageFiles = async (event) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length || !onImagesChange) return;
+    const available = Math.max(0, 6 - storedImages.length);
+    if (!available) {
+      alert('Esta página já possui o limite de 6 imagens.');
+      return;
+    }
+    if (files.length > available) alert('É possível adicionar até 6 imagens por página. Vou incluir as primeiras disponíveis.');
+    setProcessingImages(true);
+    try {
+      const prepared = await Promise.all(files.slice(0, available).map(compressNotebookImage));
+      const topZ = storedImages.reduce((maximum, image) => Math.max(maximum, Number(image.zIndex) || 0), 9);
+      const placed = prepared.map((image, index) => {
+        const slot = storedImages.length + index;
+        return {
+          ...image,
+          x: 5 + (slot % 3) * 31,
+          y: 6 + Math.floor(slot / 3) * 43,
+          width: 28,
+          rotation: 0,
+          zIndex: topZ + index + 1
+        };
+      });
+      onImagesChange([...storedImages, ...placed]);
+      setSelectedImageId(placed[0]?.id || null);
+    } catch (error) {
+      alert(error.message || 'Não foi possível adicionar as imagens.');
+    } finally {
+      setProcessingImages(false);
+    }
+  };
+
+  const beginImageGesture = (event, image, mode) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const paperElement = event.currentTarget.closest('.drawing-paper');
+    const bounds = paperElement?.getBoundingClientRect();
+    if (!bounds?.width || !bounds?.height) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    const layout = { x: Number(image.x) || 0, y: Number(image.y) || 0, width: Number(image.width) || 28 };
+    imageGestureRef.current = {
+      pointerId: event.pointerId,
+      imageId: image.id,
+      mode,
+      startX: event.clientX,
+      startY: event.clientY,
+      pageWidth: bounds.width,
+      pageHeight: bounds.height,
+      layout
+    };
+    setSelectedImageId(image.id);
+  };
+
+  const moveImageGesture = (event) => {
+    const gesture = imageGestureRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    const deltaX = ((event.clientX - gesture.startX) / gesture.pageWidth) * 100;
+    const deltaY = ((event.clientY - gesture.startY) / gesture.pageHeight) * 100;
+    const layout = gesture.mode === 'resize'
+      ? { ...gesture.layout, width: Math.max(12, Math.min(82, gesture.layout.width + deltaX)) }
+      : {
+          ...gesture.layout,
+          x: Math.max(0, Math.min(100 - gesture.layout.width, gesture.layout.x + deltaX)),
+          y: Math.max(0, Math.min(96, gesture.layout.y + deltaY))
+        };
+    imageGestureRef.current = { ...gesture, liveLayout: layout };
+    setLiveImageLayout({ imageId: gesture.imageId, ...layout });
+  };
+
+  const finishImageGesture = (event) => {
+    const gesture = imageGestureRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    const finalLayout = gesture.liveLayout || gesture.layout;
+    imageGestureRef.current = null;
+    setLiveImageLayout(null);
+    onImagesChange?.(storedImages.map((image) => image.id === gesture.imageId ? { ...image, ...finalLayout } : image));
+  };
+
+  const updateSelectedImage = (changes) => {
+    if (!selectedImage || !onImagesChange) return;
+    onImagesChange(storedImages.map((image) => image.id === selectedImage.id ? { ...image, ...changes } : image));
+  };
+
+  const rotateSelectedImage = (degrees) => {
+    if (!selectedImage) return;
+    updateSelectedImage({ rotation: ((Number(selectedImage.rotation) || 0) + degrees + 360) % 360 });
+  };
+
+  const changeSelectedImageLayer = (direction) => {
+    if (!selectedImage) return;
+    const zValues = storedImages.map((image) => Number(image.zIndex) || 0);
+    const nextZ = direction === 'front' ? Math.max(9, ...zValues) + 1 : Math.min(10, ...zValues) - 1;
+    updateSelectedImage({ zIndex: nextZ });
+  };
+
+  const removeSelectedImage = () => {
+    if (!selectedImage || !onImagesChange) return;
+    onImagesChange(storedImages.filter((image) => image.id !== selectedImage.id));
+    setSelectedImageId(null);
+  };
 
   const pointFromEvent = (event) => {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -685,13 +845,30 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
             <option value="blank">Em branco</option>
           </select>
         </label>
+        {onImagesChange && (
+          <>
+            <label className="drawing-image-add">
+              <input type="file" accept="image/*" multiple disabled={processingImages || storedImages.length >= 6} onChange={addImageFiles} />
+              {processingImages ? 'Preparando…' : '＋ Adicionar imagem'}
+            </label>
+            {selectedImage && (
+              <div className="drawing-object-tools" aria-label="Ajustes da imagem selecionada">
+                <button type="button" onClick={() => rotateSelectedImage(-15)} aria-label="Girar imagem para a esquerda">↶ 15°</button>
+                <button type="button" onClick={() => rotateSelectedImage(15)} aria-label="Girar imagem para a direita">↷ 15°</button>
+                <button type="button" onClick={() => changeSelectedImageLayer('back')}>Enviar para trás</button>
+                <button type="button" onClick={() => changeSelectedImageLayer('front')}>Trazer para frente</button>
+                <button type="button" onClick={removeSelectedImage}>Remover imagem</button>
+              </div>
+            )}
+          </>
+        )}
         <div className="drawing-history">
           <button type="button" onClick={undo} disabled={!storedStrokes.length} aria-label="Desfazer último traço">↶</button>
           <button type="button" onClick={redo} disabled={!redoStack.length} aria-label="Refazer último traço">↷</button>
           <button type="button" onClick={clear} disabled={!storedStrokes.length} aria-label="Apagar todos os traços">Limpar</button>
         </div>
       </div>
-      <div className={'drawing-paper ' + 'paper-' + paper}>
+      <div className={'drawing-paper ' + 'paper-' + paper} onPointerMove={moveImageGesture} onPointerUp={finishImageGesture} onPointerCancel={finishImageGesture}>
         <svg
           className="drawing-surface"
           viewBox="0 0 1000 700"
@@ -744,9 +921,50 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange }) 
             />
           )}
         </svg>
-        {!storedStrokes.length && !activeStroke && <span className="drawing-hint">Toque e arraste para escrever ou desenhar</span>}
+        {onImagesChange && storedImages.map((image) => {
+          const layout = liveImageLayout?.imageId === image.id ? liveImageLayout : image;
+          const isSelected = selectedImageId === image.id;
+          return (
+            <div
+              key={image.id}
+              className={'notebook-image-object ' + (isSelected ? 'selected' : '')}
+              style={{
+                left: (Number(layout.x) || 0) + '%',
+                top: (Number(layout.y) || 0) + '%',
+                width: (Number(layout.width) || 28) + '%',
+                zIndex: Number(image.zIndex) || 10,
+                transform: 'rotate(' + (Number(image.rotation) || 0) + 'deg)'
+              }}
+              onPointerDown={(event) => beginImageGesture(event, image, 'move')}
+              role="group"
+              aria-label={'Imagem ' + (image.name || 'sem nome') + '. Arraste para mover.'}
+            >
+              <img src={image.dataUrl} alt={image.name || 'Imagem adicionada à página'} draggable="false" />
+              {isSelected && (
+                <>
+                  <button
+                    type="button"
+                    className="notebook-image-delete"
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={removeSelectedImage}
+                    aria-label="Remover imagem selecionada"
+                  >×</button>
+                  <button
+                    type="button"
+                    className="notebook-image-resize"
+                    onPointerDown={(event) => beginImageGesture(event, image, 'resize')}
+                    aria-label="Redimensionar imagem"
+                  >↘</button>
+                </>
+              )}
+            </div>
+          );
+        })}
+        {!storedStrokes.length && !activeStroke && !storedImages.length && (
+          <span className="drawing-hint">{onImagesChange ? 'Desenhe, escreva à mão ou adicione imagens para organizar livremente.' : 'Toque e arraste para escrever ou desenhar'}</span>
+        )}
       </div>
-      <p className="drawing-save-hint">Os traços são salvos automaticamente neste aparelho.</p>
+      <p className="drawing-save-hint">{onImagesChange ? 'Arraste as imagens para mover, use a alça no canto para redimensionar e os botões para girar ou organizar as camadas.' : 'Os traços são salvos automaticamente neste aparelho.'}</p>
     </div>
   );
 }
@@ -989,6 +1207,7 @@ function App() {
       body: '',
       strokes: [],
       images: [],
+      imageLayout: 'objects',
       paper: 'lined',
       createdAt: new Date().toISOString()
     };
@@ -1011,6 +1230,7 @@ function App() {
       body: '',
       strokes: [],
       images: [],
+      imageLayout: 'objects',
       paper: 'lined',
       createdAt: new Date().toISOString()
     };
@@ -1068,7 +1288,8 @@ function App() {
       id: makeId(),
       title: (source.title || 'Página') + ' (cópia)',
       strokes: JSON.parse(JSON.stringify(source.strokes || [])),
-      images: [...(source.images || [])],
+      images: (source.images || []).map((image) => ({ ...image, id: makeId() })),
+      imageLayout: 'objects',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -1372,7 +1593,7 @@ function App() {
         .every((key) => Array.isArray(imported[key] || []));
       if (!valid) throw new Error('Formato de backup não reconhecido.');
       if (!window.confirm('Importar este backup e substituir os dados atuais deste aparelho?')) return;
-      setData({ ...INITIAL_DATA, ...imported, theme: imported.theme === 'ocean-atelier' ? 'football-club' : imported.theme });
+      setData({ ...INITIAL_DATA, ...imported, theme: imported.theme === 'ocean-atelier' ? 'football-club' : imported.theme, notebooks: normalizeNotebookCollection(imported.notebooks) });
       setActiveView('overview');
       alert('Backup importado.');
     } catch (error) {
@@ -2102,14 +2323,15 @@ function App() {
                   <div className="journal-page-meta"><span>{formatDate((selectedPage.createdAt || TODAY).slice(0, 10), { day: '2-digit', month: 'long', year: 'numeric' })}</span><span>PÁGINA {(selectedNotebook.pages || []).findIndex((page) => page.id === selectedPage.id) + 1}</span></div>
                   <input className="notebook-page-title" value={selectedPage.title || ''} onChange={(event) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { title: event.target.value })} placeholder="Título da página..." aria-label="Título da página" />
                   <textarea className="notebook-page-text" value={selectedPage.body || ''} onChange={(event) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { body: event.target.value })} placeholder="Escreva suas anotações, ideias, listas ou rascunhos..." rows={7} aria-label="Texto da página" />
-                  <ImageAttachments images={selectedPage.images || []} onChange={(images) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { images })} />
+                  <DrawingPad
+                    strokes={selectedPage.strokes || []}
+                    onChange={(strokes) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { strokes })}
+                    paper={selectedPage.paper || 'lined'}
+                    onPaperChange={(paper) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { paper })}
+                    images={selectedPage.images || []}
+                    onImagesChange={(images) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { images, imageLayout: 'objects' })}
+                  />
                 </div>
-                <DrawingPad
-                  strokes={selectedPage.strokes || []}
-                  onChange={(strokes) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { strokes })}
-                  paper={selectedPage.paper || 'lined'}
-                  onPaperChange={(paper) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { paper })}
-                />
               </Panel>
             )}
           </>
