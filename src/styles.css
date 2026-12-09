@@ -10167,7 +10167,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .coloring-gallery-heading > div { display:grid; gap:4px; }
 .coloring-gallery-heading strong { color:var(--text); font:600 15px var(--font-display); }
 .coloring-gallery-heading small { color:var(--muted); font-size:10px; line-height:1.5; }
-.drawing-toolbar .coloring-gallery-close { width:31px; min-width:31px; min-height:31px; padding:0; border-radius:50%; font-size:20px; line-height:1; }
+.coloring-gallery-close { width:31px; min-width:31px; min-height:31px; padding:0; border-radius:50%; font-size:20px; line-height:1; }
 .coloring-category-list { display:flex; gap:6px; overflow-x:auto; padding:12px 0; }
 .coloring-category-list button { flex:0 0 auto; min-height:30px; padding:6px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface-soft); color:var(--muted); font-size:10px; font-weight:700; }
 .coloring-category-list button.active { background:var(--soft-accent); border-color:var(--theme-edge-color); color:var(--accent); }
