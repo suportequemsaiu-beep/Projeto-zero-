@@ -30,7 +30,7 @@ const THEMES = [
   { id: 'pixel-quest', name: 'Pixel Quest', note: 'Pixel art, mapas e interface de RPG retrô', swatches: ['#171d32', '#8bdf82', '#9279db'] },
   { id: 'art-deco', name: 'Art Deco', note: 'Geometria arquitetônica, esmeralda e ouro', swatches: ['#102f2a', '#c39a4d', '#e7d6ac'] },
 
-  { id: 'ocean-atelier', name: 'Football Club', note: 'Gramado, estádio iluminado e identidade de dia de jogo', swatches: ['#153d2b', '#b8d65b', '#f2efe1'] },
+  { id: 'ocean-atelier', name: 'Ocean Atelier', note: 'Mar, criaturas marinhas e luz subaquática', swatches: ['#c9e5e1', '#16838a', '#ec9277'] },
   { id: 'dark-fairytale', name: 'Dark Fairytale', note: 'Contos góticos, mariposas e espinhos', swatches: ['#241d2e', '#864d69', '#c8b7d7'] },
   { id: 'paper-collage', name: 'Paper Collage', note: 'Scrapbook, recortes, fitas e carimbos', swatches: ['#efe1c9', '#bd7857', '#405c62'] },
   { id: 'marine-life', name: 'Marine Life', note: 'Animais marinhos e vida subaquática ilustrada', swatches: ['#c9e5e1', '#16838a', '#ec9277'] },
@@ -46,7 +46,8 @@ const INITIAL_DATA = {
   notes: [],
   diaryEntries: [],
   notebooks: [],
-  transactions: []
+  transactions: [],
+  budgets: []
 };
 
 function makeId() {
@@ -68,7 +69,8 @@ function readStoredData() {
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],
       diaryEntries: Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [],
       notebooks: Array.isArray(parsed.notebooks) ? parsed.notebooks.map((notebook) => ({ ...notebook, pages: Array.isArray(notebook.pages) ? notebook.pages : [] })) : [],
-      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+      budgets: Array.isArray(parsed.budgets) ? parsed.budgets : []
     };
   } catch (error) {
     console.error('Não foi possível ler os dados salvos:', error);
@@ -328,12 +330,11 @@ function ThemeMotif({ className = '' }) {
         <path d="M64 7L72 18L64 29L56 18Z M16 38L24 46L16 54L8 46Z M112 38L120 46L112 54L104 46Z"/>
       </g>
       <g className="motif-ocean-atelier" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M64 7L103 21V48C103 68 85 82 64 91C43 82 25 68 25 48V21L64 7Z"/>
-        <circle cx="64" cy="47" r="25"/>
-        <path d="M64 34L76 43L72 58H56L52 43L64 34Z"/>
-        <path d="M64 34V22M76 43L91 38M72 58L82 72M56 58L46 72M52 43L37 38"/>
-        <path d="M15 31H28M100 31H113M15 64H27M101 64H113"/>
-        <path d="M17 79L25 71L33 79M95 79L103 71L111 79"/>
+        <path d="M64 87C49 76 28 58 28 39C28 23 41 13 55 18C62 20 64 28 64 28C64 28 66 20 73 18C87 13 100 23 100 39C100 58 79 76 64 87Z"/>
+        <path d="M64 28V82M64 35L42 25M64 43L33 42M64 52L36 59M64 35L86 25M64 43L95 42M64 52L92 59M64 61L48 77M64 61L80 77"/>
+        <path d="M19 17L22 26L31 29L22 32L19 41L16 32L7 29L16 26Z"/>
+        <path d="M107 64L110 73L119 76L110 79L107 88L104 79L95 76L104 73Z"/>
+        <circle cx="64" cy="49" r="3"/>
       </g>
       <g className="motif-dark-fairytale" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M14 86V45C14 20 35 8 64 8S114 20 114 45V86"/>
@@ -773,6 +774,10 @@ function App() {
   const [savedLabel, setSavedLabel] = useState('Salvo neste aparelho');
   const [selectedDate, setSelectedDate] = useState(TODAY);
   const [agendaWeekStart, setAgendaWeekStart] = useState(() => getAgendaWeekStart(TODAY));
+  const [agendaMode, setAgendaMode] = useState('week');
+  const [agendaMonth, setAgendaMonth] = useState(TODAY.slice(0, 7));
+  const [editingEventId, setEditingEventId] = useState(null);
+  const [editingTaskId, setEditingTaskId] = useState(null);
   const agendaDays = useMemo(() => {
     const weekdayFormatter = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' });
     return Array.from({ length: 7 }, (_, index) => {
@@ -790,6 +795,11 @@ function App() {
     const endLabel = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(endDate);
     return startLabel + ' – ' + endLabel;
   }, [agendaWeekStart]);
+  const agendaMonthInfo = useMemo(() => getHabitCalendarMonth(agendaMonth), [agendaMonth]);
+  const agendaMonthCells = useMemo(() => [
+    ...Array.from({ length: agendaMonthInfo.firstWeekday }, () => null),
+    ...Array.from({ length: agendaMonthInfo.daysInMonth }, (_, index) => getHabitCalendarDate(agendaMonth, index + 1))
+  ], [agendaMonth, agendaMonthInfo]);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [taskPriority, setTaskPriority] = useState('normal');
   const [taskCategory, setTaskCategory] = useState('Pessoal');
@@ -808,6 +818,11 @@ function App() {
   const [financeKind, setFinanceKind] = useState('expense');
   const [financeCategory, setFinanceCategory] = useState('');
   const [financeCustomCategory, setFinanceCustomCategory] = useState('');
+  const [financeMonth, setFinanceMonth] = useState(TODAY.slice(0, 7));
+  const [budgetCategory, setBudgetCategory] = useState('Alimentação');
+  const [budgetAmount, setBudgetAmount] = useState('');
+  const [notificationPermission, setNotificationPermission] = useState(() => typeof window !== 'undefined' && 'Notification' in window ? window.Notification.permission : 'unsupported');
+  const reminderInFlightRef = useRef(new Set());
   const [noteSearch, setNoteSearch] = useState('');
   const [diarySearch, setDiarySearch] = useState('');
   const [editingNoteId, setEditingNoteId] = useState(null);
@@ -834,6 +849,54 @@ function App() {
       setSavedLabel('Não foi possível salvar');
     }
   }, [data]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return undefined;
+    const checkReminders = () => {
+      if (window.Notification.permission !== 'granted') return;
+      const now = Date.now();
+      const dueEvents = data.events.filter((item) => {
+        const reminderMinutes = Number(item.reminderMinutes);
+        if (!Number.isFinite(reminderMinutes) || reminderMinutes < 0 || item.remindedAt || !item.date) return false;
+        const time = item.time || '09:00';
+        const eventAt = new Date(item.date + 'T' + time + ':00').getTime();
+        const reminderAt = eventAt - reminderMinutes * 60_000;
+        return Number.isFinite(eventAt) && eventAt > now && reminderAt <= now;
+      });
+      dueEvents.forEach((item) => {
+        if (reminderInFlightRef.current.has(item.id)) return;
+        reminderInFlightRef.current.add(item.id);
+        const body = (item.time ? 'Às ' + item.time : 'Ao longo do dia') + (item.location ? ' · ' + item.location : '');
+        const options = { body, tag: 'projeto-zero-event-' + item.id };
+        const show = async () => {
+          try {
+            if ('serviceWorker' in navigator) {
+              const registration = await navigator.serviceWorker.ready;
+              if (registration?.showNotification) {
+                await registration.showNotification('Compromisso: ' + item.title, options);
+              } else {
+                new window.Notification('Compromisso: ' + item.title, options);
+              }
+            } else {
+              new window.Notification('Compromisso: ' + item.title, options);
+            }
+            setData((current) => ({
+              ...current,
+              events: current.events.map((event) => event.id === item.id ? { ...event, remindedAt: new Date().toISOString() } : event)
+            }));
+          } catch (error) {
+            console.warn('Não foi possível exibir o lembrete local:', error);
+          } finally {
+            reminderInFlightRef.current.delete(item.id);
+          }
+        };
+        void show();
+      });
+    };
+    checkReminders();
+    const timer = window.setInterval(checkReminders, 20_000);
+    return () => window.clearInterval(timer);
+  }, [data.events]);
 
   useEffect(() => {
     const handleInstallPrompt = (event) => {
@@ -874,6 +937,15 @@ function App() {
     .reduce((sum, item) => sum + Number(item.amount), 0);
 
   const currentNav = NAV_ITEMS.find((item) => item.id === activeView) || NAV_ITEMS[0];
+  const editingEvent = data.events.find((item) => item.id === editingEventId) || null;
+  const financeMonthTransactions = data.transactions.filter((item) => item.date?.startsWith(financeMonth));
+  const financeMonthlyIncome = financeMonthTransactions
+    .filter((item) => item.kind === 'income')
+    .reduce((sum, item) => sum + Number(item.amount), 0);
+  const financeMonthlyExpenses = financeMonthTransactions
+    .filter((item) => item.kind === 'expense')
+    .reduce((sum, item) => sum + Number(item.amount), 0);
+  const financeMonthBudgets = (data.budgets || []).filter((item) => item.month === financeMonth);
   const filteredNotes = useMemo(() => {
     const query = noteSearch.trim().toLocaleLowerCase('pt-BR');
     if (!query) return data.notes;
@@ -1070,16 +1142,26 @@ function App() {
     const form = new FormData(event.currentTarget);
     const title = String(form.get('title') || '').trim();
     if (!title) return;
-    const date = String(form.get('date') || TODAY);
-    updateList('events', (items) => [{
-      id: makeId(),
+    const date = String(form.get('date') || selectedDate || TODAY);
+    const rawReminder = Number(form.get('reminderMinutes'));
+    const changes = {
       title,
       date,
       time: String(form.get('time') || ''),
-      location: String(form.get('location') || ''),
-      createdAt: new Date().toISOString()
-    }, ...items].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)));
+      location: String(form.get('location') || '').trim(),
+      reminderMinutes: Number.isFinite(rawReminder) && rawReminder >= 0 ? rawReminder : null,
+      remindedAt: null
+    };
+    updateList('events', (items) => {
+      const next = editingEventId
+        ? items.map((item) => item.id === editingEventId ? { ...item, ...changes, updatedAt: new Date().toISOString() } : item)
+        : [{ id: makeId(), ...changes, createdAt: new Date().toISOString() }, ...items];
+      return next.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+    });
+    setEditingEventId(null);
     setSelectedDate(date);
+    setAgendaMonth(date.slice(0, 7));
+    setAgendaWeekStart(getAgendaWeekStart(date));
     event.currentTarget.reset();
   };
 
@@ -1181,6 +1263,51 @@ function App() {
     setFinanceCustomCategory('');
   };
 
+  const saveTask = (event, task) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const title = String(form.get('title') || '').trim();
+    if (!title) return;
+    updateList('tasks', (items) => items.map((item) => item.id === task.id ? {
+      ...item,
+      title,
+      dueDate: String(form.get('dueDate') || ''),
+      priority: String(form.get('priority') || 'normal'),
+      category: String(form.get('category') || 'Pessoal').trim() || 'Pessoal',
+      updatedAt: new Date().toISOString()
+    } : item));
+    setEditingTaskId(null);
+  };
+
+  const saveBudget = (event) => {
+    event.preventDefault();
+    const amount = Number(budgetAmount);
+    if (!budgetCategory || !Number.isFinite(amount) || amount <= 0) {
+      alert('Informe uma categoria e um limite mensal válido.');
+      return;
+    }
+    updateList('budgets', (items) => {
+      const existing = items.find((item) => item.month === financeMonth && item.category === budgetCategory);
+      if (existing) return items.map((item) => item.id === existing.id ? { ...item, amount: Math.round(amount * 100) / 100 } : item);
+      return [{ id: makeId(), month: financeMonth, category: budgetCategory, amount: Math.round(amount * 100) / 100 }, ...items];
+    });
+    setBudgetAmount('');
+  };
+
+  const enableNotifications = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      setNotificationPermission('unsupported');
+      return;
+    }
+    try {
+      const permission = await window.Notification.requestPermission();
+      setNotificationPermission(permission);
+    } catch (error) {
+      console.warn('Não foi possível solicitar permissão para lembretes:', error);
+      setNotificationPermission('denied');
+    }
+  };
+
   const toggleTask = (id) => updateList('tasks', (items) =>
     items.map((task) => task.id === id ? { ...task, done: !task.done } : task)
   );
@@ -1213,12 +1340,14 @@ function App() {
     if (!window.confirm('Excluir este item?')) return;
     updateList(key, (items) => items.filter((item) => item.id !== id));
     if (key === 'notes' && editingNoteId === id) setEditingNoteId(null);
+    if (key === 'events' && editingEventId === id) setEditingEventId(null);
+    if (key === 'tasks' && editingTaskId === id) setEditingTaskId(null);
   };
 
   const exportData = () => {
     const payload = {
       product: 'Projeto Zero',
-      formatVersion: 1,
+      formatVersion: 2,
       exportedAt: new Date().toISOString(),
       data
     };
@@ -1237,7 +1366,7 @@ function App() {
     try {
       const parsed = JSON.parse(await file.text());
       const imported = parsed.data || parsed;
-      const valid = imported && ['tasks', 'events', 'habits', 'goals', 'notes', 'diaryEntries', 'notebooks', 'transactions']
+      const valid = imported && ['tasks', 'events', 'habits', 'goals', 'notes', 'diaryEntries', 'notebooks', 'transactions', 'budgets']
         .every((key) => Array.isArray(imported[key] || []));
       if (!valid) throw new Error('Formato de backup não reconhecido.');
       if (!window.confirm('Importar este backup e substituir os dados atuais deste aparelho?')) return;
@@ -1280,24 +1409,22 @@ function App() {
         </div>
         <div className="welcome-art" aria-hidden="true">
           {data.theme === 'ocean-atelier' ? (
-            <div className="football-hero-illustration">
-              <span className="football-hero-label">MATCHDAY · 90'</span>
+            <div className="ocean-hero-illustration">
+              <span className="ocean-hero-label">OCEAN ATELIER</span>
               <svg viewBox="0 0 190 132" role="presentation">
-                <path className="hero-stand" d="M8 29Q95 -7 182 29M14 36Q95 3 176 36" />
-                <path className="hero-stand-lights" d="M20 20L12 12M170 20L178 12M34 14L29 7M156 14L161 7" />
-                <path className="hero-crest" d="M92 12L137 25V57C137 83 117 102 92 116C67 102 47 83 47 57V25Z" />
-                <path className="hero-crest-inner" d="M92 20L129 31V57C129 77 112 93 92 105C72 93 55 77 55 57V31Z" />
-                <path className="hero-shirt" d="M66 39L79 31L92 39L105 31L118 39L132 57L119 66L112 57V91H72V57L65 66L52 57Z" />
-                <path className="hero-shirt-stripe" d="M79 35L82 38V90M92 39V90M105 35L102 38V90" />
-                <path className="hero-shirt-neck" d="M82 34Q92 46 102 34" />
-                <text className="hero-shirt-number" x="92" y="75" textAnchor="middle">10</text>
-                <circle className="hero-ball-base" cx="151" cy="88" r="23" />
-                <path className="hero-ball-seams" d="M151 75L161 82L157 94H145L141 82Z M151 75L151 65M161 82L173 78M157 94L165 105M145 94L137 105M141 82L129 78" />
-                <path className="hero-ball-glint" d="M137 72L141 69M167 105L171 101" />
-                <path className="hero-trophy" d="M22 73H42V84Q42 97 32 101Q22 97 22 84ZM22 78H13V83Q13 93 25 94M42 78H51V83Q51 93 39 94M32 101V111M22 114H42" />
-                <path className="hero-spark" d="M160 28V38M155 33H165M30 28V37M25 32.5H35" />
+                <path className="ocean-hero-wave" d="M5 104C29 86 48 119 73 101S118 85 143 103S174 111 187 99" />
+                <g className="ocean-hero-fish">
+                  <path d="M24 49C39 32 61 32 77 49C61 66 39 66 24 49Z" />
+                  <path d="M24 49L11 38V60Z" /><circle cx="62" cy="46" r="2" />
+                </g>
+                <g className="ocean-hero-turtle">
+                  <ellipse cx="126" cy="67" rx="25" ry="17" />
+                  <path d="M111 54L101 42L112 47M143 54L153 42L150 57M111 80L101 91L117 84M143 80L151 91L139 83" />
+                  <circle cx="154" cy="66" r="8" /><circle cx="157" cy="64" r="1.4" />
+                </g>
+                <g className="ocean-hero-bubbles"><circle cx="91" cy="27" r="4"/><circle cx="103" cy="15" r="2.5"/><circle cx="173" cy="35" r="3"/></g>
               </svg>
-              <span className="football-hero-caption">CLUBE · PAIXÃO · FUTEBOL</span>
+              <span className="ocean-hero-caption">MAR · VIDA · TRANQUILIDADE</span>
             </div>
           ) : (
             <>
@@ -1383,14 +1510,25 @@ function App() {
   const changeAgendaDate = (value) => {
     if (!value) return;
     setSelectedDate(value);
+    setAgendaMonth(value.slice(0, 7));
     const nextWeekStart = getAgendaWeekStart(value);
     if (nextWeekStart !== agendaWeekStart) setAgendaWeekStart(nextWeekStart);
   };
 
   const moveAgendaWeek = (offset) => {
     const nextWeekStart = shiftIsoDate(agendaWeekStart, offset * 7);
+    const nextSelectedDate = shiftIsoDate(selectedDate, offset * 7);
     setAgendaWeekStart(nextWeekStart);
-    setSelectedDate(shiftIsoDate(selectedDate, offset * 7));
+    setSelectedDate(nextSelectedDate);
+    setAgendaMonth(nextSelectedDate.slice(0, 7));
+  };
+
+  const moveAgendaMonth = (offset) => {
+    const nextMonth = moveHabitCalendarMonth(agendaMonth, offset);
+    const nextDate = nextMonth + '-01';
+    setAgendaMonth(nextMonth);
+    setSelectedDate(nextDate);
+    setAgendaWeekStart(getAgendaWeekStart(nextDate));
   };
 
   const renderAgenda = () => {
@@ -1398,34 +1536,83 @@ function App() {
       .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
     return (
       <>
+        <div className="agenda-view-switch" role="group" aria-label="Visualização da agenda">
+          <button type="button" className={agendaMode === 'week' ? 'selected' : ''} aria-pressed={agendaMode === 'week'} onClick={() => setAgendaMode('week')}>Semana</button>
+          <button type="button" className={agendaMode === 'month' ? 'selected' : ''} aria-pressed={agendaMode === 'month'} onClick={() => setAgendaMode('month')}>Mês</button>
+        </div>
         <div className="agenda-week-toolbar">
-          <button type="button" onClick={() => moveAgendaWeek(-1)} aria-label="Semana anterior">‹</button>
-          <strong>{agendaWeekLabel}</strong>
-          <button type="button" onClick={() => moveAgendaWeek(1)} aria-label="Próxima semana">›</button>
+          <button type="button" onClick={() => agendaMode === 'month' ? moveAgendaMonth(-1) : moveAgendaWeek(-1)} aria-label={agendaMode === 'month' ? 'Mês anterior' : 'Semana anterior'}>‹</button>
+          <strong>{agendaMode === 'month' ? agendaMonthInfo.label : agendaWeekLabel}</strong>
+          <button type="button" onClick={() => agendaMode === 'month' ? moveAgendaMonth(1) : moveAgendaWeek(1)} aria-label={agendaMode === 'month' ? 'Próximo mês' : 'Próxima semana'}>›</button>
+          <button type="button" className="agenda-today-button" onClick={() => changeAgendaDate(TODAY)}>Hoje</button>
         </div>
-        <div className="agenda-date-rail" aria-label="Escolher dia da agenda">
-          {agendaDays.map((day) => {
-            const hasDiary = data.diaryEntries.some((entry) => entry.date === day.iso);
-            return (
-              <button type="button" key={day.iso} className={(selectedDate === day.iso ? 'selected' : '') + (hasDiary ? ' has-diary' : '')} aria-pressed={selectedDate === day.iso} aria-label={day.weekday + ' ' + day.day + (hasDiary ? ', com registro no diário' : '')} onClick={() => setSelectedDate(day.iso)}>
-                <small>{day.weekday}</small><strong>{day.day}</strong>{hasDiary && <span className="agenda-diary-dot" aria-hidden="true" />}
-              </button>
-            );
-          })}
-        </div>
+        {agendaMode === 'week' ? (
+          <div className="agenda-date-rail" aria-label="Escolher dia da agenda">
+            {agendaDays.map((day) => {
+              const hasDiary = data.diaryEntries.some((entry) => entry.date === day.iso);
+              const eventCount = data.events.filter((event) => event.date === day.iso).length;
+              return (
+                <button type="button" key={day.iso} className={(selectedDate === day.iso ? 'selected' : '') + (hasDiary ? ' has-diary' : '') + (eventCount ? ' has-events' : '')} aria-pressed={selectedDate === day.iso} aria-label={day.weekday + ' ' + day.day + (eventCount ? ', ' + eventCount + ' compromissos' : '') + (hasDiary ? ', com registro no diário' : '')} onClick={() => changeAgendaDate(day.iso)}>
+                  <small>{day.weekday}</small><strong>{day.day}</strong>{eventCount > 0 && <span className="agenda-event-count">{eventCount}</span>}{hasDiary && <span className="agenda-diary-dot" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="agenda-month-calendar" aria-label="Calendário mensal">
+            <div className="agenda-month-weekdays">{HABIT_CALENDAR_WEEKDAYS.map((day) => <span key={day.value}>{day.short}</span>)}</div>
+            <div className="agenda-month-days">
+              {agendaMonthCells.map((date, index) => {
+                if (!date) return <span className="agenda-month-empty" key={'empty-' + index} />;
+                const eventCount = data.events.filter((event) => event.date === date).length;
+                const hasDiary = data.diaryEntries.some((entry) => entry.date === date);
+                const today = date === TODAY;
+                return (
+                  <button
+                    type="button"
+                    key={date}
+                    className={'agenda-month-day' + (selectedDate === date ? ' selected' : '') + (today ? ' is-today' : '') + (eventCount ? ' has-events' : '') + (hasDiary ? ' has-diary' : '')}
+                    aria-pressed={selectedDate === date}
+                    aria-label={formatDate(date, { day: 'numeric', month: 'long', year: 'numeric' }) + (eventCount ? ', ' + eventCount + ' compromissos' : '') + (hasDiary ? ', com diário' : '')}
+                    onClick={() => changeAgendaDate(date)}
+                  >
+                    <span>{Number(date.slice(-2))}</span>
+                    {eventCount > 0 && <i>{eventCount}</i>}
+                    {hasDiary && <b aria-hidden="true">•</b>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <div className="agenda-diary-bridge">
           <div><strong>{data.diaryEntries.some((entry) => entry.date === selectedDate) ? 'Você já tem um registro neste dia' : 'Guarde uma lembrança deste dia'}</strong><span>{formatDate(selectedDate, { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
           <button type="button" onClick={() => openDiaryForDate(selectedDate)}>{data.diaryEntries.some((entry) => entry.date === selectedDate) ? 'Abrir diário' : 'Escrever no diário'} <span aria-hidden="true">↗</span></button>
         </div>
-        <Panel title="Novo compromisso" description="Guarde um horário importante." className="mobile-create-panel mobile-agenda-compose">
-          <form className="entry-form" onSubmit={addEvent}>
-            <Field label="O que está marcado?"><input name="title" placeholder="Ex.: Consulta, aula, reunião..." required /></Field>
+        <Panel title={editingEvent ? 'Editar compromisso' : 'Novo compromisso'} description={editingEvent ? 'Atualize os dados deste compromisso.' : 'Guarde um horário importante.'} className="mobile-create-panel mobile-agenda-compose">
+          <form key={editingEvent?.id || 'new-event'} className="entry-form" onSubmit={addEvent}>
+            <Field label="O que está marcado?"><input name="title" defaultValue={editingEvent?.title || ''} placeholder="Ex.: Consulta, aula, reunião..." required /></Field>
             <div className="agenda-date-time-fields">
-              <Field label="Data"><input name="date" type="date" value={selectedDate} onChange={(event) => changeAgendaDate(event.target.value)} required /></Field>
-              <Field label="Horário"><input name="time" type="time" /></Field>
+              <Field label="Data"><input name="date" type="date" value={editingEvent?.date || selectedDate} onChange={(event) => changeAgendaDate(event.target.value)} required /></Field>
+              <Field label="Horário"><input name="time" type="time" defaultValue={editingEvent?.time || ''} /></Field>
             </div>
-            <Field label="Local (opcional)"><input name="location" placeholder="Onde será?" /></Field>
-            <FormButton>Salvar compromisso</FormButton>
+            <Field label="Local (opcional)"><input name="location" defaultValue={editingEvent?.location || ''} placeholder="Onde será?" /></Field>
+            <Field label="Lembrete">
+              <select name="reminderMinutes" defaultValue={editingEvent && editingEvent.reminderMinutes != null ? String(editingEvent.reminderMinutes) : '-1'}>
+                <option value="-1">Sem lembrete</option>
+                <option value="0">No horário</option>
+                <option value="5">5 minutos antes</option>
+                <option value="15">15 minutos antes</option>
+                <option value="30">30 minutos antes</option>
+                <option value="60">1 hora antes</option>
+                <option value="1440">1 dia antes</option>
+              </select>
+            </Field>
+            <div className="form-actions">
+              <FormButton>{editingEvent ? 'Salvar alterações' : 'Salvar compromisso'}</FormButton>
+              {editingEvent && <button type="button" className="button button-secondary" onClick={() => setEditingEventId(null)}>Cancelar</button>}
+            </div>
+            {notificationPermission !== 'granted' && <small className="agenda-reminder-note">Para receber alertas, habilite os lembretes em Aparência e dados. Eles só funcionam enquanto o app estiver ativo neste aparelho.</small>}
           </form>
         </Panel>
         <Panel title="Seus compromissos" description="Toque em um dia para ver o que está marcado." className="mobile-agenda-list"
@@ -1435,7 +1622,8 @@ function App() {
               {dayEvents.map((item) => (
                 <div className="event-row event-row-large" key={item.id}>
                   <div className="event-time">{item.time || 'Dia todo'}</div>
-                  <div className="item-copy"><strong>{item.title}</strong><span>{item.location || formatDate(item.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+                  <div className="item-copy"><strong>{item.title}</strong><span>{item.location || formatDate(item.date, { day: 'numeric', month: 'long', year: 'numeric' })}{item.reminderMinutes != null && item.reminderMinutes >= 0 ? ' · Com lembrete' : ''}</span></div>
+                  <button className="icon-button" onClick={() => setEditingEventId(item.id)} aria-label="Editar compromisso">✎</button>
                   <button className="icon-button" onClick={() => removeItem('events', item.id)} aria-label="Excluir compromisso">×</button>
                 </div>
               ))}
@@ -1477,10 +1665,29 @@ function App() {
           <div className="item-list">
             {data.tasks.map((task) => (
               <div className={'task-row ' + (task.done ? 'is-done' : '')} key={task.id}>
-                <button className={'check-button ' + (task.done ? 'checked' : '')} aria-label="Alterar conclusão" onClick={() => toggleTask(task.id)}>{task.done ? '✓' : ''}</button>
-                <div className="item-copy"><strong>{task.title}</strong><span>{task.dueDate ? 'Prazo: ' + formatDate(task.dueDate) : 'Sem prazo'} · {task.category}</span></div>
-                <span className={'priority priority-' + task.priority}>{task.priority === 'urgent' ? 'Urgente' : task.priority === 'high' ? 'Alta' : task.priority === 'low' ? 'Baixa' : 'Normal'}</span>
-                <button className="icon-button" aria-label="Excluir tarefa" onClick={() => removeItem('tasks', task.id)}>×</button>
+                {editingTaskId === task.id ? (
+                  <form className="task-edit-form" onSubmit={(event) => saveTask(event, task)}>
+                    <Field label="Tarefa"><input name="title" defaultValue={task.title} required /></Field>
+                    <div className="task-edit-fields">
+                      <Field label="Prazo"><input name="dueDate" type="date" defaultValue={task.dueDate || ''} /></Field>
+                      <Field label="Prioridade">
+                        <select name="priority" defaultValue={task.priority || 'normal'}>
+                          <option value="low">Baixa</option><option value="normal">Normal</option><option value="high">Alta</option><option value="urgent">Urgente</option>
+                        </select>
+                      </Field>
+                      <Field label="Área"><input name="category" defaultValue={task.category || 'Pessoal'} /></Field>
+                    </div>
+                    <div className="form-actions"><FormButton>Salvar tarefa</FormButton><button type="button" className="button button-secondary" onClick={() => setEditingTaskId(null)}>Cancelar</button></div>
+                  </form>
+                ) : (
+                  <>
+                    <button className={'check-button ' + (task.done ? 'checked' : '')} aria-label="Alterar conclusão" onClick={() => toggleTask(task.id)}>{task.done ? '✓' : ''}</button>
+                    <div className="item-copy"><strong>{task.title}</strong><span>{task.dueDate ? 'Prazo: ' + formatDate(task.dueDate) : 'Sem prazo'} · {task.category}</span></div>
+                    <span className={'priority priority-' + task.priority}>{task.priority === 'urgent' ? 'Urgente' : task.priority === 'high' ? 'Alta' : task.priority === 'low' ? 'Baixa' : 'Normal'}</span>
+                    <button className="icon-button" aria-label="Editar tarefa" onClick={() => setEditingTaskId(task.id)}>✎</button>
+                    <button className="icon-button" aria-label="Excluir tarefa" onClick={() => removeItem('tasks', task.id)}>×</button>
+                  </>
+                )}
               </div>
             ))}
           </div>
@@ -1956,8 +2163,44 @@ function App() {
         <span>Saldo registrado</span>
         <strong>{formatMoney(balance)}</strong>
         <p>Calculado com base nas entradas e saídas que você cadastrar aqui.</p>
-        <div className="finance-balance-detail"><div><span>Entradas no mês</span><b className="positive">{formatMoney(monthlyIncome)}</b></div><div><span>Saídas no mês</span><b className="negative">{formatMoney(monthlyExpenses)}</b></div></div>
+        <div className="finance-balance-detail"><div><span>Entradas no mês selecionado</span><b className="positive">{formatMoney(financeMonthlyIncome)}</b></div><div><span>Saídas no mês selecionado</span><b className="negative">{formatMoney(financeMonthlyExpenses)}</b></div></div>
       </div>
+      <Panel title="Planejamento mensal" description="Acompanhe o mês escolhido e defina limites por categoria.">
+        <div className="finance-month-toolbar">
+          <button type="button" onClick={() => setFinanceMonth((month) => moveHabitCalendarMonth(month, -1))} aria-label="Mês anterior">‹</button>
+          <strong>{getHabitCalendarMonth(financeMonth).label}</strong>
+          <button type="button" onClick={() => setFinanceMonth((month) => moveHabitCalendarMonth(month, 1))} aria-label="Próximo mês">›</button>
+          <button type="button" className="finance-month-today" onClick={() => setFinanceMonth(TODAY.slice(0, 7))}>Mês atual</button>
+        </div>
+        <div className="finance-month-summary">
+          <div><span>Entradas</span><strong className="positive">{formatMoney(financeMonthlyIncome)}</strong></div>
+          <div><span>Saídas</span><strong className="negative">{formatMoney(financeMonthlyExpenses)}</strong></div>
+          <div><span>Resultado</span><strong>{formatMoney(financeMonthlyIncome - financeMonthlyExpenses)}</strong></div>
+        </div>
+        <form className="budget-create-form" onSubmit={saveBudget}>
+          <Field label="Categoria"><select value={budgetCategory} onChange={(event) => setBudgetCategory(event.target.value)}>
+            {['Alimentação','Moradia','Transporte','Saúde','Estudos','Compras','Lazer','Assinaturas','Contas','Pets','Outros'].map((category) => <option key={category} value={category}>{category}</option>)}
+          </select></Field>
+          <Field label="Limite no mês (R$)"><input type="number" min="0.01" step="0.01" inputMode="decimal" value={budgetAmount} onChange={(event) => setBudgetAmount(event.target.value)} placeholder="Ex.: 500,00" required /></Field>
+          <button className="button button-primary" type="submit">Salvar limite</button>
+        </form>
+        {financeMonthBudgets.length ? (
+          <div className="budget-list">
+            {financeMonthBudgets.map((budget) => {
+              const used = financeMonthTransactions.filter((item) => item.kind === 'expense' && item.category === budget.category).reduce((sum, item) => sum + Number(item.amount), 0);
+              const percentage = budget.amount > 0 ? Math.round((used / Number(budget.amount)) * 100) : 0;
+              const exceeded = used > Number(budget.amount);
+              return (
+                <article className={'budget-card' + (exceeded ? ' is-over' : '')} key={budget.id}>
+                  <div className="budget-card-heading"><strong>{budget.category}</strong><button type="button" className="icon-button" onClick={() => removeItem('budgets', budget.id)} aria-label={'Excluir limite de ' + budget.category}>×</button></div>
+                  <div className="budget-progress"><span style={{ width: Math.min(percentage, 100) + '%' }} /></div>
+                  <small>{formatMoney(used)} de {formatMoney(budget.amount)} · {percentage}% utilizado{exceeded ? ' · Limite ultrapassado' : ''}</small>
+                </article>
+              );
+            })}
+          </div>
+        ) : <EmptyState title="Nenhum limite definido" message="Adicione limites para acompanhar os gastos de cada categoria." />}
+      </Panel>
       <Panel title="Novo lançamento" description="Registre uma receita ou despesa em poucos passos." className="finance-entry-panel mobile-create-panel">
         <div className="finance-entry-engraving finance-entry-engraving-top" aria-hidden="true"><ThemeMotif /></div>
         <div className="finance-entry-engraving finance-entry-engraving-bottom" aria-hidden="true"><ThemeMotif /></div>
@@ -2023,10 +2266,10 @@ function App() {
           <button className="button button-primary finance-submit" type="submit">✓ <span>Adicionar lançamento</span></button>
         </form>
       </Panel>
-      <Panel title="Movimentações" description={data.transactions.length + ' lançamentos registrados'}>
-        {data.transactions.length === 0 ? <EmptyState title="Seu financeiro está vazio" message="Adicione uma receita ou despesa para começar." /> : (
+      <Panel title="Movimentações" description={financeMonthTransactions.length + ' lançamentos em ' + getHabitCalendarMonth(financeMonth).label}>
+        {financeMonthTransactions.length === 0 ? <EmptyState title="Nenhuma movimentação neste mês" message="Adicione uma receita ou despesa para começar." /> : (
           <div className="item-list">
-            {data.transactions.map((item) => (
+            {financeMonthTransactions.map((item) => (
               <div className="transaction-row" key={item.id}>
                 <span className={'transaction-symbol ' + (item.kind === 'income' ? 'income-symbol' : 'expense-symbol')}>{item.kind === 'income' ? '↓' : '↑'}</span>
                 <div className="item-copy"><strong>{item.description}</strong><span>{item.category} · {formatDate(item.date)}</span></div>
@@ -2064,10 +2307,21 @@ function App() {
           <button className="button button-danger" onClick={resetData}>Limpar dados</button>
         </div>
       </Panel>
+      <Panel title="Lembretes locais" description="Ative alertas para os compromissos que tiverem lembrete configurado.">
+        <div className="notification-settings">
+          <div>
+            <strong>{notificationPermission === 'granted' ? 'Lembretes permitidos' : notificationPermission === 'denied' ? 'Permissão bloqueada no navegador' : notificationPermission === 'unsupported' ? 'Não suportado neste navegador' : 'Permissão ainda não concedida'}</strong>
+            <p>Os lembretes usam o próprio navegador e este aparelho. Não há envio remoto nem garantia de aviso quando o app ou navegador estiver fechado.</p>
+          </div>
+          <button type="button" className="button button-secondary" onClick={enableNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported'}>
+            {notificationPermission === 'granted' ? 'Ativado' : notificationPermission === 'denied' ? 'Ver permissões do navegador' : 'Ativar lembretes'}
+          </button>
+        </div>
+      </Panel>
       <Panel title="Instalação" description="Use o Projeto Zero como um aplicativo na tela inicial.">
         <div className="install-row"><div><strong>{isInstalled ? 'Aplicativo instalado' : 'Instalar no aparelho'}</strong><p>{isInstalled ? 'O Projeto Zero está em modo de aplicativo.' : 'A instalação depende do navegador e da hospedagem em HTTPS.'}</p></div><button className="button button-primary" onClick={installApp} disabled={isInstalled}> {isInstalled ? 'Instalado' : 'Instalar'}</button></div>
       </Panel>
-      <div className="privacy-note"><strong>Privacidade nesta versão</strong><p>Não cadastre senhas, documentos, dados bancários ou informações que você não queira manter no armazenamento do navegador. Limpar os dados do navegador pode apagar este planner. Exporte backups regularmente.</p></div>
+      <div className="privacy-note"><strong>Privacidade nesta versão</strong><p>Os dados ficam somente neste navegador e aparelho; lembretes são locais e dependem de permissão. Não cadastre senhas, documentos, dados bancários ou informações que você não queira manter no armazenamento do navegador. Limpar os dados do navegador pode apagar este planner. Exporte backups regularmente.</p></div>
     </>
   );
 
@@ -2342,70 +2596,36 @@ function App() {
             </g>
 
             <g className="scene-ocean-atelier">
-              <path className="football-stadium-frame" d="M18 -18V862M26 -18V862M364 -18V862M372 -18V862"/>
-              <path className="football-pitch-line" d="M26 0H364M26 844H364M0 422H390"/>
-              <circle className="football-centre-circle" cx="195" cy="422" r="76"/>
-              <circle className="football-centre-spot" cx="195" cy="422" r="4"/>
-              <path className="football-penalty-box" d="M82 0V105H308V0M82 844V739H308V844"/>
-              <path className="football-six-yard-box" d="M132 0V48H258V0M132 844V796H258V844"/>
-              <path className="football-penalty-arcs" d="M145 105A50 50 0 0 0 245 105M145 739A50 50 0 0 1 245 739"/>
-              <path className="football-corner-arcs" d="M26 24Q49 24 49 0M364 24Q341 24 341 0M26 820Q49 820 49 844M364 820Q341 820 341 844"/>
-              <path className="football-tactic-route" d="M38 250C91 216 111 277 158 246S237 210 281 245S338 253 358 225M32 610C86 578 118 638 165 602S246 567 293 600S339 614 360 584"/>
-              <path className="football-tactic-dash" d="M38 250L57 246L49 263M358 225L343 222L350 238M32 610L50 607L43 623M360 584L342 581L350 597"/>
-              <path className="football-light-beam" d="M38 55L110 222M56 45L139 218M352 55L280 222M334 45L251 218M38 789L112 635M56 799L139 638M352 789L278 635M334 799L251 638"/>
-              <g className="football-floodlight">
-                <path d="M26 42V70M18 42H34M18 49H34M18 56H34"/>
-                <path d="M364 42V70M356 42H372M356 49H372M356 56H372"/>
-                <path d="M26 802V830M18 802H34M18 809H34M18 816H34"/>
-                <path d="M364 802V830M356 802H372M356 809H372M356 816H372"/>
+              <path className="ocean-wave" d="M-10 128C48 96 87 159 145 126S242 96 300 128S355 149 400 118M-10 714C48 682 87 745 145 712S242 682 300 714S355 735 400 704"/>
+              <path className="ocean-seaweed" d="M20 844C40 785 8 756 34 695M34 844C55 788 60 754 49 715M365 844C344 787 379 756 352 695M350 844C330 788 327 754 339 715"/>
+              <path className="ocean-seaweed-leaves" d="M30 748C8 733 7 713 19 702M36 781C60 771 65 750 57 739M355 748C377 733 378 713 366 702M349 781C325 771 320 750 328 739"/>
+              <g className="ocean-coral">
+                <path d="M48 844V790M48 810L29 790M48 820L68 797M29 790L25 770M68 797L74 778"/>
+                <path d="M340 844V792M340 816L320 798M340 823L360 802M320 798L316 779M360 802L366 785"/>
               </g>
-              <use href="#scene-football" x="292" y="180" width="58" height="58" className="football-ball football-ball-drifting"/>
-              <use href="#scene-football" x="27" y="665" width="43" height="43" className="football-ball football-ball-small"/>
-              <path className="football-grass-mark" d="M0 150L20 138M365 316L390 300M0 520L24 508M362 710L390 694M40 845L57 833M330 10L347 -2"/>
-              <g className="football-stands">
-                <path d="M0 82Q195 -8 390 82M0 96Q195 14 390 96M0 110Q195 38 390 110"/>
-                <path d="M0 118H390M0 126H390M0 134H390"/>
-                <path d="M0 738Q195 820 390 738M0 750Q195 834 390 750M0 762Q195 848 390 762"/>
-                <path d="M0 724H390M0 716H390M0 708H390"/>
+              <g className="ocean-fish ocean-fish-one" transform="translate(45 265)">
+                <path d="M-31 0C-11 -23 19 -23 39 0C19 23 -11 23 -31 0Z"/><path d="M-31 0L-51 -16V16Z"/><circle cx="21" cy="-4" r="2.5"/>
               </g>
-              <g className="football-crowd">
-                <circle cx="22" cy="91" r="3"/><circle cx="43" cy="84" r="3"/><circle cx="64" cy="77" r="3"/><circle cx="85" cy="71" r="3"/><circle cx="106" cy="66" r="3"/><circle cx="127" cy="62" r="3"/><circle cx="148" cy="59" r="3"/><circle cx="169" cy="57" r="3"/><circle cx="190" cy="56" r="3"/><circle cx="211" cy="57" r="3"/><circle cx="232" cy="59" r="3"/><circle cx="253" cy="62" r="3"/><circle cx="274" cy="66" r="3"/><circle cx="295" cy="71" r="3"/><circle cx="316" cy="77" r="3"/><circle cx="337" cy="84" r="3"/><circle cx="358" cy="91" r="3"/>
-                <circle cx="22" cy="755" r="3"/><circle cx="43" cy="762" r="3"/><circle cx="64" cy="769" r="3"/><circle cx="85" cy="775" r="3"/><circle cx="106" cy="780" r="3"/><circle cx="127" cy="784" r="3"/><circle cx="148" cy="787" r="3"/><circle cx="169" cy="789" r="3"/><circle cx="190" cy="790" r="3"/><circle cx="211" cy="789" r="3"/><circle cx="232" cy="787" r="3"/><circle cx="253" cy="784" r="3"/><circle cx="274" cy="780" r="3"/><circle cx="295" cy="775" r="3"/><circle cx="316" cy="769" r="3"/><circle cx="337" cy="762" r="3"/><circle cx="358" cy="755" r="3"/>
+              <g className="ocean-fish ocean-fish-two" transform="translate(323 530) scale(.72)">
+                <path d="M-31 0C-11 -23 19 -23 39 0C19 23 -11 23 -31 0Z"/><path d="M-31 0L-51 -16V16Z"/><circle cx="21" cy="-4" r="2.5"/>
               </g>
-              <g className="football-goal">
-                <path d="M12 335V405H81V335M12 335H81M309 505V575H378V505M309 505H378"/>
-                <path d="M12 350L81 350M12 366L81 366M12 382L81 382M29 335V405M47 335V405M64 335V405"/>
-                <path d="M309 520L378 520M309 536L378 536M309 552L378 552M326 505V575M344 505V575M361 505V575"/>
+              <g className="ocean-turtle" transform="translate(190 420)">
+                <ellipse cx="0" cy="0" rx="42" ry="27"/><path d="M-20 -22L-38 -43L-12 -31M20 -22L38 -43L12 -31M-20 22L-38 43L-12 31M20 22L38 43L12 31"/>
+                <path d="M-27 0H27M0 -24V24M-19 -17L19 17M19 -17L-19 17"/>
+                <circle cx="51" cy="0" r="13"/><circle cx="56" cy="-4" r="2.4"/>
               </g>
-              <g className="football-corner-flags">
-                <path d="M27 168V204M27 169L50 176L27 184ZM363 642V678M363 643L340 650L363 658Z"/>
+              <g className="ocean-jellyfish" transform="translate(286 185)">
+                <path d="M-28 3C-26 -38 26 -38 28 3C12 16 -12 16 -28 3Z"/><path d="M-18 10C-24 32 -12 36 -18 57M-5 12C-2 31 -10 42 -5 62M8 12C16 30 5 43 13 58M21 10C31 29 20 37 27 51"/>
               </g>
-              <g className="football-shirt" transform="translate(17 548) rotate(-8 42 46)">
-                <path d="M25 12L37 5H51L63 12L84 29L72 48L63 41V92H25V41L16 48L4 29Z"/>
-                <path className="football-shirt-stripes" d="M37 8L40 12V91M44 8V91M51 8L48 12V91"/>
-                <path className="football-shirt-neck" d="M37 8Q44 20 51 8"/>
-                <text className="football-shirt-number" x="44" y="61" textAnchor="middle">10</text>
+              <g className="ocean-shell" transform="translate(92 625)">
+                <path d="M-30 17C-27 -17 -12 -34 0 -34S27 -17 30 17Z"/><path d="M0 -32V16M0 -28L-18 14M0 -28L18 14M0 -20L-27 12M0 -20L27 12"/>
               </g>
-              <g className="football-trophy" transform="translate(294 256)">
-                <path d="M17 8H61V29Q61 57 39 66Q17 57 17 29Z"/>
-                <path d="M17 17H4V28Q4 48 28 52M61 17H74V28Q74 48 50 52M39 66V83M23 87H55"/>
-                <path d="M39 18L43 28L54 29L46 37L48 48L39 42L30 48L32 37L24 29L35 28Z"/>
+              <g className="ocean-bubbles">
+                <circle cx="82" cy="205" r="5"/><circle cx="103" cy="181" r="2.8"/><circle cx="111" cy="236" r="3.5"/>
+                <circle cx="326" cy="310" r="4"/><circle cx="344" cy="286" r="2.5"/><circle cx="304" cy="298" r="2.2"/>
+                <circle cx="234" cy="610" r="4.5"/><circle cx="252" cy="584" r="2.5"/><circle cx="215" cy="575" r="2.2"/>
               </g>
-              <g className="football-scarf">
-                <path d="M238 794H358L353 809H238Z M250 809V825L260 817L270 825L280 817L290 825L300 817L310 825L320 817L330 825L340 817L350 825L353 809"/>
-                <path className="football-scarf-stripes" d="M258 795V808M278 795V808M298 795V808M318 795V808M338 795V808"/>
-              </g>
-              <g className="football-scoreboard">
-                <rect x="123" y="164" width="144" height="43" rx="3"/>
-                <path d="M195 164V207M129 170H189M201 170H261"/>
-                <text x="139" y="181">HOME</text><text x="251" y="181">AWAY</text>
-                <text className="football-score" x="195" y="198" textAnchor="middle">2 : 1</text>
-              </g>
-              <g className="football-tactics">
-                <circle cx="98" cy="280" r="7"/><circle cx="143" cy="309" r="7"/><circle cx="190" cy="277" r="7"/><circle cx="235" cy="311" r="7"/>
-                <path d="M98 280L143 309L190 277L235 311" />
-                <path d="M228 303L235 311L224 312" />
-              </g>
+              <path className="ocean-foam" d="M0 156C36 144 54 163 88 154M302 678C338 666 356 684 390 675"/>
             </g>
 
             <g className="scene-dark-fairytale">
