@@ -857,7 +857,7 @@ function App() {
       const now = Date.now();
       const dueEvents = data.events.filter((item) => {
         const reminderMinutes = Number(item.reminderMinutes);
-        if (!Number.isFinite(reminderMinutes) || reminderMinutes < 0 || item.remindedAt || !item.date) return false;
+        if (item.reminderMinutes == null || !Number.isFinite(reminderMinutes) || reminderMinutes < 0 || item.remindedAt || !item.date) return false;
         const time = item.time || '09:00';
         const eventAt = new Date(item.date + 'T' + time + ':00').getTime();
         const reminderAt = eventAt - reminderMinutes * 60_000;
@@ -1593,7 +1593,7 @@ function App() {
           <form key={editingEvent?.id || 'new-event'} className="entry-form" onSubmit={addEvent}>
             <Field label="O que está marcado?"><input name="title" defaultValue={editingEvent?.title || ''} placeholder="Ex.: Consulta, aula, reunião..." required /></Field>
             <div className="agenda-date-time-fields">
-              <Field label="Data"><input name="date" type="date" value={editingEvent?.date || selectedDate} onChange={(event) => changeAgendaDate(event.target.value)} required /></Field>
+              <Field label="Data"><input name="date" type="date" value={selectedDate} onChange={(event) => changeAgendaDate(event.target.value)} required /></Field>
               <Field label="Horário"><input name="time" type="time" defaultValue={editingEvent?.time || ''} /></Field>
             </div>
             <Field label="Local (opcional)"><input name="location" defaultValue={editingEvent?.location || ''} placeholder="Onde será?" /></Field>
@@ -1623,7 +1623,7 @@ function App() {
                 <div className="event-row event-row-large" key={item.id}>
                   <div className="event-time">{item.time || 'Dia todo'}</div>
                   <div className="item-copy"><strong>{item.title}</strong><span>{item.location || formatDate(item.date, { day: 'numeric', month: 'long', year: 'numeric' })}{item.reminderMinutes != null && item.reminderMinutes >= 0 ? ' · Com lembrete' : ''}</span></div>
-                  <button className="icon-button" onClick={() => setEditingEventId(item.id)} aria-label="Editar compromisso">✎</button>
+                  <button className="icon-button" onClick={() => { setSelectedDate(item.date); setAgendaMonth(item.date.slice(0, 7)); setAgendaWeekStart(getAgendaWeekStart(item.date)); setEditingEventId(item.id); }} aria-label="Editar compromisso">✎</button>
                   <button className="icon-button" onClick={() => removeItem('events', item.id)} aria-label="Excluir compromisso">×</button>
                 </div>
               ))}
@@ -2310,11 +2310,11 @@ function App() {
       <Panel title="Lembretes locais" description="Ative alertas para os compromissos que tiverem lembrete configurado.">
         <div className="notification-settings">
           <div>
-            <strong>{notificationPermission === 'granted' ? 'Lembretes permitidos' : notificationPermission === 'denied' ? 'Permissão bloqueada no navegador' : notificationPermission === 'unsupported' ? 'Não suportado neste navegador' : 'Permissão ainda não concedida'}</strong>
+            <strong>{notificationPermission === 'granted' ? 'Lembretes permitidos' : notificationPermission === 'denied' ? 'Permissão bloqueada — altere nas configurações do navegador' : notificationPermission === 'unsupported' ? 'Não suportado neste navegador' : 'Permissão ainda não concedida'}</strong>
             <p>Os lembretes usam o próprio navegador e este aparelho. Não há envio remoto nem garantia de aviso quando o app ou navegador estiver fechado.</p>
           </div>
-          <button type="button" className="button button-secondary" onClick={enableNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported'}>
-            {notificationPermission === 'granted' ? 'Ativado' : notificationPermission === 'denied' ? 'Ver permissões do navegador' : 'Ativar lembretes'}
+          <button type="button" className="button button-secondary" onClick={enableNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported' || notificationPermission === 'denied'}>
+            {notificationPermission === 'granted' ? 'Ativado' : notificationPermission === 'denied' ? 'Permissão bloqueada' : 'Ativar lembretes'}
           </button>
         </div>
       </Panel>
