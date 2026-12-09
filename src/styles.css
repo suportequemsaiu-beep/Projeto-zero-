@@ -9229,3 +9229,462 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .print-sheet,.print-sheet * { visibility:visible !important; }
   .print-sheet { position:relative; left:0; top:0; }
 }
+
+
+/* =========================================================
+   PROJETO ZERO — agenda mensal, edição, limites e Ocean Atelier
+   Regras adicionadas ao final para prevalecer sobre estilos legados.
+   ========================================================= */
+.agenda-view-switch {
+  display:flex;
+  width:max-content;
+  max-width:100%;
+  gap:4px;
+  padding:4px;
+  margin:0 0 12px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--surface);
+}
+.agenda-view-switch button {
+  min-width:82px;
+  min-height:34px;
+  padding:7px 13px;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+.agenda-view-switch button.selected {
+  background:var(--accent);
+  color:var(--accent-contrast);
+  box-shadow:0 2px 7px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.agenda-week-toolbar .agenda-today-button {
+  min-height:30px;
+  padding:5px 11px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--accent);
+  font-size:9px;
+  font-weight:700;
+  cursor:pointer;
+}
+.agenda-month-calendar {
+  padding:13px;
+  margin:0 0 16px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--surface) 94%,var(--soft-accent));
+  box-shadow:0 5px 18px rgba(35,45,38,.035);
+}
+.agenda-month-weekdays,
+.agenda-month-days {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:5px;
+}
+.agenda-month-weekdays { margin-bottom:7px; }
+.agenda-month-weekdays > span {
+  padding:5px 0;
+  color:var(--muted);
+  font-size:9px;
+  font-weight:700;
+  text-align:center;
+}
+.agenda-month-empty { min-height:47px; }
+.agenda-month-day {
+  position:relative;
+  display:flex;
+  min-width:0;
+  min-height:47px;
+  align-items:center;
+  justify-content:center;
+  border:1px solid transparent;
+  border-radius:11px;
+  background:var(--surface);
+  color:var(--text);
+  font:600 12px var(--font-display);
+  cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.agenda-month-day:hover { border-color:var(--theme-edge-color,var(--accent)); }
+.agenda-month-day.is-today { border-color:var(--theme-edge-color,var(--accent)); }
+.agenda-month-day.selected {
+  border-color:var(--accent);
+  background:var(--accent);
+  color:var(--accent-contrast);
+  box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.agenda-month-day i {
+  position:absolute;
+  right:5px;
+  bottom:4px;
+  display:grid;
+  min-width:14px;
+  height:14px;
+  place-items:center;
+  padding:0 3px;
+  border-radius:999px;
+  background:var(--soft-accent);
+  color:var(--accent);
+  font:700 8px 'DM Sans',sans-serif;
+  font-style:normal;
+}
+.agenda-month-day.selected i { background:rgba(255,255,255,.2); color:var(--accent-contrast); }
+.agenda-month-day b {
+  position:absolute;
+  left:5px;
+  bottom:0;
+  color:var(--theme-edge-color,var(--highlight));
+  font-size:13px;
+}
+.agenda-month-day.selected b { color:var(--accent-contrast); }
+.agenda-date-rail button.has-events { box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--theme-edge-color,var(--accent)) 62%,transparent); }
+.agenda-date-rail button .agenda-event-count {
+  display:inline-flex;
+  min-width:14px;
+  height:14px;
+  align-items:center;
+  justify-content:center;
+  margin-top:2px;
+  padding:0 3px;
+  border-radius:99px;
+  background:var(--soft-accent);
+  color:var(--accent);
+  font:700 8px 'DM Sans',sans-serif;
+}
+.agenda-date-rail button.selected .agenda-event-count { background:rgba(255,255,255,.23); color:var(--accent-contrast); }
+.agenda-reminder-note {
+  display:block;
+  padding:9px 11px;
+  border:1px solid color-mix(in srgb,var(--theme-edge-color,var(--accent)) 27%,var(--line));
+  border-radius:9px;
+  background:var(--surface-soft);
+  color:var(--muted);
+  font-size:9px;
+  line-height:1.55;
+}
+.task-edit-form {
+  display:grid;
+  flex:1 1 100%;
+  gap:10px;
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface-soft);
+}
+.task-edit-fields {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+.task-edit-form .form-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.task-row:has(.task-edit-form) { flex-wrap:wrap; }
+.finance-month-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin:0 0 14px;
+}
+.finance-month-toolbar > strong {
+  min-width:150px;
+  color:var(--text);
+  font:600 13px var(--font-display);
+  text-align:center;
+  text-transform:capitalize;
+}
+.finance-month-toolbar > button:not(.finance-month-today) {
+  width:31px;
+  height:31px;
+  border:1px solid var(--line);
+  border-radius:50%;
+  background:var(--surface);
+  color:var(--accent);
+  font-size:18px;
+  cursor:pointer;
+}
+.finance-month-toolbar .finance-month-today {
+  min-height:29px;
+  padding:5px 10px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--surface-soft);
+  color:var(--accent);
+  font-size:9px;
+  font-weight:700;
+  cursor:pointer;
+}
+.finance-month-summary {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+  margin-bottom:16px;
+}
+.finance-month-summary > div {
+  display:grid;
+  gap:5px;
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:var(--surface-soft);
+}
+.finance-month-summary span { color:var(--muted); font-size:9px; }
+.finance-month-summary strong { overflow-wrap:anywhere; color:var(--text); font:600 13px var(--font-display); }
+.budget-create-form {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  align-items:end;
+  gap:10px;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface-soft);
+}
+.budget-create-form .button { min-height:40px; white-space:nowrap; }
+.budget-list { display:grid; gap:9px; margin-top:13px; }
+.budget-card {
+  display:grid;
+  gap:8px;
+  padding:12px 13px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:var(--surface);
+}
+.budget-card-heading { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+.budget-card-heading strong { color:var(--text); font-size:11px; }
+.budget-progress {
+  height:8px;
+  overflow:hidden;
+  border-radius:99px;
+  background:var(--soft-accent);
+}
+.budget-progress span {
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:var(--accent);
+  transition:width .2s ease;
+}
+.budget-card small { color:var(--muted); font-size:9px; line-height:1.45; }
+.budget-card.is-over { border-color:color-mix(in srgb,var(--danger) 52%,var(--line)); }
+.budget-card.is-over .budget-progress span { background:var(--danger); }
+.budget-card.is-over small { color:var(--danger); }
+.notification-settings {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface-soft);
+}
+.notification-settings > div { min-width:0; }
+.notification-settings strong { color:var(--text); font-size:11px; }
+.notification-settings p { max-width:600px; margin:5px 0 0; color:var(--muted); font-size:9px; line-height:1.6; }
+.notification-settings .button { flex:0 0 auto; }
+
+/* The old Ocean Atelier key is kept for existing users, but its visuals
+   are marine-themed again. No football colors or ornaments remain active. */
+.app-shell.theme-ocean-atelier {
+  --page:#e4f0ec;
+  --surface:#fbfffc;
+  --surface-soft:#eff7f4;
+  --text:#194750;
+  --muted:#56777b;
+  --line:#bbd7d5;
+  --accent:#176f7d;
+  --accent-strong:#115c67;
+  --accent-contrast:#f7fffc;
+  --highlight:#e79b7b;
+  --highlight-ink:#9a5a44;
+  --soft-accent:#d5ebe5;
+  --danger:#b65353;
+  --placeholder:#56777b;
+  --theme-edge-color:#3196a0;
+  --theme-ornament:"≈";
+  --theme-tab-mark:"✦";
+}
+.theme-ocean-atelier .theme-atmosphere {
+  background:
+    radial-gradient(ellipse at 9% 17%,rgba(57,159,165,.18),transparent 29%),
+    radial-gradient(ellipse at 92% 78%,rgba(231,155,123,.15),transparent 31%),
+    repeating-linear-gradient(0deg,rgba(37,125,133,.035) 0 1px,transparent 1px 8px),
+    linear-gradient(145deg,#e9f4ef 0%,#d4e9e4 54%,#edf4ec 100%) !important;
+}
+.theme-ocean-atelier .welcome-card {
+  border:1px solid #78b7b7 !important;
+  background:
+    radial-gradient(circle at 80% 38%,rgba(255,255,255,.14),transparent 28%),
+    linear-gradient(118deg,#175b69 0%,#247f88 58%,#3b8f86 100%) !important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.08),0 9px 24px rgba(24,90,93,.12) !important;
+}
+.theme-ocean-atelier .welcome-card::after {
+  border-color:rgba(226,250,244,.24);
+  box-shadow:0 0 0 34px rgba(226,250,244,.06),0 0 0 68px rgba(226,250,244,.035);
+}
+.theme-ocean-atelier .welcome-card h2,
+.theme-ocean-atelier .welcome-card .eyebrow,
+.theme-ocean-atelier .welcome-card p { color:#f7fffc !important; }
+.theme-ocean-atelier .welcome-date,
+.theme-ocean-atelier .welcome-time { color:#d4f1e8 !important; }
+.theme-ocean-atelier .stat-card,
+.theme-ocean-atelier .panel,
+.theme-ocean-atelier .habit-card,
+.theme-ocean-atelier .goal-card,
+.theme-ocean-atelier .note-card,
+.theme-ocean-atelier .task-card {
+  background:#fbfffc !important;
+  border-color:#bbd7d5 !important;
+  box-shadow:0 5px 17px rgba(27,91,91,.055) !important;
+}
+.theme-ocean-atelier .panel { border-top:2px solid #6eafb0 !important; }
+.theme-ocean-atelier .panel-heading { border-bottom-color:rgba(49,150,160,.25) !important; }
+.theme-ocean-atelier .panel-kicker,
+.theme-ocean-atelier .panel-heading::before,
+.theme-ocean-atelier .panel-heading::after,
+.theme-ocean-atelier .page-heading::after,
+.theme-ocean-atelier .page-heading .eyebrow,
+.theme-ocean-atelier .page-heading-motif,
+.theme-ocean-atelier .panel-title-motif { color:#23838b !important; }
+.theme-ocean-atelier .page-heading h1,
+.theme-ocean-atelier .stat-card strong { color:#194f58; }
+.theme-ocean-atelier .field input,
+.theme-ocean-atelier .field select,
+.theme-ocean-atelier .field textarea,
+.theme-ocean-atelier .search-field input {
+  border-color:#b8d4d1;
+  background:#fdfffc;
+  color:#194750;
+}
+.theme-ocean-atelier .field input:focus,
+.theme-ocean-atelier .field select:focus,
+.theme-ocean-atelier .field textarea:focus {
+  border-color:#3196a0;
+  box-shadow:0 0 0 3px rgba(49,150,160,.13);
+}
+.theme-ocean-atelier .mobile-page-header,
+.theme-ocean-atelier .mobile-app-bottom-nav,
+.theme-ocean-atelier .finance-mobile-bottom-nav {
+  background:rgba(248,255,251,.94) !important;
+  border-color:#bad8d4 !important;
+  color:#194750 !important;
+}
+.theme-ocean-atelier .mobile-app-bottom-nav > button.active,
+.theme-ocean-atelier .nav-item.active {
+  background:#d9efea !important;
+  color:#176f7d !important;
+}
+.theme-ocean-atelier .button-primary,
+.theme-ocean-atelier .finance-submit {
+  background:linear-gradient(135deg,#176f7d,#258b91) !important;
+  border-color:#176f7d !important;
+  color:#f7fffc !important;
+}
+.theme-ocean-atelier .button-secondary {
+  border-color:#b8d5d1 !important;
+  background:#eff8f4 !important;
+  color:#176f7d !important;
+}
+.theme-ocean-atelier .theme-selected { color:#247f88 !important; }
+.theme-ocean-atelier .theme-card { background:#f5fbf7 !important; border-color:#c4ddd7 !important; }
+.theme-ocean-atelier .theme-card.selected { outline-color:#e79b7b !important; }
+.theme-ocean-atelier .theme-preview-ocean-atelier {
+  background:
+    radial-gradient(circle at 72% 32%,rgba(255,255,255,.72) 0 6px,transparent 7px),
+    repeating-linear-gradient(0deg,transparent 0 13px,rgba(22,131,138,.16) 14px 15px),
+    linear-gradient(135deg,#d4ece7,#6eb9b6) !important;
+  border:1px solid #7cb8b4;
+}
+.theme-ocean-atelier .theme-preview-ocean-atelier::after { content:"≈"; color:#e58d70 !important; }
+.theme-ocean-atelier .theme-preview-ocean-atelier span { border-color:#f7fffc; }
+.theme-ocean-atelier .theme-motif .motif-ocean-atelier,
+.theme-ocean-atelier .page-heading-motif,
+.theme-ocean-atelier .panel-title-motif { color:#258b91 !important; }
+.theme-ocean-atelier .scene-ocean-atelier {
+  fill:none !important;
+  stroke:#3f9596;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  opacity:.67;
+}
+.theme-ocean-atelier .ocean-wave { stroke:#5aa8a6; stroke-width:2.4; opacity:.62; }
+.theme-ocean-atelier .ocean-seaweed,
+.theme-ocean-atelier .ocean-seaweed-leaves { stroke:#4d9c86; stroke-width:2.3; }
+.theme-ocean-atelier .ocean-coral { stroke:#d78f79; stroke-width:2.5; }
+.theme-ocean-atelier .ocean-fish { fill:rgba(44,151,157,.16); stroke:#247f88; stroke-width:2; }
+.theme-ocean-atelier .ocean-fish-one { animation:ocean-fish-drift 22s ease-in-out infinite; }
+.theme-ocean-atelier .ocean-fish-two { animation:ocean-fish-drift-reverse 27s ease-in-out infinite; }
+.theme-ocean-atelier .ocean-turtle { fill:rgba(87,157,129,.13); stroke:#488e7d; stroke-width:2.1; }
+.theme-ocean-atelier .ocean-jellyfish { fill:rgba(166,153,194,.13); stroke:#8a83b3; stroke-width:2; animation:ocean-jelly-float 10s ease-in-out infinite; }
+.theme-ocean-atelier .ocean-shell { fill:rgba(231,155,123,.19); stroke:#c7836c; stroke-width:2; }
+.theme-ocean-atelier .ocean-bubbles { fill:none; stroke:#4ca6ad; stroke-width:1.7; }
+.theme-ocean-atelier .ocean-foam { stroke:#fbfffc; stroke-width:3; opacity:.85; }
+.theme-ocean-atelier .ocean-hero-illustration { display:grid; width:100%; justify-items:center; align-content:center; gap:1px; }
+.theme-ocean-atelier .ocean-hero-illustration svg { display:block; width:100%; max-width:190px; height:auto; overflow:visible; }
+.theme-ocean-atelier .ocean-hero-label,
+.theme-ocean-atelier .ocean-hero-caption {
+  color:#e4fbf3;
+  font:700 7px 'DM Sans',sans-serif;
+  letter-spacing:.16em;
+  text-align:center;
+}
+.theme-ocean-atelier .ocean-hero-wave { fill:none; stroke:#bfe6d9; stroke-width:3; }
+.theme-ocean-atelier .ocean-hero-fish,
+.theme-ocean-atelier .ocean-hero-turtle { fill:rgba(233,255,247,.2); stroke:#f0fff8; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.theme-ocean-atelier .ocean-hero-turtle circle { fill:#f4d5bf; stroke:#fff6e9; }
+.theme-ocean-atelier .ocean-hero-bubbles { fill:none; stroke:#d8f5ed; stroke-width:2; }
+@keyframes ocean-fish-drift {
+  0%,100% { transform:translateX(0); }
+  50% { transform:translateX(15px); }
+}
+@keyframes ocean-fish-drift-reverse {
+  0%,100% { transform:translateX(0); }
+  50% { transform:translateX(-13px); }
+}
+@keyframes ocean-jelly-float {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-12px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .theme-ocean-atelier .ocean-fish,
+  .theme-ocean-atelier .ocean-jellyfish { animation:none !important; }
+}
+@media (max-width:760px) {
+  .agenda-month-calendar { padding:8px; border-radius:12px; }
+  .agenda-month-weekdays,.agenda-month-days { gap:3px; }
+  .agenda-month-weekdays > span { font-size:8px; }
+  .agenda-month-empty { min-height:41px; }
+  .agenda-month-day { min-height:41px; border-radius:8px; font-size:11px; }
+  .agenda-month-day i { right:3px; bottom:3px; min-width:12px; height:12px; font-size:7px; }
+  .agenda-month-day b { left:3px; font-size:11px; }
+  .agenda-week-toolbar { gap:7px; }
+  .agenda-week-toolbar strong { flex:1; text-align:center; font-size:10px; }
+  .agenda-week-toolbar .agenda-today-button { padding:4px 8px; }
+  .task-edit-fields { grid-template-columns:1fr 1fr; }
+  .task-edit-fields .field:last-child { grid-column:1/-1; }
+  .finance-month-toolbar { flex-wrap:wrap; gap:7px; }
+  .finance-month-toolbar > strong { min-width:115px; font-size:11px; }
+  .finance-month-summary { gap:5px; }
+  .finance-month-summary > div { padding:9px 7px; }
+  .finance-month-summary span { font-size:8px; }
+  .finance-month-summary strong { font-size:10px; }
+  .budget-create-form { grid-template-columns:1fr; padding:10px; }
+  .budget-create-form .button { width:100%; }
+  .notification-settings { align-items:stretch; flex-direction:column; gap:10px; }
+  .notification-settings .button { width:100%; }
+  .mobile-designed-screen.theme-ocean-atelier .welcome-card { background:linear-gradient(118deg,#175b69 0%,#247f88 58%,#3b8f86 100%) !important; }
+  .mobile-designed-screen.theme-ocean-atelier .ocean-hero-label,
+  .mobile-designed-screen.theme-ocean-atelier .ocean-hero-caption { font-size:5px; }
+  .mobile-designed-screen.theme-ocean-atelier .ocean-hero-illustration svg { max-height:72px; }
+  .mobile-designed-screen.theme-ocean-atelier .mobile-app-bottom-nav { background:rgba(248,255,251,.94) !important; }
+}
