@@ -2447,8 +2447,6 @@ function App() {
   );
 
   const renderView = () => {
-
-  const renderView = () => {
     switch (activeView) {
       case 'agenda': return renderAgenda();
       case 'tasks': return renderTasks();
