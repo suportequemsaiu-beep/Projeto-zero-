@@ -19,7 +19,7 @@ O Projeto Zero é um planner versátil para organização pessoal, não um produ
 - Diário por data e cadernos livres com páginas de texto e desenho; em ambos, imagens podem ser posicionadas livremente (mover, redimensionar, girar e organizar camadas), permitindo criar colagens. O Caderno livre também oferece páginas duplicáveis, ordenação e exportação em PDF.
 - Anotações anteriores com busca, edição e exclusão.
 - Financeiro manual com receitas, despesas, saldo, navegação por mês e limites de gastos por categoria.
-- Dezessete temas visuais: Luxury, Coquette, Dark Academia, Botanical, Celestial, Mediterranean, Retro 70s, Y2K Chrome Pop, Enchanted Forest, Scandinavian Folk, Pixel Quest, Art Deco, Football Club, Dark Fairytale, Paper Collage, Marine Life e Vintage Stationery.
+- Vinte e dois temas visuais: Luxury, Coquette, Dark Academia, Botanical, Sistema Solar, Mediterranean, Retro 70s, Y2K Chrome Pop, Enchanted Forest, Scandinavian Folk, Pixel Quest, Art Deco, Football Club, Dark Fairytale, Paper Collage, Marine Life, Vintage Stationery, Mundo dos Dinossauros, Reino das Princesas, Mundo dos Carros, Astronauta e Fórmula 1.
 - Navegação inferior flutuante no celular, fixa à janela e independente da rolagem do conteúdo.
 - Persistência local, exportação/importação de backup JSON, manifesto e service worker para instalação PWA e cache básico do app shell.
 

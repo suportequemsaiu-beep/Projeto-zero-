@@ -20,7 +20,7 @@ const THEMES = [
   { id: 'dark-academia', name: 'Dark Academia', note: 'Carvão, vinho e atmosfera de biblioteca', swatches: ['#211b20', '#642f43', '#a85a68'] },
   { id: 'botanical', name: 'Botanical', note: 'Verde herbário e folhagens ilustradas', swatches: ['#e2eadb', '#789862', '#304634'] },
 
-  { id: 'celestial', name: 'Celestial', note: 'Constelações, fases lunares e órbitas', swatches: ['#191b38', '#a98ad8', '#e4d6ff'] },
+  { id: 'celestial', name: 'Sistema Solar', note: 'Planetas, órbitas e descobertas pelo espaço', swatches: ['#191b38', '#a98ad8', '#e4d6ff'] },
   { id: 'mediterranean', name: 'Mediterranean', note: 'Azulejos, limões e cerâmica azul-cobalto', swatches: ['#f3eddb', '#2356a2', '#e6b83f'] },
   { id: 'retro-70s', name: 'Retro 70s', note: 'Flower Power, ondas e cores setentistas', swatches: ['#e8c98d', '#c65d32', '#276c69'] },
   { id: 'y2k-chrome-pop', name: 'Y2K Chrome Pop', note: 'Cromado, pixels e cultura digital dos anos 2000', swatches: ['#dfe2f5', '#9b83e8', '#52cbd7'] },
@@ -34,7 +34,12 @@ const THEMES = [
   { id: 'dark-fairytale', name: 'Dark Fairytale', note: 'Contos góticos, mariposas e espinhos', swatches: ['#241d2e', '#864d69', '#c8b7d7'] },
   { id: 'paper-collage', name: 'Paper Collage', note: 'Scrapbook, recortes, fitas e carimbos', swatches: ['#efe1c9', '#bd7857', '#405c62'] },
   { id: 'marine-life', name: 'Marine Life', note: 'Animais marinhos e vida subaquática ilustrada', swatches: ['#c9e5e1', '#16838a', '#ec9277'] },
-  { id: 'vintage-stationery', name: 'Vintage Stationery', note: 'Cartas, selos, tinta e papel de correspondência', swatches: ['#f1e7d5', '#a4544c', '#33465b'] }
+  { id: 'vintage-stationery', name: 'Vintage Stationery', note: 'Cartas, selos, tinta e papel de correspondência', swatches: ['#f1e7d5', '#a4544c', '#33465b'] },
+  { id: 'dinosaur-world', name: 'Mundo dos Dinossauros', note: 'Gigantes pré-históricos, fósseis e vulcões', swatches: ['#e8efcf', '#6f9453', '#c87f46'] },
+  { id: 'princess-kingdom', name: 'Reino das Princesas', note: 'Castelos, coroas, estrelas e tons encantados', swatches: ['#f8e7f2', '#c28bb7', '#8c75b7'] },
+  { id: 'cars-adventure', name: 'Mundo dos Carros', note: 'Carrinhos com personalidade, pistas e bandeiras', swatches: ['#f7e4d9', '#dc5544', '#317ca8'] },
+  { id: 'astronaut', name: 'Astronauta', note: 'Missões espaciais, foguetes e exploração', swatches: ['#e7f0f6', '#477baf', '#e17d52'] },
+  { id: 'formula-one', name: 'Fórmula 1', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] }
 ];
 
 const INITIAL_DATA = {
@@ -412,6 +417,7 @@ function ThemeMotif({ className = '' }) {
         <path d="M65 72L88 72"/>
         <circle cx="18" cy="13" r="2.5"/><circle cx="116" cy="82" r="2.5"/>
       </g>
+${motifs}
       </g>
     </svg>
   );
@@ -2914,6 +2920,92 @@ function App() {
               <use href="#scene-fish" x="305" y="220" width="66" height="42" className="marine-fish-static"/>
               <use href="#scene-shell" x="10" y="724" width="54" height="48" className="marine-shell"/>
               <path className="marine-bubbles" d="M70 350C56 329 77 320 66 300M86 370C100 348 85 335 97 318M280 520C264 500 282 486 271 468M300 535C314 513 300 499 312 482"/>
+            </g>
+
+            <g className="scene-dinosaur-world">
+              <path className="dino-volcano" d="M-25 300L45 170L88 222L150 112L230 300Z"/>
+              <path className="dino-lava" d="M131 151L150 112L168 155L156 176L144 161L136 180Z"/>
+              <path className="dino-hill" d="M-20 700Q82 620 180 704T410 680V844H-20Z"/>
+              <path className="dino-fern" d="M0 530Q35 480 58 425M24 492L4 462M42 465L27 438M57 430L77 405M0 790Q36 740 58 680"/>
+              <g className="dino-trex" transform="translate(18 354)">
+                <path d="M8 106Q-2 82 18 62L47 47Q59 18 91 12Q126 4 143 30L165 42L181 59L168 74L139 75L124 94L129 133L112 139L100 105L67 105L62 139L43 139L42 103L22 119Z"/>
+                <path d="M89 20Q92 1 106 7Q118 13 112 26M140 42L160 48L169 59L145 58Z"/>
+                <circle cx="143" cy="35" r="5" className="dino-eye"/><path d="M148 64L156 71L164 64M77 71L92 79L102 70" className="dino-mouth"/>
+                <path d="M93 78L97 88L103 79M109 78L113 87L119 77" className="dino-teeth"/>
+              </g>
+              <g className="dino-stegosaurus" transform="translate(232 590)">
+                <path d="M4 74Q8 38 43 35L94 42L121 58L111 76L92 72L82 96L66 96L62 74L34 74L30 96L15 96L15 71Z"/>
+                <path d="M35 38L28 17L45 31L50 8L62 31L75 9L80 36L98 18L96 43"/><circle cx="111" cy="52" r="3"/>
+              </g>
+              <path className="dino-footprints" d="M305 155L315 142L325 155L320 165L310 165ZM338 194L348 181L358 194L353 204L343 204ZM28 245L38 232L48 245L43 255L33 255Z"/>
+              <path className="dino-fossil" d="M268 760C250 738 274 714 294 728C311 741 302 767 281 769C261 771 260 746 278 743"/>
+              <circle className="dino-egg" cx="86" cy="770" r="18"/><path className="dino-egg-crack" d="M83 753L91 765L84 774L94 788"/>
+            </g>
+            <g className="scene-princess-kingdom">
+              <path className="princess-castle" d="M-12 844V260L28 228L68 260V844M322 844V260L362 228L402 260V844M65 844V335Q195 160 325 335V844Z"/>
+              <path className="princess-tower" d="M-8 260V186L18 214L28 164L39 214L68 186V260M322 260V186L348 214L362 164L374 214L402 186V260"/>
+              <path className="princess-main-arch" d="M119 844V478Q195 370 271 478V844"/>
+              <path className="princess-window" d="M18 365V319Q38 290 58 319V365M332 365V319Q352 290 372 319V365M164 300V238Q195 197 226 238V300"/>
+              <path className="princess-flags" d="M18 164V100L60 118L18 137M362 164V100L320 118L362 137M195 238V160L240 181L195 202"/>
+              <path className="princess-garland" d="M0 80Q45 120 90 80T180 80T270 80T390 80"/>
+              <path className="princess-star" d="M105 175L111 191L128 197L111 203L105 220L99 203L82 197L99 191Z M292 430L297 443L311 448L297 453L292 467L287 453L273 448L287 443Z"/>
+              <path className="princess-rose-vine" d="M0 610Q45 565 20 520T58 445M390 610Q345 565 370 520T332 445"/><circle className="princess-gem" cx="195" cy="126" r="13"/>
+            </g>
+            <g className="scene-cars-adventure">
+              <path className="cars-track-outer" d="M-35 160C95 35 296 72 412 208M-35 680C88 818 310 780 412 640"/>
+              <path className="cars-track-inner" d="M-35 180C100 65 280 100 395 225M-35 660C105 790 286 756 395 625"/>
+              <path className="cars-checkers" d="M18 106H88V158H18ZM18 106H35V123H18ZM52 106H69V123H52ZM35 123H52V140H35ZM69 123H86V140H69ZM18 140H35V157H18ZM52 140H69V157H52"/>
+              <g className="cars-hero cars-red" transform="translate(42 300)">
+                <path d="M0 84L12 55L43 43L62 18H137L159 46L191 57L203 87V109H0Z"/>
+                <path d="M49 44L66 25H130L148 47Z" className="cars-window"/>
+                <circle cx="44" cy="106" r="21" className="cars-wheel"/><circle cx="160" cy="106" r="21" className="cars-wheel"/>
+                <circle cx="44" cy="106" r="8" className="cars-rim"/><circle cx="160" cy="106" r="8" className="cars-rim"/>
+                <path d="M105 54L111 59L117 54M94 77Q111 89 129 77" className="cars-face"/>
+                <circle cx="101" cy="52" r="3" className="cars-eye"/><circle cx="121" cy="52" r="3" className="cars-eye"/>
+              </g>
+              <g className="cars-side-blue" transform="translate(244 520)">
+                <path d="M0 49L12 27L38 18L52 0H103L119 22L142 31L148 54V69H0Z"/>
+                <path d="M43 19L56 6H97L111 21Z" className="cars-window"/>
+                <circle cx="34" cy="66" r="14" className="cars-wheel"/><circle cx="114" cy="66" r="14" className="cars-wheel"/>
+                <path d="M72 34L76 39L80 34M64 45Q76 52 88 45" className="cars-face"/>
+              </g>
+              <path className="cars-road-mark" d="M0 455H390M0 465H390"/><path className="cars-speed-lines" d="M6 250H66M0 266H48M330 355H390M344 371H390M25 730H92M307 760H380"/>
+            </g>
+            <g className="scene-astronaut">
+              <path className="astro-orbit" d="M-20 410C25 200 348 190 410 420S50 690 -20 410Z"/>
+              <circle className="astro-planet astro-planet-one" cx="305" cy="180" r="56"/><path className="astro-planet-ring" d="M235 178Q305 115 375 178Q305 238 235 178Z"/>
+              <circle className="astro-planet astro-planet-two" cx="72" cy="645" r="38"/><path className="astro-crater" d="M55 632Q67 618 78 632M84 651Q96 642 102 654M49 660Q59 653 66 665"/>
+              <g className="astro-astronaut" transform="translate(115 320)">
+                <circle cx="80" cy="78" r="57" className="astro-helmet"/><path d="M42 74Q80 26 118 74Q108 113 80 116Q52 113 42 74Z" className="astro-visor"/>
+                <path d="M66 125L45 154L29 223H131L115 154L94 125Z" className="astro-suit"/>
+                <path d="M31 163L4 190L20 204L48 182M129 163L156 190L140 204L112 182" className="astro-suit"/>
+                <path d="M61 160H99V191H61Z" className="astro-panel"/><path d="M74 168H86M74 178H86M80 160V191" className="astro-panel-line"/>
+                <path d="M57 222V248M103 222V248" className="astro-boot"/>
+                <circle cx="62" cy="77" r="4" className="astro-eye"/><circle cx="98" cy="77" r="4" className="astro-eye"/>
+              </g>
+              <g className="astro-rocket" transform="translate(284 510) rotate(32)">
+                <path d="M0 65Q-5 10 35 -20Q75 10 70 65L35 91Z"/><circle cx="35" cy="35" r="13" className="astro-rocket-window"/>
+                <path d="M0 60L-20 86L6 80M70 60L90 86L64 80M24 88L20 111H50L46 88" className="astro-rocket-fin"/>
+              </g>
+              <path className="astro-star" d="M32 105L39 123L57 130L39 137L32 155L25 137L7 130L25 123Z M325 700L332 718L350 725L332 732L325 750L318 732L300 725L318 718Z"/>
+              <path className="astro-satellite" d="M45 300L60 315L45 330L30 315Z M60 315L85 290M60 315L85 340M25 292L8 276L-7 291L10 307M65 346L82 362L97 347L80 331"/>
+            </g>
+            <g className="scene-formula-one">
+              <path className="f1-track-outer" d="M-35 110C90 5 400 90 385 260S-20 390 5 555S350 850 425 700"/>
+              <path className="f1-track-inner" d="M-18 145C105 43 363 115 350 260S15 390 36 545S342 800 394 690"/>
+              <path className="f1-track-center" d="M-26 128C98 24 380 100 367 260S-2 390 20 550S346 825 410 695"/>
+              <path className="f1-curb" d="M-10 160L5 175M13 140L28 155M36 122L51 137M330 286L345 301M323 312L338 327M310 338L325 353M32 515L47 530M39 540L54 555"/>
+              <g className="f1-car" transform="translate(82 330) rotate(-8)">
+                <path d="M-10 0H10L22-24H47L57-10H92L105 0H125V18H104L95 34H76L67 18H34L25 34H6L-2 18H-10Z"/>
+                <path d="M43-24L51-45H74L83-24M55-45V-57H70V-45" className="f1-cockpit"/>
+                <path d="M-17-5H4M110-5H132M-12 27H12M105 27H129" className="f1-wing"/>
+                <circle cx="18" cy="26" r="10" className="f1-tyre"/><circle cx="87" cy="26" r="10" className="f1-tyre"/>
+              </g>
+              <g className="f1-flag" transform="translate(270 160)">
+                <path d="M0 0V85M0 4H80V52H0Z"/><path d="M0 4H20V28H0ZM40 4H60V28H40ZM20 28H40V52H20ZM60 28H80V52H60Z"/>
+              </g>
+              <path className="f1-speed" d="M20 740H140M38 758H126M255 80H350M273 98H335"/>
+              <circle className="f1-trophy-star" cx="315" cy="610" r="24"/><path className="f1-trophy-star-lines" d="M315 573V647M278 610H352M289 584L341 636M341 584L289 636"/>
             </g>
           </svg>
   ), [data.theme]);

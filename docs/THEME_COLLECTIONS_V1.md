@@ -2,7 +2,7 @@
 
 **Branch de referência:** `prototype/personal-beta`  
 **Estado atualizado:** 9 de dezembro de 2026  
-**Escopo atual:** 4 temas originais + 13 temas novos = 17 temas no total.
+**Escopo atual:** 4 temas originais + 18 temas novos = 22 temas no total.
 
 Este documento preserva as identidades visuais aprovadas. Antes de alterar um tema, consulte sua paleta, seus elementos próprios e as distinções descritas aqui. Não transforme os temas em simples variações de cor.
 
@@ -19,7 +19,7 @@ Este documento preserva as identidades visuais aprovadas. Antes de alterar um te
 
 | Tema / ID | Paleta de referência (swatches) | Elementos e linguagem visual exclusivos |
 |---|---|---|
-| Celestial — `celestial` | `#191b38`, `#a98ad8`, `#e4d6ff` | Índigo noturno, constelações, fases lunares, planetas e órbitas. Atmosfera espacial; não usar livros ou decoração de biblioteca. |
+| Sistema Solar — `celestial` | `#191b38`, `#a98ad8`, `#e4d6ff` | Sol central, planetas com cores próprias, órbitas, luas e constelações. Manter caráter didático e lúdico, sem misturar com a exploração por astronauta. |
 | Mediterranean — `mediterranean` | `#f3eddb`, `#2356a2`, `#e6b83f` | Azul-cobalto, azulejos, limões, cerâmica, arcos e padrões geométricos mediterrâneos. |
 | Retro 70s — `retro-70s` | `#e8c98d`, `#c65d32`, `#276c69` | Flower Power, flores psicodélicas, ondas, raios solares e formas arredondadas setentistas. |
 | Y2K Chrome Pop — `y2k-chrome-pop` | `#dfe2f5`, `#9b83e8`, `#52cbd7` | Cromado, gradientes iridescentes, pixels, janelas de interface e nostalgia digital dos anos 2000. Não confundir com Pixel Quest. |
@@ -36,10 +36,15 @@ Este documento preserva as identidades visuais aprovadas. Antes de alterar um te
 | Dark Fairytale — `dark-fairytale` | `#241d2e`, `#864d69`, `#c8b7d7` | Contos góticos, castelos, mariposas, rosas escuras, espinhos, luas e molduras dramáticas. Não repetir a biblioteca do Dark Academia. |
 | Paper Collage — `paper-collage` | `#efe1c9`, `#bd7857`, `#405c62` | Scrapbook artesanal, recortes de papel, bordas rasgadas, fitas, fotos, selos, carimbos e doodles. |
 | Marine Life — `marine-life` | `#c9e5e1`, `#16838a`, `#ec9277` | Mundo subaquático com peixes, baleia, tartaruga, água-viva, recifes, conchas e bolhas. É vida marinha, não paisagem costeira. |
+| Mundo dos Dinossauros — `dinosaur-world` | `#e8efcf`, `#6f9453`, `#c87f46` | Dinossauros amigáveis, fósseis, pegadas, samambaias, ovos e vulcões; aventura pré-histórica. |
+| Reino das Princesas — `princess-kingdom` | `#f8e7f2`, `#c28bb7`, `#8c75b7` | Castelos, coroas, joias, bandeirolas, estrelas e arabescos de conto de fadas; manter contraste. |
+| Mundo dos Carros — `cars-adventure` | `#f7e4d9`, `#dc5544`, `#317ca8` | Carros de corrida antropomórficos originais, expressões amigáveis, pistas e bandeiras. Linguagem divertida de animação, separada do automobilismo profissional. |
+| Astronauta — `astronaut` | `#e7f0f6`, `#477baf`, `#e17d52` | Astronauta, foguete, satélites, capacete, crateras e missões; foco no personagem explorador. |
+| Fórmula 1 — `formula-one` | `#252a31`, `#e34c4b`, `#e2c16c` | Carro monoposto, curvas de autódromo, zebras, bandeira quadriculada e boxes; automobilismo esportivo, não desenho animado. |
 
 ## 4. Regras de identidade e implementação
 
-1. **Cada tema deve aparecer nas oito seções:** Visão geral, Agenda, Tarefas, Hábitos, Metas, Anotações, Financeiro e Aparência e dados. Não basta decorar apenas a tela inicial.
+1. **Cada tema deve aparecer nas oito seções:** Visão geral, Agenda, Tarefas, Hábitos, Metas, Anotações, Financeiro e Aparência e dados. Não basta decorar apenas a tela inicial. O conjunto infantil é complementar: não transforma o planner inteiro em produto exclusivamente infantil.
 2. **A arte deve ser própria do tema:** usar as cenas SVG `.scene-*`, motivos `.motif-*`, fundos, ornamentos, cartões e controles correspondentes. Não aplicar o mesmo conjunto de ornamentos a todos.
 3. **Não misturar identidades próximas:**
    - Football Club = estádio, gramado e linguagem de clube esportivo; Marine Life = animais e recifes subaquáticos.
@@ -56,9 +61,9 @@ Este documento preserva as identidades visuais aprovadas. Antes de alterar um te
 ## 5. Estado salvo encontrado na branch
 
 A branch `prototype/personal-beta` já contém:
-- os 13 temas novos na lista `THEMES`;
-- motivos vetoriais próprios para os 13 temas;
-- cenas SVG próprias para os 13 temas;
+- os 18 temas novos na lista `THEMES`;
+- motivos vetoriais próprios para os 18 temas;
+- cenas SVG próprias para os 18 temas;
 - regras de paleta e identidade aplicadas ao restante do planner;
 - revisão de contraste dos heróis e botões da coleção;
 - animações de natação/flutuação do Marine Life;
@@ -69,7 +74,7 @@ O commit de referência da auditoria concluída em 7 de dezembro de 2026 é `b4b
 
 ## 6. Auditoria visual e funcional — 7 de dezembro de 2026
 
-**Nota de escopo:** a bateria de 960 verificações abaixo é o registro histórico da coleção de 16 temas, anterior à troca de Ocean Atelier por Football Club. Ela não deve ser interpretada como validação completa dos 17 temas atuais.
+**Nota de escopo:** a bateria de 960 verificações abaixo é o registro histórico da coleção de 16 temas, anterior à troca de Ocean Atelier por Football Club e à adição da coleção lúdica. Ela não deve ser interpretada como validação completa dos 22 temas atuais.
 
 A auditoria foi executada sobre a versão local compilada do commit `b4ba1e2ccbd416283eb59c4306646ad27a74a994`.
 
@@ -86,7 +91,7 @@ Correções de contraste e movimento registradas nos commits seguintes:
 - `ae9c772` — entrada inicial do peixe na trajetória visível;
 - `b4ba1e2` — contraste final dos textos auxiliares de cinco temas.
 
-Antes de qualquer nova mudança visual, repetir a auditoria das 8 seções nos 16 temas e preservar os resultados de referência.
+Antes de qualquer nova mudança visual, repetir a auditoria das 8 seções nos 22 temas e preservar os resultados de referência.
 
 
 ## 7. Barra inferior móvel — continuidade da solicitação Instagram (7 de dezembro de 2026)

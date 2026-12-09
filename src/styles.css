@@ -9917,3 +9917,244 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .free-notebook-sheet .drawing-paper { min-height:265px; }
   .notebook-image-delete,.notebook-image-resize { width:28px; height:28px; }
 }
+
+/* Solar System replaces the former generic Celestial identity without changing its saved id. */
+.app-shell.theme-celestial .theme-motif .motif-celestial { display:block; color:#d9c5ff; }
+.app-shell.theme-celestial .theme-scenery-art .scene-celestial { display:block; }
+.app-shell.theme-celestial .scene-celestial { fill:none; stroke:#c7b7ee; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; opacity:.88; }
+.app-shell.theme-celestial .solar-sun { fill:#f6c968; stroke:#ffe4a2; stroke-width:2.5; }
+.app-shell.theme-celestial .solar-sun-rays { stroke:#f6c968; stroke-width:3; }
+.app-shell.theme-celestial .solar-planet { stroke:#e9e4ff; stroke-width:1.7; }
+.app-shell.theme-celestial .solar-mercury { fill:#b7b1c8; } .app-shell.theme-celestial .solar-venus { fill:#d7a66f; }
+.app-shell.theme-celestial .solar-earth { fill:#4c9ec5; } .app-shell.theme-celestial .solar-earth-detail { fill:#6fc58c; stroke:none; }
+.app-shell.theme-celestial .solar-mars { fill:#e17b66; } .app-shell.theme-celestial .solar-jupiter { fill:#d8ad87; }
+.app-shell.theme-celestial .solar-jupiter-bands { stroke:#9e6e53; stroke-width:3; } .app-shell.theme-celestial .solar-saturn { fill:#d9c17d; }
+.app-shell.theme-celestial .solar-saturn-ring { fill:none; stroke:#f4e2b0; stroke-width:5; }
+.app-shell.theme-celestial .solar-uranus { fill:#8bd3d4; } .app-shell.theme-celestial .solar-neptune { fill:#628bd9; }
+.app-shell.theme-celestial .celestial-orbit { stroke:#a99ad8; opacity:.36; }
+.app-shell.theme-celestial .theme-preview-celestial { background:radial-gradient(circle at 50% 46%,#f6c968 0 9px,transparent 10px),radial-gradient(circle at 80% 22%,#d9c17d 0 6px,transparent 7px),linear-gradient(135deg,#171a35,#454477) !important; }
+.app-shell.theme-celestial .theme-preview-celestial::after { content:"🪐"; color:#fff !important; }
+
+.app-shell.theme-dinosaur-world {
+  --page:#eef1dc; --surface:#fffef5; --surface-soft:#f4f2df; --text:#394a35; --muted:#718263;
+  --line:#d7dfc1; --accent:#547a43; --accent-contrast:#fffdf0; --highlight:#c9874d;
+  --soft-accent:#e2ebd4; --danger:#ad514b; --focus-ring:#638747; --theme-edge-color:#8ba36a;
+}
+.app-shell.theme-dinosaur-world .theme-atmosphere { background:radial-gradient(ellipse at 14% 12%,rgba(185,202,121,.28),transparent 32%),radial-gradient(ellipse at 88% 86%,rgba(200,135,77,.18),transparent 30%),linear-gradient(145deg,#f0f1df,#e3ebd4 58%,#f6eedb) !important; }
+.app-shell.theme-dinosaur-world .welcome-card { background:linear-gradient(120deg,#354f38,#5e8146 58%,#b47b48) !important; border:1px solid #8ba36a; color:#fffdf0 !important; }
+.app-shell.theme-dinosaur-world .welcome-card h2,.app-shell.theme-dinosaur-world .welcome-card p,.app-shell.theme-dinosaur-world .welcome-card .eyebrow,.app-shell.theme-dinosaur-world .welcome-date,.app-shell.theme-dinosaur-world .welcome-time { color:#fffdf0 !important; }
+.app-shell.theme-dinosaur-world .panel,.app-shell.theme-dinosaur-world .stat-card,.app-shell.theme-dinosaur-world .task-card,.app-shell.theme-dinosaur-world .habit-card,.app-shell.theme-dinosaur-world .goal-card,.app-shell.theme-dinosaur-world .note-card {
+  background:linear-gradient(145deg,#fffef5,#f4f2df) !important; border-color:#d7dfc1 !important; color:#394a35 !important;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,#547a43 6%,transparent),0 5px 16px rgba(38,45,55,.055);
+}
+.app-shell.theme-dinosaur-world .panel { border-top:2px solid #547a43 !important; }
+.app-shell.theme-dinosaur-world .panel-heading { border-bottom-color:#d7dfc1 !important; }
+.app-shell.theme-dinosaur-world .panel-kicker,.app-shell.theme-dinosaur-world .page-heading .eyebrow,.app-shell.theme-dinosaur-world .panel-heading::before { color:#547a43 !important; }
+.app-shell.theme-dinosaur-world .field input,.app-shell.theme-dinosaur-world .field select,.app-shell.theme-dinosaur-world .field textarea { background:#fffef5 !important; border-color:#d7dfc1 !important; color:#394a35 !important; }
+.app-shell.theme-dinosaur-world .button-primary,.app-shell.theme-dinosaur-world .finance-submit { background:linear-gradient(130deg,#547a43,#c9874d) !important; border-color:#547a43 !important; color:#fffdf0 !important; }
+.app-shell.theme-dinosaur-world .button-secondary { background:#e2ebd4 !important; border-color:#d7dfc1 !important; color:#547a43 !important; }
+.app-shell.theme-dinosaur-world .nav-item.active,.app-shell.theme-dinosaur-world .mobile-app-bottom-nav > button.active { background:#e2ebd4 !important; color:#547a43 !important; }
+.app-shell.theme-dinosaur-world .mobile-page-header,.app-shell.theme-dinosaur-world .mobile-app-bottom-nav,.app-shell.theme-dinosaur-world .finance-mobile-bottom-nav,.app-shell.theme-dinosaur-world .topbar { background:color-mix(in srgb,#fffef5 95%,transparent) !important; border-color:#d7dfc1 !important; }
+.app-shell.theme-dinosaur-world .theme-card { background:#fffef5 !important; border-color:#d7dfc1 !important; }
+.app-shell.theme-dinosaur-world .theme-card.selected { outline-color:#c9874d !important; }
+.app-shell.theme-dinosaur-world .theme-selected { color:#547a43 !important; }
+.app-shell.theme-dinosaur-world .theme-motif .motif-dinosaur-world,.app-shell.theme-dinosaur-world .panel-title-motif,.app-shell.theme-dinosaur-world .page-heading-motif { display:block; color:#6e8c4d !important; }
+.app-shell.theme-dinosaur-world .theme-preview-dinosaur-world { background:radial-gradient(circle at 70% 30%,#f4cc83 0 7px,transparent 8px),linear-gradient(140deg,#dce9c5,#8eaa69) !important; border:1px solid #8ba36a !important; }
+.app-shell.theme-dinosaur-world .theme-preview-dinosaur-world::after { content:"🦖"; color:#fffdf0 !important; }
+.app-shell.theme-dinosaur-world .scene-dinosaur-world { display:block; fill:none; stroke:#547a43; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
+.app-shell.theme-dinosaur-world .theme-scenery-art { pointer-events:none; }
+
+.app-shell.theme-princess-kingdom {
+  --page:#f8edf5; --surface:#fffaff; --surface-soft:#fbf2fa; --text:#624d6c; --muted:#987e9d;
+  --line:#ead7eb; --accent:#946eaa; --accent-contrast:#fffaff; --highlight:#d6ac78;
+  --soft-accent:#f1e1f2; --danger:#ad514b; --focus-ring:#a47db5; --theme-edge-color:#c28bb7;
+}
+.app-shell.theme-princess-kingdom .theme-atmosphere { background:radial-gradient(circle at 18% 16%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(ellipse at 50% 0%,rgba(232,192,225,.42),transparent 44%),linear-gradient(145deg,#fbf0f8,#f1e5f6 55%,#f9edf5) !important; }
+.app-shell.theme-princess-kingdom .welcome-card { background:linear-gradient(120deg,#765a91,#a87eae 58%,#d6a9bb) !important; border:1px solid #c28bb7; color:#fffaff !important; }
+.app-shell.theme-princess-kingdom .welcome-card h2,.app-shell.theme-princess-kingdom .welcome-card p,.app-shell.theme-princess-kingdom .welcome-card .eyebrow,.app-shell.theme-princess-kingdom .welcome-date,.app-shell.theme-princess-kingdom .welcome-time { color:#fffaff !important; }
+.app-shell.theme-princess-kingdom .panel,.app-shell.theme-princess-kingdom .stat-card,.app-shell.theme-princess-kingdom .task-card,.app-shell.theme-princess-kingdom .habit-card,.app-shell.theme-princess-kingdom .goal-card,.app-shell.theme-princess-kingdom .note-card {
+  background:linear-gradient(145deg,#fffaff,#fbf2fa) !important; border-color:#ead7eb !important; color:#624d6c !important;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,#946eaa 6%,transparent),0 5px 16px rgba(38,45,55,.055);
+}
+.app-shell.theme-princess-kingdom .panel { border-top:2px solid #946eaa !important; }
+.app-shell.theme-princess-kingdom .panel-heading { border-bottom-color:#ead7eb !important; }
+.app-shell.theme-princess-kingdom .panel-kicker,.app-shell.theme-princess-kingdom .page-heading .eyebrow,.app-shell.theme-princess-kingdom .panel-heading::before { color:#946eaa !important; }
+.app-shell.theme-princess-kingdom .field input,.app-shell.theme-princess-kingdom .field select,.app-shell.theme-princess-kingdom .field textarea { background:#fffaff !important; border-color:#ead7eb !important; color:#624d6c !important; }
+.app-shell.theme-princess-kingdom .button-primary,.app-shell.theme-princess-kingdom .finance-submit { background:linear-gradient(130deg,#946eaa,#d6ac78) !important; border-color:#946eaa !important; color:#fffaff !important; }
+.app-shell.theme-princess-kingdom .button-secondary { background:#f1e1f2 !important; border-color:#ead7eb !important; color:#946eaa !important; }
+.app-shell.theme-princess-kingdom .nav-item.active,.app-shell.theme-princess-kingdom .mobile-app-bottom-nav > button.active { background:#f1e1f2 !important; color:#946eaa !important; }
+.app-shell.theme-princess-kingdom .mobile-page-header,.app-shell.theme-princess-kingdom .mobile-app-bottom-nav,.app-shell.theme-princess-kingdom .finance-mobile-bottom-nav,.app-shell.theme-princess-kingdom .topbar { background:color-mix(in srgb,#fffaff 95%,transparent) !important; border-color:#ead7eb !important; }
+.app-shell.theme-princess-kingdom .theme-card { background:#fffaff !important; border-color:#ead7eb !important; }
+.app-shell.theme-princess-kingdom .theme-card.selected { outline-color:#d6ac78 !important; }
+.app-shell.theme-princess-kingdom .theme-selected { color:#946eaa !important; }
+.app-shell.theme-princess-kingdom .theme-motif .motif-princess-kingdom,.app-shell.theme-princess-kingdom .panel-title-motif,.app-shell.theme-princess-kingdom .page-heading-motif { display:block; color:#a47cb3 !important; }
+.app-shell.theme-princess-kingdom .theme-preview-princess-kingdom { background:radial-gradient(circle at 76% 22%,#fff7ce 0 7px,transparent 8px),linear-gradient(135deg,#f7e3f0,#b58dc6) !important; border:1px solid #c28bb7 !important; }
+.app-shell.theme-princess-kingdom .theme-preview-princess-kingdom::after { content:"♕"; color:#fffaff !important; }
+.app-shell.theme-princess-kingdom .scene-princess-kingdom { display:block; fill:none; stroke:#946eaa; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
+.app-shell.theme-princess-kingdom .theme-scenery-art { pointer-events:none; }
+
+.app-shell.theme-cars-adventure {
+  --page:#f6eee6; --surface:#fffdf8; --surface-soft:#fbf3eb; --text:#4c3d37; --muted:#8d756b;
+  --line:#ead8ca; --accent:#bd4c3f; --accent-contrast:#fffaf3; --highlight:#e2a74e;
+  --soft-accent:#f6e3d6; --danger:#ad514b; --focus-ring:#ca5948; --theme-edge-color:#d96a55;
+}
+.app-shell.theme-cars-adventure .theme-atmosphere { background:radial-gradient(circle at 15% 15%,rgba(242,193,104,.22),transparent 28%),radial-gradient(circle at 90% 76%,rgba(79,149,190,.16),transparent 32%),linear-gradient(145deg,#fbf1e8,#f2e2d5 58%,#f8eee1) !important; }
+.app-shell.theme-cars-adventure .welcome-card { background:linear-gradient(120deg,#a93634,#d65343 58%,#e7a64e) !important; border:1px solid #d96a55; color:#fffaf3 !important; }
+.app-shell.theme-cars-adventure .welcome-card h2,.app-shell.theme-cars-adventure .welcome-card p,.app-shell.theme-cars-adventure .welcome-card .eyebrow,.app-shell.theme-cars-adventure .welcome-date,.app-shell.theme-cars-adventure .welcome-time { color:#fffaf3 !important; }
+.app-shell.theme-cars-adventure .panel,.app-shell.theme-cars-adventure .stat-card,.app-shell.theme-cars-adventure .task-card,.app-shell.theme-cars-adventure .habit-card,.app-shell.theme-cars-adventure .goal-card,.app-shell.theme-cars-adventure .note-card {
+  background:linear-gradient(145deg,#fffdf8,#fbf3eb) !important; border-color:#ead8ca !important; color:#4c3d37 !important;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,#bd4c3f 6%,transparent),0 5px 16px rgba(38,45,55,.055);
+}
+.app-shell.theme-cars-adventure .panel { border-top:2px solid #bd4c3f !important; }
+.app-shell.theme-cars-adventure .panel-heading { border-bottom-color:#ead8ca !important; }
+.app-shell.theme-cars-adventure .panel-kicker,.app-shell.theme-cars-adventure .page-heading .eyebrow,.app-shell.theme-cars-adventure .panel-heading::before { color:#bd4c3f !important; }
+.app-shell.theme-cars-adventure .field input,.app-shell.theme-cars-adventure .field select,.app-shell.theme-cars-adventure .field textarea { background:#fffdf8 !important; border-color:#ead8ca !important; color:#4c3d37 !important; }
+.app-shell.theme-cars-adventure .button-primary,.app-shell.theme-cars-adventure .finance-submit { background:linear-gradient(130deg,#bd4c3f,#e2a74e) !important; border-color:#bd4c3f !important; color:#fffaf3 !important; }
+.app-shell.theme-cars-adventure .button-secondary { background:#f6e3d6 !important; border-color:#ead8ca !important; color:#bd4c3f !important; }
+.app-shell.theme-cars-adventure .nav-item.active,.app-shell.theme-cars-adventure .mobile-app-bottom-nav > button.active { background:#f6e3d6 !important; color:#bd4c3f !important; }
+.app-shell.theme-cars-adventure .mobile-page-header,.app-shell.theme-cars-adventure .mobile-app-bottom-nav,.app-shell.theme-cars-adventure .finance-mobile-bottom-nav,.app-shell.theme-cars-adventure .topbar { background:color-mix(in srgb,#fffdf8 95%,transparent) !important; border-color:#ead8ca !important; }
+.app-shell.theme-cars-adventure .theme-card { background:#fffdf8 !important; border-color:#ead8ca !important; }
+.app-shell.theme-cars-adventure .theme-card.selected { outline-color:#e2a74e !important; }
+.app-shell.theme-cars-adventure .theme-selected { color:#bd4c3f !important; }
+.app-shell.theme-cars-adventure .theme-motif .motif-cars-adventure,.app-shell.theme-cars-adventure .panel-title-motif,.app-shell.theme-cars-adventure .page-heading-motif { display:block; color:#c05243 !important; }
+.app-shell.theme-cars-adventure .theme-preview-cars-adventure { background:repeating-linear-gradient(0deg,transparent 0 11px,rgba(255,255,255,.2) 12px 13px),linear-gradient(135deg,#d84f43,#efb357 55%,#4d91b5) !important; border:1px solid #d96a55 !important; }
+.app-shell.theme-cars-adventure .theme-preview-cars-adventure::after { content:"🚗"; color:#fffaf3 !important; }
+.app-shell.theme-cars-adventure .scene-cars-adventure { display:block; fill:none; stroke:#bd4c3f; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
+.app-shell.theme-cars-adventure .theme-scenery-art { pointer-events:none; }
+
+.app-shell.theme-astronaut {
+  --page:#eaf1f7; --surface:#fbfdff; --surface-soft:#f0f5fa; --text:#344b61; --muted:#6e859a;
+  --line:#d1dfeb; --accent:#3f6f9d; --accent-contrast:#fff; --highlight:#e28b5f;
+  --soft-accent:#dce9f5; --danger:#ad514b; --focus-ring:#4a83b5; --theme-edge-color:#7199bb;
+}
+.app-shell.theme-astronaut .theme-atmosphere { background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.95) 0 2px,transparent 3px),radial-gradient(ellipse at 85% 10%,rgba(116,158,199,.2),transparent 30%),linear-gradient(145deg,#edf4fa,#dce9f4 58%,#f5f4ef) !important; }
+.app-shell.theme-astronaut .welcome-card { background:linear-gradient(120deg,#274664,#477fa9 58%,#d27d5a) !important; border:1px solid #7199bb; color:#fff !important; }
+.app-shell.theme-astronaut .welcome-card h2,.app-shell.theme-astronaut .welcome-card p,.app-shell.theme-astronaut .welcome-card .eyebrow,.app-shell.theme-astronaut .welcome-date,.app-shell.theme-astronaut .welcome-time { color:#fff !important; }
+.app-shell.theme-astronaut .panel,.app-shell.theme-astronaut .stat-card,.app-shell.theme-astronaut .task-card,.app-shell.theme-astronaut .habit-card,.app-shell.theme-astronaut .goal-card,.app-shell.theme-astronaut .note-card {
+  background:linear-gradient(145deg,#fbfdff,#f0f5fa) !important; border-color:#d1dfeb !important; color:#344b61 !important;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,#3f6f9d 6%,transparent),0 5px 16px rgba(38,45,55,.055);
+}
+.app-shell.theme-astronaut .panel { border-top:2px solid #3f6f9d !important; }
+.app-shell.theme-astronaut .panel-heading { border-bottom-color:#d1dfeb !important; }
+.app-shell.theme-astronaut .panel-kicker,.app-shell.theme-astronaut .page-heading .eyebrow,.app-shell.theme-astronaut .panel-heading::before { color:#3f6f9d !important; }
+.app-shell.theme-astronaut .field input,.app-shell.theme-astronaut .field select,.app-shell.theme-astronaut .field textarea { background:#fbfdff !important; border-color:#d1dfeb !important; color:#344b61 !important; }
+.app-shell.theme-astronaut .button-primary,.app-shell.theme-astronaut .finance-submit { background:linear-gradient(130deg,#3f6f9d,#e28b5f) !important; border-color:#3f6f9d !important; color:#fff !important; }
+.app-shell.theme-astronaut .button-secondary { background:#dce9f5 !important; border-color:#d1dfeb !important; color:#3f6f9d !important; }
+.app-shell.theme-astronaut .nav-item.active,.app-shell.theme-astronaut .mobile-app-bottom-nav > button.active { background:#dce9f5 !important; color:#3f6f9d !important; }
+.app-shell.theme-astronaut .mobile-page-header,.app-shell.theme-astronaut .mobile-app-bottom-nav,.app-shell.theme-astronaut .finance-mobile-bottom-nav,.app-shell.theme-astronaut .topbar { background:color-mix(in srgb,#fbfdff 95%,transparent) !important; border-color:#d1dfeb !important; }
+.app-shell.theme-astronaut .theme-card { background:#fbfdff !important; border-color:#d1dfeb !important; }
+.app-shell.theme-astronaut .theme-card.selected { outline-color:#e28b5f !important; }
+.app-shell.theme-astronaut .theme-selected { color:#3f6f9d !important; }
+.app-shell.theme-astronaut .theme-motif .motif-astronaut,.app-shell.theme-astronaut .panel-title-motif,.app-shell.theme-astronaut .page-heading-motif { display:block; color:#4f83b2 !important; }
+.app-shell.theme-astronaut .theme-preview-astronaut { background:radial-gradient(circle at 50% 35%,#d9e9f7 0 15px,transparent 16px),linear-gradient(135deg,#223e5e,#5d90b6) !important; border:1px solid #7199bb !important; }
+.app-shell.theme-astronaut .theme-preview-astronaut::after { content:"🚀"; color:#fff !important; }
+.app-shell.theme-astronaut .scene-astronaut { display:block; fill:none; stroke:#3f6f9d; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
+.app-shell.theme-astronaut .theme-scenery-art { pointer-events:none; }
+
+.app-shell.theme-formula-one {
+  --page:#eceef0; --surface:#fcfcfd; --surface-soft:#f2f3f5; --text:#303740; --muted:#717981;
+  --line:#d5d9de; --accent:#c7373f; --accent-contrast:#fff; --highlight:#d7b45d;
+  --soft-accent:#f6e2e2; --danger:#ad514b; --focus-ring:#c7373f; --theme-edge-color:#c7373f;
+}
+.app-shell.theme-formula-one .theme-atmosphere { background:repeating-linear-gradient(135deg,transparent 0 42px,rgba(53,62,72,.035) 43px 45px),radial-gradient(ellipse at 90% 10%,rgba(213,180,93,.18),transparent 30%),linear-gradient(145deg,#f2f3f4,#e4e7eb 58%,#f5f1ec) !important; }
+.app-shell.theme-formula-one .welcome-card { background:linear-gradient(118deg,#20262d,#3e454e 56%,#b62d38) !important; border:1px solid #c7373f; color:#fff !important; }
+.app-shell.theme-formula-one .welcome-card h2,.app-shell.theme-formula-one .welcome-card p,.app-shell.theme-formula-one .welcome-card .eyebrow,.app-shell.theme-formula-one .welcome-date,.app-shell.theme-formula-one .welcome-time { color:#fff !important; }
+.app-shell.theme-formula-one .panel,.app-shell.theme-formula-one .stat-card,.app-shell.theme-formula-one .task-card,.app-shell.theme-formula-one .habit-card,.app-shell.theme-formula-one .goal-card,.app-shell.theme-formula-one .note-card {
+  background:linear-gradient(145deg,#fcfcfd,#f2f3f5) !important; border-color:#d5d9de !important; color:#303740 !important;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,#c7373f 6%,transparent),0 5px 16px rgba(38,45,55,.055);
+}
+.app-shell.theme-formula-one .panel { border-top:2px solid #c7373f !important; }
+.app-shell.theme-formula-one .panel-heading { border-bottom-color:#d5d9de !important; }
+.app-shell.theme-formula-one .panel-kicker,.app-shell.theme-formula-one .page-heading .eyebrow,.app-shell.theme-formula-one .panel-heading::before { color:#c7373f !important; }
+.app-shell.theme-formula-one .field input,.app-shell.theme-formula-one .field select,.app-shell.theme-formula-one .field textarea { background:#fcfcfd !important; border-color:#d5d9de !important; color:#303740 !important; }
+.app-shell.theme-formula-one .button-primary,.app-shell.theme-formula-one .finance-submit { background:linear-gradient(130deg,#c7373f,#d7b45d) !important; border-color:#c7373f !important; color:#fff !important; }
+.app-shell.theme-formula-one .button-secondary { background:#f6e2e2 !important; border-color:#d5d9de !important; color:#c7373f !important; }
+.app-shell.theme-formula-one .nav-item.active,.app-shell.theme-formula-one .mobile-app-bottom-nav > button.active { background:#f6e2e2 !important; color:#c7373f !important; }
+.app-shell.theme-formula-one .mobile-page-header,.app-shell.theme-formula-one .mobile-app-bottom-nav,.app-shell.theme-formula-one .finance-mobile-bottom-nav,.app-shell.theme-formula-one .topbar { background:color-mix(in srgb,#fcfcfd 95%,transparent) !important; border-color:#d5d9de !important; }
+.app-shell.theme-formula-one .theme-card { background:#fcfcfd !important; border-color:#d5d9de !important; }
+.app-shell.theme-formula-one .theme-card.selected { outline-color:#d7b45d !important; }
+.app-shell.theme-formula-one .theme-selected { color:#c7373f !important; }
+.app-shell.theme-formula-one .theme-motif .motif-formula-one,.app-shell.theme-formula-one .panel-title-motif,.app-shell.theme-formula-one .page-heading-motif { display:block; color:#bd333d !important; }
+.app-shell.theme-formula-one .theme-preview-formula-one { background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(255,255,255,.1) 11px 12px),linear-gradient(135deg,#252b32,#c7373f 74%,#d7b45d) !important; border:1px solid #c7373f !important; }
+.app-shell.theme-formula-one .theme-preview-formula-one::after { content:"🏁"; color:#fff !important; }
+.app-shell.theme-formula-one .scene-formula-one { display:block; fill:none; stroke:#c7373f; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
+.app-shell.theme-formula-one .theme-scenery-art { pointer-events:none; }
+
+/* Dinosaur illustration details. */
+.theme-dinosaur-world .dino-volcano { fill:rgba(190,112,68,.13); stroke:#ad7655; }
+.theme-dinosaur-world .dino-lava { fill:#d88a4e; stroke:#c27443; }
+.theme-dinosaur-world .dino-hill { fill:rgba(143,174,101,.13); stroke:#92a96d; }
+.theme-dinosaur-world .dino-trex { fill:rgba(133,166,83,.2); stroke:#648347; stroke-width:2.3; }
+.theme-dinosaur-world .dino-stegosaurus { fill:rgba(206,163,97,.18); stroke:#9a8550; }
+.theme-dinosaur-world .dino-eye { fill:#3b4d34; stroke:#fff8df; }
+.theme-dinosaur-world .dino-mouth { stroke:#4f653e; }
+.theme-dinosaur-world .dino-teeth { fill:#fffbe9; stroke:#4f653e; }
+.theme-dinosaur-world .dino-fern,.theme-dinosaur-world .dino-footprints { fill:none; stroke:#78965a; stroke-width:3; }
+.theme-dinosaur-world .dino-fossil { fill:none; stroke:#c58d55; stroke-width:4; }
+.theme-dinosaur-world .dino-egg { fill:#f4e5c7; stroke:#b49a6b; }
+.theme-dinosaur-world .dino-egg-crack { stroke:#b49a6b; }
+/* Princess illustration details. */
+.theme-princess-kingdom .princess-castle { fill:rgba(255,250,255,.18); stroke:#a985b3; stroke-width:2.2; }
+.theme-princess-kingdom .princess-tower { fill:rgba(214,172,120,.16); stroke:#c29a72; }
+.theme-princess-kingdom .princess-main-arch { fill:rgba(194,139,183,.1); stroke:#a985b3; }
+.theme-princess-kingdom .princess-window { fill:rgba(255,245,255,.24); stroke:#c19bc6; }
+.theme-princess-kingdom .princess-flags { fill:#d99bb7; stroke:#a985b3; }
+.theme-princess-kingdom .princess-garland,.theme-princess-kingdom .princess-rose-vine { stroke:#b58c9c; }
+.theme-princess-kingdom .princess-star { fill:#f1cd80; stroke:#d7ae6d; }
+.theme-princess-kingdom .princess-gem { fill:#f7d58d; stroke:#bd8b63; }
+/* Cars are friendly original animated racers; F1 remains a more technical motorsport theme. */
+.theme-cars-adventure .cars-track-outer { stroke:#7d7775; stroke-width:12; opacity:.18; }
+.theme-cars-adventure .cars-track-inner { stroke:#fffaf0; stroke-width:2; stroke-dasharray:13 10; }
+.theme-cars-adventure .cars-checkers { fill:#fff; stroke:#4b4542; stroke-width:1; }
+.theme-cars-adventure .cars-hero { fill:#dc5544; stroke:#9e332d; stroke-width:2.2; }
+.theme-cars-adventure .cars-side-blue { fill:#4f9dc2; stroke:#2e6e95; stroke-width:2; }
+.theme-cars-adventure .cars-window { fill:#b7dce8; stroke:#5b7f93; }
+.theme-cars-adventure .cars-wheel { fill:#32343a; stroke:#17191d; stroke-width:2; }
+.theme-cars-adventure .cars-rim { fill:#e4c16d; stroke:#fff0c0; }
+.theme-cars-adventure .cars-face { stroke:#fff8e8; stroke-width:3; }
+.theme-cars-adventure .cars-eye { fill:#fff; stroke:#39404a; }
+.theme-cars-adventure .cars-road-mark,.theme-cars-adventure .cars-speed-lines { stroke:#d29a58; stroke-width:2.5; stroke-dasharray:10 10; }
+.theme-cars-adventure .cars-red { animation:cars-cruise 7s ease-in-out infinite; }
+@keyframes cars-cruise { 0%,100% { transform:translate(42px,300px) translateY(0); } 50% { transform:translate(42px,300px) translateY(-5px); } }
+/* Astronaut scene. */
+.theme-astronaut .astro-orbit { stroke:#7c9fbe; stroke-dasharray:6 7; opacity:.55; }
+.theme-astronaut .astro-planet-one { fill:#d7b18d; stroke:#a8795d; }
+.theme-astronaut .astro-planet-two { fill:#8fc2c2; stroke:#548f9e; }
+.theme-astronaut .astro-crater { stroke:#588b91; }
+.theme-astronaut .astro-helmet { fill:rgba(255,255,255,.72); stroke:#567fa2; stroke-width:3; }
+.theme-astronaut .astro-visor { fill:#477baf; stroke:#315d85; }
+.theme-astronaut .astro-suit { fill:#fffdf8; stroke:#6f91ac; stroke-width:2.5; }
+.theme-astronaut .astro-panel { fill:#e6b17d; stroke:#a76e4d; }
+.theme-astronaut .astro-panel-line,.theme-astronaut .astro-boot { stroke:#547a9b; }
+.theme-astronaut .astro-eye { fill:#fff; stroke:#274664; }
+.theme-astronaut .astro-rocket { fill:#f5f6f2; stroke:#bd7358; stroke-width:2.5; }
+.theme-astronaut .astro-rocket-window { fill:#84c5d8; stroke:#477baf; }
+.theme-astronaut .astro-rocket-fin { fill:#e78b64; stroke:#bd7358; }
+.theme-astronaut .astro-star { fill:#e9b86d; stroke:#d29b54; }
+.theme-astronaut .astro-satellite { stroke:#7d97ad; }
+/* Formula One track and open-wheel car details. */
+.theme-formula-one .f1-track-outer { stroke:#747b83; stroke-width:15; opacity:.22; }
+.theme-formula-one .f1-track-inner { stroke:#fff; stroke-width:3; opacity:.9; }
+.theme-formula-one .f1-track-center { stroke:#c7373f; stroke-width:1.6; stroke-dasharray:6 9; }
+.theme-formula-one .f1-curb { stroke:#c7373f; stroke-width:6; stroke-dasharray:8 7; }
+.theme-formula-one .f1-car { fill:#ce343f; stroke:#7d202a; stroke-width:2.2; }
+.theme-formula-one .f1-cockpit { fill:#303a48; stroke:#1e242b; }
+.theme-formula-one .f1-wing { stroke:#343b43; stroke-width:5; }
+.theme-formula-one .f1-tyre { fill:#25292e; stroke:#171a1e; stroke-width:2; }
+.theme-formula-one .f1-flag { fill:#fff; stroke:#303740; stroke-width:1; }
+.theme-formula-one .f1-speed { stroke:#b7a16b; stroke-width:2.8; stroke-dasharray:12 8; }
+.theme-formula-one .f1-trophy-star { fill:rgba(215,180,93,.16); stroke:#b99a51; stroke-width:3; }
+.theme-formula-one .f1-trophy-star-lines { stroke:#b99a51; stroke-width:2.2; }
+@media (max-width:760px) {
+ .mobile-designed-screen.theme-dinosaur-world .scene-dinosaur-world,
+ .mobile-designed-screen.theme-princess-kingdom .scene-princess-kingdom,
+ .mobile-designed-screen.theme-cars-adventure .scene-cars-adventure,
+ .mobile-designed-screen.theme-astronaut .scene-astronaut,
+ .mobile-designed-screen.theme-formula-one .scene-formula-one { display:block; }
+ .mobile-designed-screen.theme-dinosaur-world .welcome-card,
+ .mobile-designed-screen.theme-princess-kingdom .welcome-card,
+ .mobile-designed-screen.theme-cars-adventure .welcome-card,
+ .mobile-designed-screen.theme-astronaut .welcome-card,
+ .mobile-designed-screen.theme-formula-one .welcome-card { min-height:164px; }
+}
+@media (prefers-reduced-motion:reduce) { .theme-cars-adventure .cars-red { animation:none !important; } }
