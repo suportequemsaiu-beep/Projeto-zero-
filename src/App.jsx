@@ -42,6 +42,23 @@ const THEMES = [
   { id: 'formula-one', name: 'Fórmula 1', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] }
 ];
 
+
+const COLORING_CATEGORIES = ['Todos', 'Animais', 'Fantasia', 'Veículos', 'Espaço', 'Natureza'];
+const COLORING_PAGES = [
+  { id: 'dino-friends', name: 'Amigos dinossauros', category: 'Animais', src: '/coloring-pages/dino-friends.svg' },
+  { id: 'kitty-and-yarn', name: 'Gatinho e novelo', category: 'Animais', src: '/coloring-pages/kitty-and-yarn.svg' },
+  { id: 'butterfly-garden', name: 'Borboleta no jardim', category: 'Animais', src: '/coloring-pages/butterfly-garden.svg' },
+  { id: 'sea-friends', name: 'Amigos do oceano', category: 'Animais', src: '/coloring-pages/sea-friends.svg' },
+  { id: 'unicorn-clouds', name: 'Unicórnio e nuvens', category: 'Fantasia', src: '/coloring-pages/unicorn-clouds.svg' },
+  { id: 'princess-castle', name: 'Castelo encantado', category: 'Fantasia', src: '/coloring-pages/princess-castle.svg' },
+  { id: 'friendly-dragon', name: 'Dragão amigável', category: 'Fantasia', src: '/coloring-pages/friendly-dragon.svg' },
+  { id: 'cute-car', name: 'Carrinho sorridente', category: 'Veículos', src: '/coloring-pages/cute-car.svg' },
+  { id: 'rocket-journey', name: 'Viagem de foguete', category: 'Espaço', src: '/coloring-pages/rocket-journey.svg' },
+  { id: 'solar-system', name: 'Nosso sistema solar', category: 'Espaço', src: '/coloring-pages/solar-system.svg' },
+  { id: 'flower-garden', name: 'Jardim de flores', category: 'Natureza', src: '/coloring-pages/flower-garden.svg' },
+  { id: 'balloon-day', name: 'Dia de balões', category: 'Fantasia', src: '/coloring-pages/balloon-day.svg' }
+];
+
 const INITIAL_DATA = {
   theme: 'luxury',
   tasks: [],
@@ -616,6 +633,9 @@ function exportNotebookPdf(title, pages) {
     const date = page.date || page.createdAt?.slice(0, 10) || '';
     const pageImages = Array.isArray(page.images) ? page.images : [];
     const objectLayout = page.imageLayout === 'objects';
+    const coloringBackground = page.coloringPage?.src
+      ? '<img class="print-coloring-background" src="' + escapePrintHtml(new URL(page.coloringPage.src, window.location.href).href) + '" alt="' + escapePrintHtml('Desenho para colorir: ' + (page.coloringPage.name || 'Desenho')) + '"/>'
+      : '';
     const imageItems = pageImages.map((image) =>
       '<figure class="print-image"><img src="' + escapePrintHtml(image.dataUrl) + '" alt="' + escapePrintHtml(image.name || 'Imagem') + '"/><figcaption>' + escapePrintHtml(image.name || '') + '</figcaption></figure>'
     ).join('');
@@ -630,8 +650,8 @@ function exportNotebookPdf(title, pages) {
     }).join('') : '';
     const body = escapePrintHtml(page.body || '').replace(/\n/g, '<br>');
     const drawing = printableStrokeSvg(page.strokes || [], 'page-' + index, objectLayout ? 'print-composition-drawing' : 'print-drawing');
-    const objectCanvas = objectLayout && (positionedImages || drawing)
-      ? '<div class="print-object-canvas">' + positionedImages + drawing + '</div>'
+    const objectCanvas = objectLayout && (positionedImages || drawing || coloringBackground)
+      ? '<div class="print-object-canvas">' + coloringBackground + positionedImages + drawing + '</div>'
       : '';
     const images = objectLayout ? objectCanvas : imageGrid + drawing;
     return '<section class="print-sheet paper-' + paper + '">' +
@@ -656,7 +676,7 @@ function exportNotebookPdf(title, pages) {
   printWindow.document.close();
 }
 
-function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange, images = [], onImagesChange }) {
+function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange, images = [], onImagesChange, coloringPage = null, onColoringPageChange }) {
   const [tool, setTool] = useState('pen');
   const [inkColor, setInkColor] = useState('#26364a');
   const [strokeWidth, setStrokeWidth] = useState(3);
@@ -669,6 +689,8 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange, im
   const [selectedImageId, setSelectedImageId] = useState(null);
   const [processingImages, setProcessingImages] = useState(false);
   const [liveImageLayout, setLiveImageLayout] = useState(null);
+  const [showColoringGallery, setShowColoringGallery] = useState(false);
+  const [coloringCategory, setColoringCategory] = useState('Todos');
   const imageGestureRef = useRef(null);
   const selectedImage = storedImages.find((image) => image.id === selectedImageId);
   const maskPrefix = 'drawing-mask-' + generatedId;
@@ -884,6 +906,11 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange, im
             <option value="blank">Em branco</option>
           </select>
         </label>
+        {onColoringPageChange && (
+          <button type="button" className={showColoringGallery ? 'selected' : ''} onClick={() => setShowColoringGallery((open) => !open)}>
+            ✎ Desenhos para colorir
+          </button>
+        )}
         {onImagesChange && (
           <>
             <label className="drawing-image-add">
@@ -907,7 +934,39 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange, im
           <button type="button" onClick={clear} disabled={!storedStrokes.length} aria-label="Apagar todos os traços">Limpar</button>
         </div>
       </div>
+      {showColoringGallery && onColoringPageChange && (
+        <section className="coloring-gallery" aria-label="Biblioteca de desenhos para colorir">
+          <div className="coloring-gallery-heading">
+            <div><strong>Escolha um desenho</strong><small>Toque em uma ilustração para colocar na página e colorir com o dedo ou a caneta.</small></div>
+            <button type="button" className="coloring-gallery-close" onClick={() => setShowColoringGallery(false)} aria-label="Fechar galeria">×</button>
+          </div>
+          <div className="coloring-category-list" aria-label="Categorias de desenhos">
+            {COLORING_CATEGORIES.map((category) => (
+              <button type="button" key={category} className={coloringCategory === category ? 'active' : ''} onClick={() => setColoringCategory(category)}>{category}</button>
+            ))}
+          </div>
+          <div className="coloring-page-grid">
+            {COLORING_PAGES.filter((page) => coloringCategory === 'Todos' || page.category === coloringCategory).map((page) => (
+              <button type="button" className="coloring-page-option" key={page.id} onClick={() => {
+                onColoringPageChange({ id: page.id, name: page.name, src: page.src });
+                setShowColoringGallery(false);
+              }}>
+                <img src={page.src} alt="" loading="lazy" />
+                <span>{page.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {coloringPage && (
+        <div className="drawing-coloring-current">
+          <span>Desenho: <strong>{coloringPage.name || 'Página para colorir'}</strong></span>
+          <button type="button" onClick={() => setShowColoringGallery(true)}>Trocar</button>
+          <button type="button" onClick={() => onColoringPageChange?.(null)}>Remover</button>
+        </div>
+      )}
       <div className={'drawing-paper ' + 'paper-' + paper} onPointerMove={moveImageGesture} onPointerUp={finishImageGesture} onPointerCancel={finishImageGesture}>
+        {coloringPage?.src && <img className="drawing-coloring-background" src={coloringPage.src} alt={'Desenho para colorir: ' + (coloringPage.name || 'ilustração')} draggable="false" />}
         <svg
           className="drawing-surface"
           viewBox="0 0 1000 700"
@@ -999,11 +1058,11 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange, im
             </div>
           );
         })}
-        {!storedStrokes.length && !activeStroke && !storedImages.length && (
+        {!storedStrokes.length && !activeStroke && !storedImages.length && !coloringPage && (
           <span className="drawing-hint">{onImagesChange ? 'Desenhe, escreva à mão ou adicione imagens para criar uma colagem.' : 'Toque e arraste para escrever ou desenhar'}</span>
         )}
       </div>
-      <p className="drawing-save-hint">{onImagesChange ? 'Sua página é salva automaticamente. Arraste as imagens para mover, use a alça no canto para redimensionar e os botões para girar ou organizar as camadas.' : 'Os traços são salvos automaticamente neste aparelho.'}</p>
+      <p className="drawing-save-hint">{coloringPage ? 'Escolha uma cor e pinte o desenho com o dedo ou a caneta. Seus traços são salvos automaticamente neste aparelho.' : onImagesChange ? 'Sua página é salva automaticamente. Arraste as imagens para mover, use a alça no canto para redimensionar e os botões para girar ou organizar as camadas.' : 'Os traços são salvos automaticamente neste aparelho.'}</p>
     </div>
   );
 }
@@ -1228,6 +1287,7 @@ function App() {
         strokes: [],
         images: [],
         paper: 'lined',
+        coloringPage: null,
         imageLayout: 'objects',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -1249,6 +1309,7 @@ function App() {
       images: [],
       imageLayout: 'objects',
       paper: 'lined',
+      coloringPage: null,
       createdAt: new Date().toISOString()
     };
     const notebook = {
@@ -1272,6 +1333,7 @@ function App() {
       images: [],
       imageLayout: 'objects',
       paper: 'lined',
+      coloringPage: null,
       createdAt: new Date().toISOString()
     };
     updateList('notebooks', (items) => items.map((notebook) => notebook.id === notebookId
@@ -2298,6 +2360,8 @@ function App() {
                 onPaperChange={(paper) => updateDiaryEntry(diaryDate, { paper })}
                 images={diaryEntry?.images || []}
                 onImagesChange={(images) => updateDiaryEntry(diaryDate, { images, imageLayout: 'objects' })}
+                coloringPage={diaryEntry?.coloringPage || null}
+                onColoringPageChange={(coloringPage) => updateDiaryEntry(diaryDate, { coloringPage, paper: coloringPage ? 'blank' : (diaryEntry?.paper || 'blank') })}
               />
             </Panel>
             <Panel title="Seus registros" description={diaryHistory.length ? diaryHistory.length + (diaryHistory.length === 1 ? ' dia registrado' : ' dias registrados') : 'Os dias que você preencher aparecerão aqui.'} className="journal-history-panel">
@@ -2371,6 +2435,8 @@ function App() {
                     onPaperChange={(paper) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { paper })}
                     images={selectedPage.images || []}
                     onImagesChange={(images) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { images, imageLayout: 'objects' })}
+                    coloringPage={selectedPage.coloringPage || null}
+                    onColoringPageChange={(coloringPage) => updateNotebookPage(selectedNotebook.id, selectedPage.id, { coloringPage, paper: coloringPage ? 'blank' : (selectedPage.paper || 'blank') })}
                   />
                 </div>
               </Panel>
