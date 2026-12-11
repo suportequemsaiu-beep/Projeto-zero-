@@ -10023,8 +10023,8 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-cars-adventure .theme-card.selected { outline-color:#e2a74e !important; }
 .app-shell.theme-cars-adventure .theme-selected { color:#bd4c3f !important; }
 .app-shell.theme-cars-adventure .theme-motif .motif-cars-adventure,.app-shell.theme-cars-adventure .panel-title-motif,.app-shell.theme-cars-adventure .page-heading-motif { display:block; color:#c05243 !important; }
-.app-shell.theme-cars-adventure .theme-preview-cars-adventure { background:repeating-linear-gradient(0deg,transparent 0 11px,rgba(255,255,255,.2) 12px 13px),linear-gradient(135deg,#d84f43,#efb357 55%,#4d91b5) !important; border:1px solid #d96a55 !important; }
-.app-shell.theme-cars-adventure .theme-preview-cars-adventure::after { content:"🚗"; color:#fffaf3 !important; }
+.app-shell.theme-cars-adventure .theme-preview-cars-adventure { background:url('https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/4501c1a5-c00f-4a91-b596-f41f7982e6ff/McQueen13.jpg') center 54% / cover no-repeat !important; border:1px solid #d96a55 !important; }
+.app-shell.theme-cars-adventure .theme-preview-cars-adventure::after { content:""; }
 .app-shell.theme-cars-adventure .scene-cars-adventure { display:block; fill:none; stroke:#bd4c3f; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
 .app-shell.theme-cars-adventure .theme-scenery-art { pointer-events:none; }
 
