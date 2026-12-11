@@ -36,7 +36,7 @@ const THEMES = [
   { id: 'vintage-stationery', name: 'Vintage Stationery', note: 'Cartas, selos, tinta e papel de correspondência', swatches: ['#f1e7d5', '#a4544c', '#33465b'] },
   { id: 'dinosaur-world', name: 'Mundo dos Dinossauros', note: 'Gigantes pré-históricos, fósseis e vulcões', swatches: ['#e8efcf', '#6f9453', '#c87f46'] },
   { id: 'princess-kingdom', name: 'Reino das Princesas', note: 'Castelos, coroas, estrelas e tons encantados', swatches: ['#f8e7f2', '#c28bb7', '#8c75b7'] },
-  { id: 'cars-adventure', name: 'Mundo dos Carros', note: 'Carrinhos com personalidade, pistas e bandeiras', swatches: ['#f7e4d9', '#dc5544', '#317ca8'] },
+  { id: 'cars-adventure', name: 'Mundo dos Carros', note: 'Relâmpago McQueen, pistas e bandeiras de corrida', swatches: ['#f7e4d9', '#dc5544', '#317ca8'] },
   { id: 'astronaut', name: 'Astronauta', note: 'Missões espaciais, foguetes e exploração', swatches: ['#e7f0f6', '#477baf', '#e17d52'] },
   { id: 'formula-one', name: 'Fórmula 1', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] }
 ];
