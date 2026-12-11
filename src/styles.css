@@ -9993,6 +9993,24 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-princess-kingdom .scene-princess-kingdom { display:block; fill:none; stroke:#946eaa; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
 .app-shell.theme-princess-kingdom .theme-scenery-art { pointer-events:none; }
 
+.app-shell.theme-princess-kingdom .welcome-card {
+  background:linear-gradient(90deg,rgba(73,35,85,.96) 0%,rgba(73,35,85,.82) 38%,rgba(73,35,85,.12) 79%),url('https://lumiere-a.akamaihd.net/v1/images/hb_disneyprincess_createyourworldcampaignportal_3497_v2_c34b141e.jpeg?region=0%2C0%2C2048%2C878&width=1536') center 50% / cover no-repeat !important;
+  border:1px solid #c28bb7; color:#fffaff !important;
+}
+.app-shell.theme-princess-kingdom .welcome-art { display:none !important; }
+.app-shell.theme-princess-kingdom .welcome-card h2,
+.app-shell.theme-princess-kingdom .welcome-card p,
+.app-shell.theme-princess-kingdom .welcome-card .eyebrow,
+.app-shell.theme-princess-kingdom .welcome-date,
+.app-shell.theme-princess-kingdom .welcome-time { color:#fffaff !important; }
+.app-shell.theme-princess-kingdom .theme-preview-princess-kingdom {
+  background:url('https://lumiere-a.akamaihd.net/v1/images/hb_disneyprincess_createyourworldcampaignportal_3497_v2_c34b141e.jpeg?region=0%2C0%2C2048%2C878&width=1536') center 48% / cover no-repeat !important;
+  border:1px solid #c28bb7 !important;
+}
+.app-shell.theme-princess-kingdom .theme-preview-princess-kingdom > span { display:none !important; }
+.app-shell.theme-princess-kingdom .theme-preview-princess-kingdom::after { content:""; }
+
+
 .app-shell.theme-cars-adventure {
   --page:#f6eee6; --surface:#fffdf8; --surface-soft:#fbf3eb; --text:#4c3d37; --muted:#8d756b;
   --line:#ead8ca; --accent:#bd4c3f; --accent-contrast:#fffaf3; --highlight:#e2a74e;
@@ -10068,6 +10086,24 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-astronaut .scene-astronaut { display:block; fill:none; stroke:#3f6f9d; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
 .app-shell.theme-astronaut .theme-scenery-art { pointer-events:none; }
 
+.app-shell.theme-astronaut .welcome-card {
+  background:linear-gradient(90deg,rgba(25,48,72,.96) 0%,rgba(35,71,105,.80) 40%,rgba(35,71,105,.08) 78%),url('https://lumiere-a.akamaihd.net/v1/images/b_toystory_characterbanner_buzz_desktop_gradient_v2_78f93ff8.jpeg?region=0%2C0%2C2048%2C684&width=1536') center 44% / cover no-repeat !important;
+  border:1px solid #7199bb; color:#fff !important;
+}
+.app-shell.theme-astronaut .welcome-art { display:none !important; }
+.app-shell.theme-astronaut .welcome-card h2,
+.app-shell.theme-astronaut .welcome-card p,
+.app-shell.theme-astronaut .welcome-card .eyebrow,
+.app-shell.theme-astronaut .welcome-date,
+.app-shell.theme-astronaut .welcome-time { color:#fff !important; }
+.app-shell.theme-astronaut .theme-preview-astronaut {
+  background:url('https://lumiere-a.akamaihd.net/v1/images/b_toystory_characterbanner_buzz_desktop_gradient_v2_78f93ff8.jpeg?region=0%2C0%2C2048%2C684&width=1536') center 42% / cover no-repeat !important;
+  border:1px solid #7199bb !important;
+}
+.app-shell.theme-astronaut .theme-preview-astronaut > span { display:none !important; }
+.app-shell.theme-astronaut .theme-preview-astronaut::after { content:""; }
+
+
 .app-shell.theme-formula-one {
   --page:#eceef0; --surface:#fcfcfd; --surface-soft:#f2f3f5; --text:#303740; --muted:#717981;
   --line:#d5d9de; --accent:#c7373f; --accent-contrast:#fff; --highlight:#d7b45d;
@@ -10119,6 +10155,12 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .theme-princess-kingdom .princess-garland,.theme-princess-kingdom .princess-rose-vine { stroke:#b58c9c; }
 .theme-princess-kingdom .princess-star { fill:#f1cd80; stroke:#d7ae6d; }
 .theme-princess-kingdom .princess-gem { fill:#f7d58d; stroke:#bd8b63; }
+
+.theme-princess-kingdom .scene-princess-kingdom { opacity:.96; }
+.theme-princess-kingdom .princess-character-panel { fill:#fff4fb; stroke:#a77eb5; stroke-width:6; }
+.theme-princess-kingdom .princess-official-cast { opacity:1; }
+.theme-princess-kingdom .princess-character-frame { fill:none; stroke:#f7d58d; stroke-width:4; }
+
 /* Cars are friendly original animated racers; F1 remains a more technical motorsport theme. */
 .theme-cars-adventure .cars-track-outer { stroke:#7d7775; stroke-width:12; opacity:.18; }
 .theme-cars-adventure .cars-track-inner { stroke:#fffaf0; stroke-width:2; stroke-dasharray:13 10; }
@@ -10149,6 +10191,14 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .theme-astronaut .astro-rocket-fin { fill:#e78b64; stroke:#bd7358; }
 .theme-astronaut .astro-star { fill:#e9b86d; stroke:#d29b54; }
 .theme-astronaut .astro-satellite { stroke:#7d97ad; }
+
+.theme-astronaut .scene-astronaut { opacity:.96; }
+.theme-astronaut .astro-astronaut { display:none; }
+.theme-astronaut .astro-buzz-frame { fill:#e9f3fb; stroke:#527da4; stroke-width:6; }
+.theme-astronaut .astro-official-buzz { opacity:1; filter:drop-shadow(0 7px 9px rgba(30,57,82,.2)); }
+.theme-astronaut .astro-sox-frame { fill:#263b51; stroke:#9bc2dc; stroke-width:6; }
+.theme-astronaut .astro-official-sox { opacity:1; }
+
 /* Formula One track and open-wheel car details. */
 .theme-formula-one .f1-track-outer { stroke:#747b83; stroke-width:15; opacity:.22; }
 .theme-formula-one .f1-track-inner { stroke:#fff; stroke-width:3; opacity:.9; }
