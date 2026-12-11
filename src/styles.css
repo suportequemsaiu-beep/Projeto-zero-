@@ -9999,7 +9999,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   --soft-accent:#f6e3d6; --danger:#ad514b; --focus-ring:#ca5948; --theme-edge-color:#d96a55;
 }
 .app-shell.theme-cars-adventure .theme-atmosphere { background:radial-gradient(circle at 15% 15%,rgba(242,193,104,.22),transparent 28%),radial-gradient(circle at 90% 76%,rgba(79,149,190,.16),transparent 32%),linear-gradient(145deg,#fbf1e8,#f2e2d5 58%,#f8eee1) !important; }
-.app-shell.theme-cars-adventure .welcome-card { background:linear-gradient(120deg,#a93634,#d65343 58%,#e7a64e) !important; border:1px solid #d96a55; color:#fffaf3 !important; }
+.app-shell.theme-cars-adventure .welcome-card { background:linear-gradient(90deg,rgba(105,35,31,.96) 0%,rgba(117,40,35,.82) 37%,rgba(117,40,35,.08) 78%),url('https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/4501c1a5-c00f-4a91-b596-f41f7982e6ff/McQueen13.jpg') center 57% / cover no-repeat !important; border:1px solid #d96a55; color:#fffaf3 !important; }
+.app-shell.theme-cars-adventure .welcome-art { display:none !important; }
+.app-shell.theme-cars-adventure .theme-preview-cars-adventure { background:url('https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/4501c1a5-c00f-4a91-b596-f41f7982e6ff/McQueen13.jpg') center 54% / cover no-repeat !important; border:1px solid #d96a55 !important; }
+.app-shell.theme-cars-adventure .theme-preview-cars-adventure > span { display:none !important; }
+.app-shell.theme-cars-adventure .theme-preview-cars-adventure::after { content:""; }
+.app-shell.theme-cars-adventure .scene-cars-adventure .cars-hero,
+.app-shell.theme-cars-adventure .scene-cars-adventure .cars-side-blue { display:none; }
 .app-shell.theme-cars-adventure .welcome-card h2,.app-shell.theme-cars-adventure .welcome-card p,.app-shell.theme-cars-adventure .welcome-card .eyebrow,.app-shell.theme-cars-adventure .welcome-date,.app-shell.theme-cars-adventure .welcome-time { color:#fffaf3 !important; }
 .app-shell.theme-cars-adventure .panel,.app-shell.theme-cars-adventure .stat-card,.app-shell.theme-cars-adventure .task-card,.app-shell.theme-cars-adventure .habit-card,.app-shell.theme-cars-adventure .goal-card,.app-shell.theme-cars-adventure .note-card {
   background:linear-gradient(145deg,#fffdf8,#fbf3eb) !important; border-color:#ead8ca !important; color:#4c3d37 !important;
