@@ -2840,24 +2840,20 @@ function App() {
               <path className="princess-rose-vine" d="M0 610Q45 565 20 520T58 445M390 610Q345 565 370 520T332 445"/><circle className="princess-gem" cx="195" cy="126" r="13"/>
             </g>
             <g className="scene-cars-adventure">
-              <path className="cars-track-outer" d="M-35 160C95 35 296 72 412 208M-35 680C88 818 310 780 412 640"/>
-              <path className="cars-track-inner" d="M-35 180C100 65 280 100 395 225M-35 660C105 790 286 756 395 625"/>
-              <path className="cars-checkers" d="M18 106H88V158H18ZM18 106H35V123H18ZM52 106H69V123H52ZM35 123H52V140H35ZM69 123H86V140H69ZM18 140H35V157H18ZM52 140H69V157H52"/>
-              <g className="cars-hero cars-red" transform="translate(42 300)">
-                <path d="M0 84L12 55L43 43L62 18H137L159 46L191 57L203 87V109H0Z"/>
-                <path d="M49 44L66 25H130L148 47Z" className="cars-window"/>
-                <circle cx="44" cy="106" r="21" className="cars-wheel"/><circle cx="160" cy="106" r="21" className="cars-wheel"/>
-                <circle cx="44" cy="106" r="8" className="cars-rim"/><circle cx="160" cy="106" r="8" className="cars-rim"/>
-                <path d="M105 54L111 59L117 54M94 77Q111 89 129 77" className="cars-face"/>
-                <circle cx="101" cy="52" r="3" className="cars-eye"/><circle cx="121" cy="52" r="3" className="cars-eye"/>
-              </g>
-              <g className="cars-side-blue" transform="translate(244 520)">
-                <path d="M0 49L12 27L38 18L52 0H103L119 22L142 31L148 54V69H0Z"/>
-                <path d="M43 19L56 6H97L111 21Z" className="cars-window"/>
-                <circle cx="34" cy="66" r="14" className="cars-wheel"/><circle cx="114" cy="66" r="14" className="cars-wheel"/>
-                <path d="M72 34L76 39L80 34M64 45Q76 52 88 45" className="cars-face"/>
-              </g>
-              <path className="cars-road-mark" d="M0 455H390M0 465H390"/><path className="cars-speed-lines" d="M6 250H66M0 266H48M330 355H390M344 371H390M25 730H92M307 760H380"/>
+              <circle className="cars-sun" cx="314" cy="172" r="54"/>
+              <path className="cars-mesa-back" d="M-18 360L26 304L62 322L112 248L151 282L194 218L242 279L278 242L325 300L364 266L410 329V520H-18Z"/>
+              <path className="cars-mesa-front" d="M-20 430L30 378L68 394L120 330L168 376L214 298L264 367L304 334L352 390L412 350V620H-20Z"/>
+              <path className="cars-town-roof" d="M-10 505L32 478L73 505L73 566H-10ZM270 488L312 455L354 488V562H270Z"/>
+              <path className="cars-route-sign" d="M24 208H96L108 228L96 286H24L12 228Z"/>
+              <text className="cars-route-text" x="60" y="242" textAnchor="middle">ROUTE</text>
+              <text className="cars-route-number" x="60" y="271" textAnchor="middle">66</text>
+              <path className="cars-track-outer" d="M-35 645C70 530 298 530 425 650"/>
+              <path className="cars-track-inner" d="M-35 645C70 548 298 548 425 650"/>
+              <path className="cars-checker-flag" d="M280 190V112H354V190M280 112H298V130H280M316 112H334V130H316M298 130H316V148H298M334 130H352V148H334M280 148H298V166H280M316 148H334V166H316"/>
+              <image className="cars-official-mcqueen" href="https://lumiere-a.akamaihd.net/v1/images/lightningmcqueen_characterbio_2bd07a1c_78f6b425.jpeg?region=0%2C0%2C600%2C600" x="10" y="340" width="250" height="250" preserveAspectRatio="xMidYMid meet"/>
+              <image className="cars-official-mater" href="https://lumiere-a.akamaihd.net/v1/images/mater_characterimage_b6ea14ea.jpeg?region=0%2C0%2C600%2C600" x="210" y="500" width="170" height="170" preserveAspectRatio="xMidYMid meet"/>
+              <path className="cars-road-mark" d="M0 710H390M0 720H390"/>
+              <path className="cars-speed-lines" d="M6 250H66M0 266H48M330 355H390M344 371H390M25 760H92M307 780H380"/>
             </g>
             <g className="scene-astronaut">
               <path className="astro-orbit" d="M-20 410C25 200 348 190 410 420S50 690 -20 410Z"/>
