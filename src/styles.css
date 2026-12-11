@@ -9998,7 +9998,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   --line:#ead8ca; --accent:#bd4c3f; --accent-contrast:#fffaf3; --highlight:#e2a74e;
   --soft-accent:#f6e3d6; --danger:#ad514b; --focus-ring:#ca5948; --theme-edge-color:#d96a55;
 }
-.app-shell.theme-cars-adventure .theme-atmosphere { background:radial-gradient(circle at 15% 15%,rgba(242,193,104,.22),transparent 28%),radial-gradient(circle at 90% 76%,rgba(79,149,190,.16),transparent 32%),linear-gradient(145deg,#fbf1e8,#f2e2d5 58%,#f8eee1) !important; }
+.app-shell.theme-cars-adventure .theme-atmosphere { background:radial-gradient(ellipse at 80% 14%,rgba(255,211,126,.7) 0 8%,transparent 8.5%),linear-gradient(180deg,#f6c88f 0%,#f8dfb7 39%,#e7a66e 64%,#c96e4f 100%) !important; }
 .app-shell.theme-cars-adventure .welcome-card { background:linear-gradient(90deg,rgba(105,35,31,.96) 0%,rgba(117,40,35,.82) 37%,rgba(117,40,35,.08) 78%),url('https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/4501c1a5-c00f-4a91-b596-f41f7982e6ff/McQueen13.jpg') center 57% / cover no-repeat !important; border:1px solid #d96a55; color:#fffaf3 !important; }
 .app-shell.theme-cars-adventure .welcome-art { display:none !important; }
 .app-shell.theme-cars-adventure .theme-preview-cars-adventure { background:url('https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/4501c1a5-c00f-4a91-b596-f41f7982e6ff/McQueen13.jpg') center 54% / cover no-repeat !important; border:1px solid #d96a55 !important; }
@@ -10025,7 +10025,18 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-cars-adventure .theme-motif .motif-cars-adventure,.app-shell.theme-cars-adventure .panel-title-motif,.app-shell.theme-cars-adventure .page-heading-motif { display:block; color:#c05243 !important; }
 .app-shell.theme-cars-adventure .theme-preview-cars-adventure { background:url('https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/4501c1a5-c00f-4a91-b596-f41f7982e6ff/McQueen13.jpg') center 54% / cover no-repeat !important; border:1px solid #d96a55 !important; }
 .app-shell.theme-cars-adventure .theme-preview-cars-adventure::after { content:""; }
-.app-shell.theme-cars-adventure .scene-cars-adventure { display:block; fill:none; stroke:#bd4c3f; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
+.app-shell.theme-cars-adventure .scene-cars-adventure { display:block; fill:none; stroke:#bd4c3f; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.92; }
+.app-shell.theme-cars-adventure .cars-sun { fill:#ffe3a1; stroke:none; opacity:.9; }
+.app-shell.theme-cars-adventure .cars-mesa-back { fill:#c87959; stroke:none; opacity:.82; }
+.app-shell.theme-cars-adventure .cars-mesa-front { fill:#a95043; stroke:none; opacity:.78; }
+.app-shell.theme-cars-adventure .cars-town-roof { fill:#f3d2a4; stroke:#a95a48; stroke-width:3; }
+.app-shell.theme-cars-adventure .cars-route-sign { fill:#fff4df; stroke:#bd4c3f; stroke-width:4; }
+.app-shell.theme-cars-adventure .cars-route-text,.app-shell.theme-cars-adventure .cars-route-number { fill:#bd4c3f; stroke:none; font-family:Arial,sans-serif; font-weight:900; }
+.app-shell.theme-cars-adventure .cars-route-text { font-size:10px; }
+.app-shell.theme-cars-adventure .cars-route-number { font-size:24px; }
+.app-shell.theme-cars-adventure .cars-checker-flag { fill:#fff; stroke:#4b4542; stroke-width:1; }
+.app-shell.theme-cars-adventure .cars-official-mcqueen,.app-shell.theme-cars-adventure .cars-official-mater { mix-blend-mode:multiply; filter:drop-shadow(0 8px 10px rgba(79,35,24,.22)); }
+.app-shell.theme-cars-adventure .cars-official-mater { opacity:.98; }
 .app-shell.theme-cars-adventure .theme-scenery-art { pointer-events:none; }
 
 .app-shell.theme-astronaut {
