@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="Carrinho sorridente"><g fill="#fff" stroke="#20252c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 450 L220 350 Q245 305 315 300 H650 Q705 300 745 350 L830 445 Q875 465 875 520 V560 H125 V505 Q125 465 150 450Z"/>
+<path d="M255 355 Q275 325 325 325 H435 V430 H200Z M465 325 H640 Q680 325 710 365 L765 430 H465Z M120 495 H880"/>
+<circle cx="245" cy="585" r="64"/><circle cx="755" cy="585" r="64"/><circle cx="245" cy="585" r="28"/><circle cx="755" cy="585" r="28"/>
+<path d="M405 470 Q500 510 595 470 M455 475 Q475 495 495 475 M505 475 Q525 495 545 475 M90 290 l55 0 M65 330 l70 0 M820 245 l70 -25 M835 280 l60 -5 M350 270 l22 -30 22 30 M580 270 l22 -30 22 30"/>
+</g></svg>

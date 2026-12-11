@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="Jardim de flores"><g fill="#fff" stroke="#20252c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+<path d="M500 390 Q450 470 470 625 M500 390 Q555 475 540 625 M485 500 Q400 455 365 490 Q415 555 485 535 M525 535 Q610 475 655 505 Q610 565 525 565"/>
+<circle cx="500" cy="280" r="62"/><ellipse cx="500" cy="175" rx="40" ry="68"/><ellipse cx="574" cy="205" rx="40" ry="68" transform="rotate(45 574 205)"/><ellipse cx="605" cy="280" rx="40" ry="68" transform="rotate(90 605 280)"/><ellipse cx="574" cy="354" rx="40" ry="68" transform="rotate(135 574 354)"/><ellipse cx="500" cy="385" rx="40" ry="68"/><ellipse cx="426" cy="354" rx="40" ry="68" transform="rotate(45 426 354)"/><ellipse cx="395" cy="280" rx="40" ry="68" transform="rotate(90 395 280)"/><ellipse cx="426" cy="205" rx="40" ry="68" transform="rotate(135 426 205)"/>
+<circle cx="500" cy="280" r="38"/><circle cx="488" cy="270" r="7"/><circle cx="512" cy="270" r="7"/><path d="M480 295 Q500 315 520 295 M250 625 Q260 555 290 540 M280 575 Q240 550 220 520 M740 625 Q730 555 700 540 M710 575 Q750 550 770 520 M160 625 H840"/>
+<ellipse cx="775" cy="330" rx="50" ry="32"/><path d="M725 330 Q775 280 825 330 Q775 380 725 330Z M775 295 Q740 265 725 290 M785 295 Q820 265 835 290"/>
+</g></svg>
