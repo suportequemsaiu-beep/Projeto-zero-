@@ -2462,6 +2462,9 @@ function App() {
   const themeScenery = useMemo(() => (
     <svg className="theme-scenery-art" viewBox="0 0 390 844" preserveAspectRatio="none" focusable="false">
             <defs>
+              <clipPath id="princess-character-clip"><rect x="14" y="455" width="362" height="156" rx="15"/></clipPath>
+              <clipPath id="astro-buzz-clip"><rect x="16" y="332" width="358" height="120" rx="15"/></clipPath>
+              <clipPath id="astro-sox-clip"><rect x="239" y="651" width="136" height="76" rx="13"/></clipPath>
               <symbol id="scene-leaf" viewBox="-35 -50 70 90">
                 <path d="M0 0C-19-10-31-28-30-47C-10-42 1-24 0 0Z"/>
                 <path d="M0 0C18-12 31-29 30-47C10-42-1-24 0 0Z"/>
@@ -2838,6 +2841,11 @@ function App() {
               <path className="princess-garland" d="M0 80Q45 120 90 80T180 80T270 80T390 80"/>
               <path className="princess-star" d="M105 175L111 191L128 197L111 203L105 220L99 203L82 197L99 191Z M292 430L297 443L311 448L297 453L292 467L287 453L273 448L287 443Z"/>
               <path className="princess-rose-vine" d="M0 610Q45 565 20 520T58 445M390 610Q345 565 370 520T332 445"/><circle className="princess-gem" cx="195" cy="126" r="13"/>
+              <g className="princess-character-stage">
+                <rect className="princess-character-panel" x="8" y="449" width="374" height="168" rx="19"/>
+                <image className="princess-official-cast" href="https://lumiere-a.akamaihd.net/v1/images/hb_disneyprincess_createyourworldcampaignportal_3497_v2_c34b141e.jpeg?region=0%2C0%2C2048%2C878&width=1536" x="14" y="455" width="362" height="156" preserveAspectRatio="xMidYMid slice" clipPath="url(#princess-character-clip)"/>
+                <rect className="princess-character-frame" x="8" y="449" width="374" height="168" rx="19"/>
+              </g>
             </g>
             <g className="scene-cars-adventure">
               <circle className="cars-sun" cx="314" cy="172" r="54"/>
@@ -2873,6 +2881,12 @@ function App() {
               </g>
               <path className="astro-star" d="M32 105L39 123L57 130L39 137L32 155L25 137L7 130L25 123Z M325 700L332 718L350 725L332 732L325 750L318 732L300 725L318 718Z"/>
               <path className="astro-satellite" d="M45 300L60 315L45 330L30 315Z M60 315L85 290M60 315L85 340M25 292L8 276L-7 291L10 307M65 346L82 362L97 347L80 331"/>
+              <g className="astro-official-stage">
+                <rect className="astro-buzz-frame" x="10" y="326" width="370" height="132" rx="19"/>
+                <image className="astro-official-buzz" href="https://lumiere-a.akamaihd.net/v1/images/b_toystory_characterbanner_buzz_desktop_gradient_v2_78f93ff8.jpeg?region=0%2C0%2C2048%2C684&width=1536" x="16" y="332" width="358" height="120" preserveAspectRatio="xMidYMid slice" clipPath="url(#astro-buzz-clip)"/>
+                <rect className="astro-sox-frame" x="232" y="644" width="150" height="90" rx="17"/>
+                <image className="astro-official-sox" href="https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/1670461631952-F4HM2QOQJNZ688210LYV/b301_130_cs.sel16.1575.jpg" x="239" y="651" width="136" height="76" preserveAspectRatio="xMidYMid slice" clipPath="url(#astro-sox-clip)"/>
+              </g>
             </g>
             <g className="scene-formula-one">
               <path className="f1-track-outer" d="M-35 110C90 5 400 90 385 260S-20 390 5 555S350 850 425 700"/>
