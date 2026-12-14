@@ -10310,3 +10310,87 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .kids-experience .kids-quick-action { transition:none; }
   .kids-experience .kids-quick-action:hover { transform:none; }
 }
+
+
+/* Parent area: local PIN gate, with an explicit limitation notice. */
+.kids-experience .parent-gate {
+  min-height: min(66vh, 680px);
+  display: grid;
+  place-items: center;
+  padding: 14px 0 28px;
+}
+.kids-experience .parent-gate-card {
+  width: min(100%, 490px);
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 32px rgba(35, 42, 52, .08);
+}
+.kids-experience .parent-gate-mark {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 16px;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--soft-accent);
+  color: var(--accent);
+  font-size: 23px;
+}
+.kids-experience .parent-gate-card h2 {
+  margin: 7px 0 9px;
+  color: var(--text);
+  font: 700 clamp(21px, 4vw, 27px) var(--font-display);
+}
+.kids-experience .parent-gate-card > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.kids-experience .parent-pin-form {
+  display: grid;
+  gap: 13px;
+  margin-top: 20px;
+}
+.kids-experience .parent-pin-field {
+  display: grid;
+  gap: 7px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.kids-experience .parent-pin-field input {
+  width: 100%;
+  min-height: 49px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 18px;
+  letter-spacing: .18em;
+}
+.kids-experience .parent-pin-field input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.kids-experience .parent-pin-message {
+  margin: 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.kids-experience .parent-pin-form .button { width: 100%; min-height: 48px; }
+.kids-experience .parent-gate-card .parent-gate-disclaimer {
+  margin: 17px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 1.55;
+}
+@media (max-width: 760px) {
+  .kids-experience .parent-gate { min-height: 55vh; padding: 8px 0 22px; }
+  .kids-experience .parent-gate-card { border-radius: 18px; }
+}
