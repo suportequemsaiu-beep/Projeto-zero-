@@ -120,6 +120,83 @@ function normalizeTheme(theme) {
   return THEMES.some((item) => item.id === candidate) ? candidate : 'dinosaur-world';
 }
 
+const PARENT_PIN_STORAGE_KEY = 'projeto-zero:responsible-pin:v1';
+const PARENT_PIN_ITERATIONS = 310000;
+
+function readParentPinRecord() {
+  try {
+    const record = JSON.parse(localStorage.getItem(PARENT_PIN_STORAGE_KEY) || 'null');
+    if (
+      record?.version === 1 &&
+      record?.algorithm === 'PBKDF2-SHA256' &&
+      typeof record.salt === 'string' &&
+      /^[a-f0-9]{32}$/i.test(record.salt) &&
+      typeof record.hash === 'string' &&
+      /^[a-f0-9]{64}$/i.test(record.hash) &&
+      Number.isInteger(record.iterations) &&
+      record.iterations >= 100000 &&
+      record.iterations <= 1000000
+    ) return record;
+  } catch (error) {
+    console.warn('Não foi possível ler a configuração do PIN dos responsáveis:', error);
+  }
+  return null;
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function hexToBytes(value) {
+  if (typeof value !== 'string' || value.length % 2 !== 0 || !/^[a-f0-9]+$/i.test(value)) {
+    throw new Error('Configuração do PIN inválida.');
+  }
+  return Uint8Array.from(value.match(/.{2}/g), (part) => parseInt(part, 16));
+}
+
+async function deriveParentPinHash(pin, salt, iterations = PARENT_PIN_ITERATIONS) {
+  if (!globalThis.crypto?.subtle || !globalThis.crypto?.getRandomValues || typeof TextEncoder === 'undefined') {
+    throw new Error('Este navegador não oferece a proteção necessária. Abra o aplicativo em uma conexão HTTPS atualizada.');
+  }
+  const material = await globalThis.crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(pin),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const derived = await globalThis.crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: hexToBytes(salt), iterations, hash: 'SHA-256' },
+    material,
+    256
+  );
+  return bytesToHex(new Uint8Array(derived));
+}
+
+async function createParentPinRecord(pin) {
+  const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const saltHex = bytesToHex(salt);
+  return {
+    version: 1,
+    algorithm: 'PBKDF2-SHA256',
+    iterations: PARENT_PIN_ITERATIONS,
+    salt: saltHex,
+    hash: await deriveParentPinHash(pin, saltHex)
+  };
+}
+
+async function verifyParentPin(pin, record) {
+  if (!record || record.algorithm !== 'PBKDF2-SHA256') return false;
+  const expected = record.hash.toLowerCase();
+  const actual = await deriveParentPinHash(pin, record.salt, record.iterations);
+  if (actual.length !== expected.length) return false;
+  let difference = 0;
+  for (let index = 0; index < actual.length; index += 1) {
+    difference |= actual.charCodeAt(index) ^ expected.charCodeAt(index);
+  }
+  return difference === 0;
+}
+
 function readStoredData() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -1156,11 +1233,26 @@ function App() {
   const [isInstalled, setIsInstalled] = useState(
     typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches
   );
+  const [parentPinRecord, setParentPinRecord] = useState(readParentPinRecord);
+  const [parentUnlocked, setParentUnlocked] = useState(false);
+  const [parentPinInput, setParentPinInput] = useState('');
+  const [parentPinConfirm, setParentPinConfirm] = useState('');
+  const [parentPinMessage, setParentPinMessage] = useState('');
+  const [parentPinBusy, setParentPinBusy] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (activeView !== 'parents') {
+      setParentUnlocked(false);
+      setParentPinInput('');
+      setParentPinConfirm('');
+      setParentPinMessage('');
+    }
+  }, [activeView]);
 
   useEffect(() => {
     try {
@@ -1684,7 +1776,7 @@ function App() {
     link.href = url;
     link.download = 'projeto-zero-backup-' + TODAY + '.json';
     link.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const importData = async (event) => {
@@ -1713,6 +1805,45 @@ function App() {
     setData(INITIAL_DATA);
     setActiveView('overview');
     setEditingNoteId(null);
+  };
+
+  const handleParentPinSubmit = async (event) => {
+    event.preventDefault();
+    if (parentPinBusy) return;
+
+    const pin = parentPinInput.trim();
+    if (!/^\\d{6,12}$/.test(pin)) {
+      setParentPinMessage('Use um PIN numérico de 6 a 12 dígitos.');
+      return;
+    }
+    if (!parentPinRecord && pin !== parentPinConfirm.trim()) {
+      setParentPinMessage('Os dois códigos não são iguais. Confira e tente novamente.');
+      return;
+    }
+
+    setParentPinBusy(true);
+    setParentPinMessage('');
+    try {
+      if (parentPinRecord) {
+        const valid = await verifyParentPin(pin, parentPinRecord);
+        if (!valid) {
+          setParentPinMessage('PIN incorreto. Confira o código e tente novamente.');
+          return;
+        }
+      } else {
+        const record = await createParentPinRecord(pin);
+        localStorage.setItem(PARENT_PIN_STORAGE_KEY, JSON.stringify(record));
+        setParentPinRecord(record);
+      }
+      setParentUnlocked(true);
+      setParentPinInput('');
+      setParentPinConfirm('');
+      setParentPinMessage('');
+    } catch (error) {
+      setParentPinMessage(error?.message || 'Não foi possível configurar ou verificar o PIN.');
+    } finally {
+      setParentPinBusy(false);
+    }
   };
 
   const installApp = async () => {
@@ -2408,6 +2539,58 @@ function App() {
 
   const renderParents = () => (
     <>
+      {!parentUnlocked ? (
+        <section className="parent-gate" aria-labelledby="parent-gate-title">
+          <div className="parent-gate-card">
+            <span className="parent-gate-mark" aria-hidden="true">⚙</span>
+            <span className="eyebrow">ACESSO PARA ADULTOS</span>
+            <h2 id="parent-gate-title">{parentPinRecord ? 'Área protegida' : 'Configure o PIN do responsável'}</h2>
+            <p>{parentPinRecord ? 'Digite o código criado pelo responsável para abrir as ferramentas de backup, impressão e configurações.' : 'Antes de entregar o aparelho à criança, um responsável deve criar um PIN para proteger esta área.'}</p>
+            <form className="parent-pin-form" onSubmit={handleParentPinSubmit}>
+              <label className="parent-pin-field">
+                <span>{parentPinRecord ? 'PIN do responsável' : 'Crie um PIN numérico'}</span>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="current-password"
+                  pattern="[0-9]{6,12}"
+                  minLength={6}
+                  maxLength={12}
+                  value={parentPinInput}
+                  onChange={(event) => setParentPinInput(event.target.value.replace(/[^0-9]/g, '').slice(0, 12))}
+                  placeholder="De 6 a 12 dígitos"
+                  aria-label={parentPinRecord ? 'PIN do responsável' : 'Criar PIN numérico'}
+                  required
+                />
+              </label>
+              {!parentPinRecord && (
+                <label className="parent-pin-field">
+                  <span>Digite o PIN novamente</span>
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    autoComplete="new-password"
+                    pattern="[0-9]{6,12}"
+                    minLength={6}
+                    maxLength={12}
+                    value={parentPinConfirm}
+                    onChange={(event) => setParentPinConfirm(event.target.value.replace(/[^0-9]/g, '').slice(0, 12))}
+                    placeholder="Confirme o PIN"
+                    aria-label="Confirmar PIN"
+                    required
+                  />
+                </label>
+              )}
+              {parentPinMessage && <p className="parent-pin-message" role="status">{parentPinMessage}</p>}
+              <button className="button button-primary" type="submit" disabled={parentPinBusy}>
+                {parentPinBusy ? 'Verificando…' : parentPinRecord ? 'Entrar na área dos responsáveis' : 'Criar PIN e continuar'}
+              </button>
+            </form>
+            <p className="parent-gate-disclaimer">Este PIN cria apenas uma barreira local contra acesso acidental. Ele não criptografa os registros e não impede alguém com conhecimento técnico ou acesso completo ao aparelho de contornar o bloqueio. O PIN é salvo como hash, não como texto puro.</p>
+          </div>
+        </section>
+      ) : (
+        <>
       <div className="parents-intro"><span className="parents-intro-mark">⚙</span><div><strong>Área dos responsáveis</strong><p>Ferramentas de organização, cópia de segurança, impressão e instalação do aplicativo.</p></div></div>
       <Panel title="Imprimir ou guardar em PDF" description="A impressão fica separada da experiência da criança.">
         <div className="parent-pdf-tools">
@@ -2442,7 +2625,10 @@ function App() {
       <Panel title="Instalação" description="Adicione o Projeto Zero à tela inicial do aparelho.">
         <div className="install-row"><div><strong>{isInstalled ? 'Aplicativo instalado' : 'Instalar no aparelho'}</strong><p>{isInstalled ? 'O Projeto Zero está em modo de aplicativo.' : 'A instalação depende do navegador e da hospedagem em HTTPS.'}</p></div><button className="button button-primary" onClick={installApp} disabled={isInstalled}>{isInstalled ? 'Instalado' : 'Instalar'}</button></div>
       </Panel>
-      <div className="privacy-note"><strong>Privacidade e uso</strong><p>Esta versão não exige conta e mantém tarefas, agenda, diário, cadernos e imagens no armazenamento deste aparelho; não há perfil público, conversa entre usuários ou sincronização dos registros com a nuvem. A criança não precisa informar nome completo, endereço, escola ou outros dados de identificação para usar o planner. As imagens adicionadas ficam no aparelho e podem entrar no arquivo de backup. Faça cópias de segurança e acompanhe a configuração do dispositivo.</p></div>
+      <div className="privacy-note"><strong>Privacidade e uso</strong><p>As tarefas, a agenda, o diário, os cadernos e as imagens adicionadas são guardados no armazenamento local deste navegador, sem conta ou sincronização com uma conta do Projeto Zero. Quem tiver acesso ao mesmo perfil do navegador ou ao aparelho poderá ver esses registros. O site é hospedado pela Vercel e carrega fontes e imagens de servidores externos, incluindo Google Fonts e servidores de imagens da Disney; esses pedidos podem transmitir dados técnicos de conexão, como endereço IP e informações do navegador. O conteúdo escrito pela criança e as imagens pessoais adicionadas não são enviados a esses servidores pelo funcionamento normal do planner. A criança não precisa informar nome completo, endereço ou escola. Antes de comercializar, publique uma política de privacidade completa e valide os fornecedores, os avisos aos responsáveis e as regras aplicáveis à faixa etária.</p></div>
+
+        </>
+      )}
     </>
   );
 
