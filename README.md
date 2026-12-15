@@ -1,6 +1,6 @@
 # Projeto Zero
 
-Aplicação PWA de organização pessoal e controle financeiro.
+Beta pessoal do planner infantil, com organização simples, Diário, Caderno criativo, temas visuais e desenhos para colorir. Esta branch usa armazenamento local e não está pronta para venda.
 
 ## Documentação de referência
 

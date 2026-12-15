@@ -1023,7 +1023,7 @@ function DrawingPad({ strokes = [], onChange, paper = 'lined', onPaperChange, im
           </div>
           <div className="coloring-category-list" aria-label="Categorias de desenhos">
             {COLORING_CATEGORIES.map((category) => (
-              <button type="button" key={category} className={coloringCategory === category ? 'active' : ''} onClick={() => setColoringCategory(category)}>{category}</button>
+              <button type="button" key={category} className={coloringCategory === category ? 'active' : ''} aria-pressed={coloringCategory === category} onClick={() => setColoringCategory(category)}>{category}</button>
             ))}
           </div>
           <div className="coloring-page-grid">
@@ -1812,7 +1812,7 @@ function App() {
     if (parentPinBusy) return;
 
     const pin = parentPinInput.trim();
-    if (!/^\\d{6,12}$/.test(pin)) {
+    if (!/^\d{6,12}$/.test(pin)) {
       setParentPinMessage('Use um PIN numérico de 6 a 12 dígitos.');
       return;
     }
