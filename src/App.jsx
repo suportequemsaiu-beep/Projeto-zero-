@@ -1865,7 +1865,7 @@ function App() {
     const nextPin = parentPinNext.trim();
     const confirmation = parentPinNextConfirm.trim();
 
-    if (!/^\\d{6,12}$/.test(currentPin) || !/^\\d{6,12}$/.test(nextPin)) {
+    if (!/^\d{6,12}$/.test(currentPin) || !/^\d{6,12}$/.test(nextPin)) {
       setParentPinChangeMessage('Use códigos numéricos de 6 a 12 dígitos.');
       return;
     }
