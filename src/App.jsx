@@ -1366,7 +1366,8 @@ function App() {
     || (activeView === 'parents'
       ? { id: 'parents', label: 'Área dos responsáveis', icon: '⚙' }
       : activeView === 'finance'
-        ? { id: 'finance', label: 'Financeiro', icon: 'R
+        ? { id: 'finance', label: 'Financeiro', icon: '▤' }
+        : NAV_ITEMS[0]);
   const editingEvent = data.events.find((item) => item.id === editingEventId) || null;
   const financeMonthTransactions = data.transactions.filter((item) => item.date?.startsWith(financeMonth));
   const financeMonthlyIncome = financeMonthTransactions
