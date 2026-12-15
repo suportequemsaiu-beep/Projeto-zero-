@@ -1,45 +1,42 @@
-# Projeto Zero — beta infantil local
+# Projeto Zero — beta pessoal local
 
 **Branch:** `prototype/personal-beta`  
-**Versão da beta:** 0.2.0  
-**Direção atual:** primeira versão de teste voltada a crianças de até 12 anos, com os recursos principais simples e o lado mais lúdico concentrado no Diário e no Caderno.
+**Versão:** 0.2.0  
+**Objetivo:** testar a experiência principal do planner em um aparelho, sem depender de Supabase.
+
+## Diretriz de produto
+
+O Projeto Zero é um planner versátil para organização pessoal, não um produto exclusivamente infantil. Agenda, tarefas, hábitos, metas e financeiro devem continuar claros e funcionais. O lado mais lúdico e expressivo fica concentrado no Diário e no Caderno livre, que funcionam como espaços criativos para escrita, desenho e colagens. Priorizar acabamento visual, clareza e facilidade de uso; evitar funcionalidades complexas que não melhorem a experiência.
 
 ## O que está disponível
 
-- Início com resumo de tarefas, agenda e rotinas.
-- Agenda semanal e mensal, com criação, edição e exclusão de compromissos.
-- Lembretes locais neste aparelho, sujeitos às permissões e limitações do navegador.
-- Tarefas com data opcional e marcação de conclusão.
-- Rotinas e hábitos com frequências e registros de conclusão.
-- Conquistas/metas com progresso manual.
-- Diário por data e Caderno livre, com escrita, desenho, colagens e imagens posicionáveis.
-- Galeria com **12 desenhos vetoriais originais** para escolher e colorir com o dedo ou uma caneta, tanto no Diário quanto no Caderno. Os traços e a página escolhida são salvos junto do registro e aparecem na impressão em PDF.
-- **22 temas visuais**, incluindo Mundo dos Dinossauros, Reino das Princesas, Mundo dos Carros, Astronauta e Fórmula 1.
-- Navegação inferior flutuante no celular.
-- Área dos responsáveis com barreira local por PIN, backup/restauração, impressão em PDF, lembretes e instalação do PWA.
-- Armazenamento local, exportação/importação de backup JSON e cache básico do aplicativo e das ilustrações de colorir.
-
-O módulo Financeiro não aparece na navegação desta versão infantil e não deve ser considerado parte da oferta atual. Alguns campos antigos permanecem no formato de dados para preservar compatibilidade.
+- Painel inicial com resumo de tarefas, agenda, hábitos e lançamentos financeiros.
+- Agenda com visualização semanal e mensal, navegação por datas, indicadores de compromissos/diário e edição/exclusão de eventos.
+- Lembretes locais para compromissos, com escolha de antecedência e permissão do navegador.
+- Tarefas com prazo, categoria e prioridade; criação, edição, conclusão e exclusão.
+- Hábitos diários, semanais ou personalizados, com horários e registros de conclusão.
+- Metas com data-alvo e progresso manual.
+- Diário por data e cadernos livres com páginas de texto e desenho; em ambos, imagens podem ser posicionadas livremente (mover, redimensionar, girar e organizar camadas), permitindo criar colagens. O Caderno livre também oferece páginas duplicáveis, ordenação e exportação em PDF.
+- Anotações anteriores com busca, edição e exclusão.
+- Financeiro manual com receitas, despesas, saldo, navegação por mês e limites de gastos por categoria.
+- Vinte e dois temas visuais: Luxury, Coquette, Dark Academia, Botanical, Sistema Solar, Mediterranean, Retro 70s, Y2K Chrome Pop, Enchanted Forest, Scandinavian Folk, Pixel Quest, Art Deco, Football Club, Dark Fairytale, Paper Collage, Marine Life, Vintage Stationery, Mundo dos Dinossauros, Reino das Princesas, Mundo dos Carros, Astronauta e Fórmula 1.
+- Navegação inferior flutuante no celular, fixa à janela e independente da rolagem do conteúdo.
+- Persistência local, exportação/importação de backup JSON, manifesto e service worker para instalação PWA e cache básico do app shell.
 
 ## Limitações importantes
 
-Esta é uma beta pessoal para validação, **não está pronta para venda ou para receber dados reais de crianças**.
+Esta versão é para teste próprio, não para produção ou venda.
 
-- Não há cadastro, login, perfis familiares, sincronização entre aparelhos nem conexão com Supabase. Os registros ficam no armazenamento local do navegador.
-- Apagar os dados do navegador/aplicativo pode apagar os registros. Fazer backups regularmente é importante.
-- O PIN dos responsáveis é apenas uma barreira local contra acesso acidental. Ele não criptografa os registros, não substitui autenticação e não impede alguém com acesso técnico ao aparelho de contornar o bloqueio.
-- O PIN não é incluído no backup de dados. Em outro aparelho será necessário configurar um novo PIN.
-- Os lembretes são locais e não têm garantia de entrega com o aplicativo/navegador fechado ou suspenso.
-- O cache PWA cobre o app shell e as ilustrações locais; isso não equivale a um modo offline completo. Imagens de personagens e fontes externas dependem de conexão e podem não aparecer offline.
-- A interface dos temas de personagens consulta imagens em servidores externos. O fato de uma imagem oficial estar acessível por URL não concede licença para uso comercial, redistribuição ou incorporação em um produto pago. Antes de vender, é necessário obter autorização/licença adequada ou substituir essas imagens por arte própria ou material com licença comercial comprovada.
-- O site também carrega fontes de serviço externo. Esses pedidos podem transmitir dados técnicos de conexão, como IP e informações do navegador. O conteúdo escrito e as imagens pessoais adicionadas ao Diário/Caderno ficam localmente no funcionamento normal da beta.
-- Não há checkout, liberação automática após compra, termos, política de privacidade final, suporte operacional ou infraestrutura de produção.
-- A agenda não tem recorrência nem integração com calendários externos. As metas e os hábitos ainda têm funcionalidades simplificadas; o financeiro não faz parte da experiência infantil atual.
-- A compilação automatizada verifica se o projeto constrói, mas não substitui testes manuais de interação, acessibilidade, responsividade e restauração em celulares e tablets reais.
-
-## Dados locais e backup
-
-A chave de armazenamento é `projeto-zero:personal-beta:v1`. A área dos responsáveis permite exportar e importar um arquivo JSON. A importação substitui os dados atuais, então deve ser feita somente depois de guardar um backup do aparelho de destino. O PIN é mantido separadamente e não acompanha o arquivo.
+- Não tem login, contas de usuário, sincronização entre aparelhos ou conexão com Supabase.
+- Os dados ficam no armazenamento local do navegador/aparelho. Limpar os dados do navegador pode apagá-los; exporte backups regularmente.
+- Os lembretes são locais: dependem da permissão do navegador e do app aberto/ativo neste aparelho. Não são push remoto e não há garantia de entrega com o app fechado ou suspenso.
+- A agenda tem visualização semanal e mensal, mas ainda não tem visualização anual, eventos recorrentes ou integração com Google/Outlook.
+- Hábitos guardam frequência, horários e datas concluídas, mas não têm notificações nem metas de quantidade/duração.
+- O financeiro é manual. Os limites mensais acompanham gastos registrados por categoria; não há conexão bancária, cartões, faturas, parcelas, conciliação ou importação automática.
+- Lançamentos financeiros e metas não têm fluxo completo de edição; podem ser removidos e cadastrados novamente.
+- Diário e Caderno livre permitem até seis imagens por página como objetos posicionáveis na área de composição; as imagens existentes nos registros antigos são convertidas automaticamente para esse formato. O Diário mantém uma página por data, enquanto o Caderno livre permite organizar várias páginas.
+- Não há checkout, liberação de compra, suporte operacional, termos, política de privacidade revisada ou infraestrutura de produção.
+- O módulo 01 permanece fora desta beta até ser especificado.
 
 ## Executar localmente
 
@@ -50,19 +47,29 @@ npm install
 npm run dev
 ```
 
-Para validar a compilação:
+Abra o endereço local mostrado pelo Vite. Para testar o build:
 
 ```bash
 npm run build
+npm run preview
 ```
 
-## Próximas etapas antes de qualquer lançamento
+Para instalar como PWA, publique em HTTPS e abra no navegador compatível. A disponibilidade da opção de instalação depende do navegador e do sistema operacional.
 
-1. Testar no celular e no tablet: criar/editar tarefas e compromissos, usar rotinas, colorir e salvar páginas, exportar PDF e restaurar backups.
-2. Revisar acessibilidade, contraste, alvos de toque e estados vazios em cada tema.
-3. Resolver a estratégia de privacidade infantil: minimização de dados, avisos aos responsáveis, fornecedores externos, retenção e exclusão.
-4. Confirmar licenças de todas as imagens, fontes e demais recursos visuais. Não presumir autorização comercial por serem imagens encontradas em sites oficiais.
-5. Definir arquitetura de contas/sincronização e segurança caso o produto precise funcionar em mais de um aparelho.
-6. Só depois implementar checkout, concessão de acesso, reembolso, suporte, termos, política de privacidade e ambiente de produção separado.
+## Dados locais
 
-A branch `prototype/personal-beta` deve continuar separada da `main` até que o escopo e a implementação sejam revisados.
+A chave de armazenamento é `projeto-zero:personal-beta:v1`. O campo `budgets` foi adicionado ao formato de dados e aos novos backups; a importação aceita arquivos antigos sem esse campo e inicia os limites como lista vazia. Na tela **Aparência e dados**, use Exportar dados antes de limpar o navegador ou testar em outro aparelho.
+
+## Próximas etapas técnicas
+
+1. Publicar e verificar a implantação da branch beta.
+2. Testar agenda mensal/semanal, edição, lembretes, limites financeiros e gestos de desenho/colagem no Diário e no Caderno livre em celular e tablet.
+3. Validar backup e restauração com um arquivo anterior e um arquivo novo.
+4. Planejar autenticação e persistência remota em ambiente separado quando houver necessidade real, sem alterar migrations aplicadas sem uma migration revisada.
+
+
+## Biblioteca de desenhos para colorir
+- A galeria opcional do Diário e do Caderno livre inclui 12 ilustrações vetoriais originais em SVG, categorizadas por animais, fantasia, veículos, espaço e natureza.
+- As páginas para colorir são salvas localmente junto dos traços do usuário e também entram na exportação em PDF.
+- Os SVGs fazem parte do repositório em `public/coloring-pages/`; a versão PWA os pré-carrega para uso offline.
+- Para ampliar a coleção com material externo, usar somente arquivos cuja licença individual permita redistribuição e uso comercial no produto, guardando autor, origem, licença e atribuição exigida.

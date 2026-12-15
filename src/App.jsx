@@ -1239,6 +1239,12 @@ function App() {
   const [parentPinConfirm, setParentPinConfirm] = useState('');
   const [parentPinMessage, setParentPinMessage] = useState('');
   const [parentPinBusy, setParentPinBusy] = useState(false);
+  const [parentPinChangeOpen, setParentPinChangeOpen] = useState(false);
+  const [parentPinCurrent, setParentPinCurrent] = useState('');
+  const [parentPinNext, setParentPinNext] = useState('');
+  const [parentPinNextConfirm, setParentPinNextConfirm] = useState('');
+  const [parentPinChangeMessage, setParentPinChangeMessage] = useState('');
+  const [parentPinChangeBusy, setParentPinChangeBusy] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 30_000);
@@ -1251,6 +1257,11 @@ function App() {
       setParentPinInput('');
       setParentPinConfirm('');
       setParentPinMessage('');
+      setParentPinChangeOpen(false);
+      setParentPinCurrent('');
+      setParentPinNext('');
+      setParentPinNextConfirm('');
+      setParentPinChangeMessage('');
     }
   }, [activeView]);
 
@@ -1843,6 +1854,50 @@ function App() {
       setParentPinMessage(error?.message || 'Não foi possível configurar ou verificar o PIN.');
     } finally {
       setParentPinBusy(false);
+    }
+  };
+
+  const handleParentPinChange = async (event) => {
+    event.preventDefault();
+    if (parentPinChangeBusy || !parentPinRecord) return;
+
+    const currentPin = parentPinCurrent.trim();
+    const nextPin = parentPinNext.trim();
+    const confirmation = parentPinNextConfirm.trim();
+
+    if (!/^\\d{6,12}$/.test(currentPin) || !/^\\d{6,12}$/.test(nextPin)) {
+      setParentPinChangeMessage('Use códigos numéricos de 6 a 12 dígitos.');
+      return;
+    }
+    if (nextPin !== confirmation) {
+      setParentPinChangeMessage('O novo PIN e a confirmação não são iguais.');
+      return;
+    }
+    if (currentPin === nextPin) {
+      setParentPinChangeMessage('Escolha um PIN diferente do atual.');
+      return;
+    }
+
+    setParentPinChangeBusy(true);
+    setParentPinChangeMessage('');
+    try {
+      const valid = await verifyParentPin(currentPin, parentPinRecord);
+      if (!valid) {
+        setParentPinChangeMessage('O PIN atual está incorreto.');
+        return;
+      }
+      const nextRecord = await createParentPinRecord(nextPin);
+      localStorage.setItem(PARENT_PIN_STORAGE_KEY, JSON.stringify(nextRecord));
+      setParentPinRecord(nextRecord);
+      setParentPinCurrent('');
+      setParentPinNext('');
+      setParentPinNextConfirm('');
+      setParentPinChangeMessage('PIN atualizado neste aparelho.');
+      setParentPinChangeOpen(false);
+    } catch (error) {
+      setParentPinChangeMessage(error?.message || 'Não foi possível alterar o PIN.');
+    } finally {
+      setParentPinChangeBusy(false);
     }
   };
 
@@ -2591,7 +2646,24 @@ function App() {
         </section>
       ) : (
         <>
-      <div className="parents-intro"><span className="parents-intro-mark">⚙</span><div><strong>Área dos responsáveis</strong><p>Ferramentas de organização, cópia de segurança, impressão e instalação do aplicativo.</p></div></div>
+      <div className="parents-intro"><span className="parents-intro-mark">⚙</span><div><strong>Área dos responsáveis</strong><p>Ferramentas de organização, cópia de segurança, impressão e instalação do aplicativo.</p></div><button type="button" className="button button-secondary" onClick={() => setParentUnlocked(false)}>Bloquear área</button></div>
+      <Panel title="Segurança da área" description="Troque o código de acesso quando necessário.">
+        {!parentPinChangeOpen ? (
+          <div className="install-row">
+            <div><strong>PIN do responsável</strong><p>O código é protegido como hash e fica salvo apenas neste aparelho.</p></div>
+            <button type="button" className="button button-secondary" onClick={() => { setParentPinChangeOpen(true); setParentPinChangeMessage(''); }}>Alterar PIN</button>
+          </div>
+        ) : (
+          <form className="parent-pin-form" onSubmit={handleParentPinChange}>
+            <label className="parent-pin-field"><span>PIN atual</span><input type="password" inputMode="numeric" autoComplete="current-password" pattern="[0-9]{6,12}" minLength={6} maxLength={12} value={parentPinCurrent} onChange={(event) => setParentPinCurrent(event.target.value.replace(/[^0-9]/g, '').slice(0, 12))} required /></label>
+            <label className="parent-pin-field"><span>Novo PIN</span><input type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{6,12}" minLength={6} maxLength={12} value={parentPinNext} onChange={(event) => setParentPinNext(event.target.value.replace(/[^0-9]/g, '').slice(0, 12))} required /></label>
+            <label className="parent-pin-field"><span>Confirme o novo PIN</span><input type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{6,12}" minLength={6} maxLength={12} value={parentPinNextConfirm} onChange={(event) => setParentPinNextConfirm(event.target.value.replace(/[^0-9]/g, '').slice(0, 12))} required /></label>
+            {parentPinChangeMessage && <p className="parent-pin-message" role="status">{parentPinChangeMessage}</p>}
+            <div className="form-actions"><button className="button button-primary" type="submit" disabled={parentPinChangeBusy}>{parentPinChangeBusy ? 'Atualizando…' : 'Salvar novo PIN'}</button><button type="button" className="button button-secondary" onClick={() => { setParentPinChangeOpen(false); setParentPinCurrent(''); setParentPinNext(''); setParentPinNextConfirm(''); setParentPinChangeMessage(''); }}>Cancelar</button></div>
+          </form>
+        )}
+        {parentPinChangeMessage && !parentPinChangeOpen && <p className="parent-pin-message" role="status">{parentPinChangeMessage}</p>}
+      </Panel>
       <Panel title="Imprimir ou guardar em PDF" description="A impressão fica separada da experiência da criança.">
         <div className="parent-pdf-tools">
           <div className="parent-pdf-row">
