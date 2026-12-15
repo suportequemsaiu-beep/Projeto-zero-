@@ -2646,7 +2646,7 @@ function App() {
         </section>
       ) : (
         <>
-      <div className="parents-intro"><span className="parents-intro-mark">⚙</span><div><strong>Área dos responsáveis</strong><p>Ferramentas de organização, cópia de segurança, impressão e instalação do aplicativo.</p></div><button type="button" className="button button-secondary" onClick={() => setParentUnlocked(false)}>Bloquear área</button></div>
+      <div className="parents-intro"><span className="parents-intro-mark">⚙</span><div><strong>Área dos responsáveis</strong><p>Ferramentas de organização, cópia de segurança, impressão e instalação do aplicativo.</p></div><button type="button" className="button button-secondary" onClick={() => { setParentUnlocked(false); setParentPinChangeOpen(false); setParentPinCurrent(''); setParentPinNext(''); setParentPinNextConfirm(''); setParentPinChangeMessage(''); }}>Bloquear área</button></div>
       <Panel title="Segurança da área" description="Troque o código de acesso quando necessário.">
         {!parentPinChangeOpen ? (
           <div className="install-row">
