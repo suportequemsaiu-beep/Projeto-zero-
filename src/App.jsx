@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { CARS_CHARACTER_DATA_URL } from './car-character-data.js';
 
 const STORAGE_KEY = 'projeto-zero:personal-beta:v1';
 const TODAY = toLocalIsoDate(new Date());
@@ -3134,7 +3135,7 @@ function App() {
               <path className="cars-road-back" d="M-30 690Q80 590 180 645T420 620V844H-30Z"/>
               <path className="cars-road-center" d="M-10 755Q100 685 190 735T410 704"/>
               <path className="cars-town-cloud" d="M104 145Q113 126 132 136Q145 113 166 129Q189 126 192 148Z"/>
-              <image className="cars-character-image" href="/cars-character.webp" x="18" y="398" width="354" height="245" preserveAspectRatio="xMidYMid meet"/>
+              <image className="cars-character-image" href={CARS_CHARACTER_DATA_URL} x="18" y="398" width="354" height="245" preserveAspectRatio="xMidYMid meet"/>
               <path className="cars-road-mark" d="M15 790H80M275 760H352"/>
             </g>
             <g className="scene-astronaut">
