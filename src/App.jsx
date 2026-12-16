@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CARS_CHARACTER_DATA_URL } from './car-character-data.js';
+import { DINOSAUR_WORLD_IMAGE_DATA_URL } from './dinosaur-world-image.js';
 
 const STORAGE_KEY = 'projeto-zero:personal-beta:v1';
 const TODAY = toLocalIsoDate(new Date());
@@ -3075,23 +3076,19 @@ function App() {
             </g>
 
             <g className="scene-dinosaur-world">
-              <path className="dino-volcano" d="M-25 300L45 170L88 222L150 112L230 300Z"/>
-              <path className="dino-lava" d="M131 151L150 112L168 155L156 176L144 161L136 180Z"/>
-              <path className="dino-hill" d="M-20 700Q82 620 180 704T410 680V844H-20Z"/>
-              <path className="dino-fern" d="M0 530Q35 480 58 425M24 492L4 462M42 465L27 438M57 430L77 405M0 790Q36 740 58 680"/>
-              <g className="dino-trex" transform="translate(18 354)">
-                <path d="M8 106Q-2 82 18 62L47 47Q59 18 91 12Q126 4 143 30L165 42L181 59L168 74L139 75L124 94L129 133L112 139L100 105L67 105L62 139L43 139L42 103L22 119Z"/>
-                <path d="M89 20Q92 1 106 7Q118 13 112 26M140 42L160 48L169 59L145 58Z"/>
-                <circle cx="143" cy="35" r="5" className="dino-eye"/><path d="M148 64L156 71L164 64M77 71L92 79L102 70" className="dino-mouth"/>
-                <path d="M93 78L97 88L103 79M109 78L113 87L119 77" className="dino-teeth"/>
-              </g>
-              <g className="dino-stegosaurus" transform="translate(232 590)">
-                <path d="M4 74Q8 38 43 35L94 42L121 58L111 76L92 72L82 96L66 96L62 74L34 74L30 96L15 96L15 71Z"/>
-                <path d="M35 38L28 17L45 31L50 8L62 31L75 9L80 36L98 18L96 43"/><circle cx="111" cy="52" r="3"/>
-              </g>
+              <image
+                className="dino-scene-illustration"
+                href={DINOSAUR_WORLD_IMAGE_DATA_URL}
+                x="-12"
+                y="250"
+                width="414"
+                height="430"
+                preserveAspectRatio="xMidYMid meet"
+              />
               <path className="dino-footprints" d="M305 155L315 142L325 155L320 165L310 165ZM338 194L348 181L358 194L353 204L343 204ZM28 245L38 232L48 245L43 255L33 255Z"/>
               <path className="dino-fossil" d="M268 760C250 738 274 714 294 728C311 741 302 767 281 769C261 771 260 746 278 743"/>
-              <circle className="dino-egg" cx="86" cy="770" r="18"/><path className="dino-egg-crack" d="M83 753L91 765L84 774L94 788"/>
+              <circle className="dino-egg" cx="86" cy="770" r="18"/>
+              <path className="dino-egg-crack" d="M83 753L91 765L84 774L94 788"/>
             </g>
             <g className="scene-princess-kingdom">
               <path className="princess-castle" d="M-12 844V260L28 228L68 260V844M322 844V260L362 228L402 260V844M65 844V335Q195 160 325 335V844Z"/>
