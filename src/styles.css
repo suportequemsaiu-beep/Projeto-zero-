@@ -10417,58 +10417,28 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .theme-princess-kingdom .princess-character-skirt-detail { fill:#f5d27e; stroke:#b68a45; stroke-width:1.5; }
 .theme-princess-kingdom .princess-character-dress-folds { fill:none; stroke:#f3d7f0; stroke-width:3; opacity:.9; }
 
-/* Carro-personagem original: carro de passeio simpático, não um monoposto de F1. */
-.theme-cars-adventure .cars-road-back { fill:#77716d; stroke:#5b5653; stroke-width:3; }
-.theme-cars-adventure .cars-road-center { fill:none; stroke:#f9e3a9; stroke-width:5; stroke-dasharray:20 18; }
-.theme-cars-adventure .cars-town-cloud { fill:#fff5dc; stroke:#e8bd8b; stroke-width:2; opacity:.9; }
-.theme-cars-adventure .cars-friend-car { animation:cars-friendly-bounce 4.5s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
-.theme-cars-adventure .cars-friend-shadow { fill:rgba(65,39,32,.2); stroke:none; }
-.theme-cars-adventure .cars-friend-body { fill:#e64f43; stroke:#96392f; stroke-width:4; stroke-linejoin:round; }
-.theme-cars-adventure .cars-friend-roof { fill:#f5c66f; stroke:#96392f; stroke-width:3; }
-.theme-cars-adventure .cars-friend-window { fill:#a9d9e8; stroke:#5c8fa0; stroke-width:2.5; }
-.theme-cars-adventure .cars-friend-windshield { fill:#88c5d9; stroke:#5c8fa0; stroke-width:3; }
-.theme-cars-adventure .cars-friend-eye-white { fill:#fffefa; stroke:#6b3934; stroke-width:2; }
-.theme-cars-adventure .cars-friend-eye-pupil { fill:#273b4b; stroke:#fff; stroke-width:1; }
-.theme-cars-adventure .cars-friend-smile { fill:none; stroke:#6f2927; stroke-width:4; stroke-linecap:round; }
-.theme-cars-adventure .cars-friend-bumper { fill:none; stroke:#f8d99d; stroke-width:5; stroke-linecap:round; }
-.theme-cars-adventure .cars-friend-headlight { fill:#ffe69a; stroke:#ad6d3d; stroke-width:2; }
-.theme-cars-adventure .cars-friend-wheel { fill:#34363b; stroke:#202329; stroke-width:3; }
-.theme-cars-adventure .cars-friend-hub { fill:#f4d07b; stroke:#a87542; stroke-width:2; }
-.theme-cars-adventure .cars-friend-door,
-.theme-cars-adventure .cars-friend-mirror { fill:none; stroke:#a23b34; stroke-width:3; }
-@keyframes cars-friendly-bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
-
 /* A roupa espacial permanece desenhada de forma original após retirar personagens licenciados. */
 .theme-astronaut .astro-astronaut { display:block !important; }
 .theme-astronaut .astro-rocket { display:block; }
 
 @media (prefers-reduced-motion:reduce) {
-  .theme-cars-adventure .cars-friend-car { animation:none !important; }
+  .theme-cars-adventure .cars-character-image { animation:none !important; }
 }
 
 
-/* Final character-car artwork: compact road car with a friendly face, not an F1 racer. */
-.theme-cars-adventure .cars-friend-car { animation:cars-friendly-bounce 4.5s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
-.theme-cars-adventure .cars-friend-shadow { fill:rgba(65,39,32,.2); stroke:none; }
-.theme-cars-adventure .cars-friend-body { fill:#e64f43; stroke:#96392f; stroke-width:4; stroke-linejoin:round; }
-.theme-cars-adventure .cars-friend-roof { fill:#f6d58d; stroke:#96392f; stroke-width:3; }
-.theme-cars-adventure .cars-friend-side-window { fill:#a9d9e8; stroke:#5c8fa0; stroke-width:2.5; }
-.theme-cars-adventure .cars-friend-windshield { fill:#82c8df; stroke:#4e8398; stroke-width:3; }
-.theme-cars-adventure .cars-friend-eye-white { fill:#fffefa; stroke:#6b3934; stroke-width:2; }
-.theme-cars-adventure .cars-friend-eye-pupil { fill:#273b4b; stroke:#fff; stroke-width:1; }
-.theme-cars-adventure .cars-friend-brow { fill:none; stroke:#7a302b; stroke-width:3; stroke-linecap:round; }
-.theme-cars-adventure .cars-friend-hood { fill:#f36e58; stroke:#a83d33; stroke-width:2; }
-.theme-cars-adventure .cars-friend-smile { fill:none; stroke:#6f2927; stroke-width:4; stroke-linecap:round; }
-.theme-cars-adventure .cars-friend-grille { fill:none; stroke:#87332d; stroke-width:3; stroke-linecap:round; }
-.theme-cars-adventure .cars-friend-bumper { fill:none; stroke:#f8d99d; stroke-width:5; stroke-linecap:round; }
-.theme-cars-adventure .cars-friend-headlight { fill:#ffe69a; stroke:#ad6d3d; stroke-width:2; }
-.theme-cars-adventure .cars-friend-wheel { fill:#34363b; stroke:#202329; stroke-width:3; }
-.theme-cars-adventure .cars-friend-tire-highlight { fill:none; stroke:#858990; stroke-width:2; }
-.theme-cars-adventure .cars-friend-hub { fill:#f4d07b; stroke:#a87542; stroke-width:2; }
-.theme-cars-adventure .cars-friend-door,
-.theme-cars-adventure .cars-friend-door-line,
-.theme-cars-adventure .cars-friend-mirror { fill:none; stroke:#a23b34; stroke-width:2.5; }
-.theme-cars-adventure .cars-friend-number { fill:#f9e6b7; stroke:#a23b34; stroke-width:2; }
-.theme-cars-adventure .cars-friend-number-detail { fill:none; stroke:#a23b34; stroke-width:2; }
-@keyframes cars-friendly-bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
-@media (prefers-reduced-motion:reduce) { .theme-cars-adventure .cars-friend-car { animation:none !important; } }
+
+/* Ilustração original em alta definição do carro-personagem do tema Carros. */
+.theme-cars-adventure .cars-character-image {
+  display:block;
+  filter:drop-shadow(0 12px 13px rgba(78,38,25,.24));
+  animation:cars-character-float 4.8s ease-in-out infinite;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+@keyframes cars-character-float {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-4px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .theme-cars-adventure .cars-character-image { animation:none !important; }
+}
