@@ -10675,3 +10675,423 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .app-shell.theme-christmas > .christmas-screen-snowfall::before,
   .app-shell.theme-christmas > .christmas-screen-snowfall::after { animation:none; }
 }
+
+
+
+/* =========================================================
+   NATAL ENCANTADO — edição especial
+   Cenário mais marcante, cartões com acabamento festivo e
+   neve em primeiro plano sem bloquear a interação.
+   ========================================================= */
+.app-shell.theme-christmas {
+  --page:#eaf2f4;
+  --surface:#fffefa;
+  --surface-soft:#f3f7f5;
+  --text:#243f39;
+  --muted:#60766e;
+  --line:#d4e1dc;
+  --accent:#a52f3a;
+  --accent-contrast:#fffefa;
+  --highlight:#d3ad62;
+  --soft-accent:#e4eee8;
+  --danger:#a52f3a;
+  --focus-ring:#a52f3a;
+  --theme-edge-color:#bd9858;
+}
+.app-shell.theme-christmas .theme-atmosphere {
+  background:
+    radial-gradient(ellipse at 12% 7%,rgba(255,255,255,.96),transparent 28%),
+    radial-gradient(ellipse at 91% 24%,rgba(171,205,215,.26),transparent 32%),
+    radial-gradient(ellipse at 50% 100%,rgba(192,216,211,.32),transparent 42%),
+    linear-gradient(150deg,#edf4f5 0%,#e7f0f1 48%,#f5f4ed 100%) !important;
+}
+.app-shell.theme-christmas .theme-atmosphere::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:.42;
+  background-image:
+    radial-gradient(circle at 18px 24px,rgba(255,255,255,.98) 0 1.4px,transparent 2px),
+    radial-gradient(circle at 83px 77px,rgba(197,218,223,.9) 0 1.5px,transparent 2.2px),
+    radial-gradient(circle at 151px 34px,rgba(255,255,255,.92) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 228px 102px,rgba(190,213,220,.8) 0 1.3px,transparent 2px);
+  background-size:190px 180px,270px 240px,310px 280px,360px 320px;
+}
+.app-shell.theme-christmas .atmosphere-leaf,
+.app-shell.theme-christmas .atmosphere-ornament {
+  display:block;
+  position:absolute;
+  z-index:0;
+  font-size:0;
+  line-height:1;
+  pointer-events:none;
+  animation:christmas-edge-drift 13s ease-in-out infinite;
+}
+.app-shell.theme-christmas .atmosphere-leaf::before {
+  content:"❄";
+  color:#8caeb9;
+  font-family:Georgia,serif;
+  font-size:30px;
+  text-shadow:0 2px 7px rgba(104,145,160,.14);
+}
+.app-shell.theme-christmas .leaf-one { top:150px;left:2%;animation-delay:-2s; }
+.app-shell.theme-christmas .leaf-two { top:440px;right:3%;animation-delay:-6s; }
+.app-shell.theme-christmas .leaf-three { top:790px;left:4%;animation-delay:-9s; }
+.app-shell.theme-christmas .leaf-four { top:1120px;right:5%;animation-delay:-4s; }
+.app-shell.theme-christmas .leaf-five { top:1510px;left:2%;animation-delay:-7s; }
+.app-shell.theme-christmas .leaf-six { top:1890px;right:3%;animation-delay:-1s; }
+.app-shell.theme-christmas .leaf-seven { top:2310px;left:5%;animation-delay:-10s; }
+.app-shell.theme-christmas .leaf-eight { top:2690px;right:4%;animation-delay:-5s; }
+.app-shell.theme-christmas .atmosphere-ornament::before {
+  color:#c39b55;
+  font-family:Georgia,serif;
+  font-size:22px;
+  text-shadow:0 2px 8px rgba(150,112,53,.14);
+}
+.app-shell.theme-christmas .ornament-one { top:275px;right:7%; }
+.app-shell.theme-christmas .ornament-one::before { content:"✧"; }
+.app-shell.theme-christmas .ornament-two { top:970px;left:7%;animation-delay:-4s; }
+.app-shell.theme-christmas .ornament-two::before { content:"❄";font-size:18px; }
+.app-shell.theme-christmas .ornament-three { top:1740px;right:6%;animation-delay:-8s; }
+.app-shell.theme-christmas .ornament-three::before { content:"✦"; }
+.app-shell.theme-christmas .ornament-four { top:2480px;left:6%;animation-delay:-3s; }
+.app-shell.theme-christmas .ornament-four::before { content:"✧";font-size:18px; }
+
+.app-shell.theme-christmas .welcome-card {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:194px;
+  padding:27px 30px;
+  border:1.5px solid #d5b66f !important;
+  border-radius:21px;
+  background:
+    radial-gradient(ellipse at 77% 14%,rgba(255,231,174,.2),transparent 31%),
+    radial-gradient(ellipse at 8% 110%,rgba(43,111,80,.48),transparent 46%),
+    linear-gradient(112deg,#173f37 0%,#245847 48%,#6e3039 100%) !important;
+  box-shadow:
+    inset 0 0 0 3px rgba(255,240,195,.11),
+    inset 0 -24px 55px rgba(13,43,37,.18),
+    0 10px 24px rgba(35,70,58,.13) !important;
+}
+.app-shell.theme-christmas .welcome-card::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.72;
+  background-image:
+    radial-gradient(circle at 68% 25%,rgba(255,231,169,.98) 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 77% 44%,rgba(255,255,255,.9) 0 1px,transparent 2px),
+    radial-gradient(circle at 90% 18%,rgba(255,231,169,.9) 0 1.4px,transparent 2.5px),
+    radial-gradient(circle at 58% 72%,rgba(255,255,255,.68) 0 1px,transparent 2px),
+    radial-gradient(circle at 95% 76%,rgba(255,255,255,.72) 0 1.2px,transparent 2px);
+}
+.app-shell.theme-christmas .welcome-card::after {
+  content:"✦  ❄  ✧  ❄  ✦";
+  position:absolute;
+  z-index:1;
+  top:10px;
+  right:17px;
+  color:rgba(255,228,165,.68);
+  font:600 16px Georgia,serif;
+  letter-spacing:.24em;
+  pointer-events:none;
+}
+.app-shell.theme-christmas .welcome-card > div:first-child {
+  position:relative;
+  z-index:2;
+  max-width:62%;
+}
+.app-shell.theme-christmas .welcome-card h2 {
+  color:#fffdf5 !important;
+  text-shadow:0 2px 8px rgba(13,37,31,.28);
+  letter-spacing:-.025em;
+}
+.app-shell.theme-christmas .welcome-card p,
+.app-shell.theme-christmas .welcome-card .eyebrow,
+.app-shell.theme-christmas .welcome-date,
+.app-shell.theme-christmas .welcome-time {
+  color:#fff8e9 !important;
+  text-shadow:0 1px 3px rgba(13,37,31,.24);
+}
+.app-shell.theme-christmas .welcome-date { color:#f2d99d !important;font-weight:700; }
+.app-shell.theme-christmas .welcome-art {
+  display:grid !important;
+  position:relative;
+  z-index:2;
+  flex:0 0 205px;
+  width:205px;
+  height:145px;
+  margin:0 0 0 8px;
+  transform:none;
+}
+.christmas-hero-illustration {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+}
+.christmas-hero-svg {
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  filter:drop-shadow(0 6px 7px rgba(8,29,25,.22));
+}
+.christmas-hero-skyline { fill:none;stroke:rgba(238,247,244,.62);stroke-width:1.5;stroke-linecap:round; }
+.christmas-hero-stars { fill:#f7dfa1;stroke:none; }
+.christmas-hero-moon { fill:#f5dda0;opacity:.94; }
+.christmas-hero-moon-cut { fill:#315c4b;opacity:.24; }
+.christmas-hero-tree { fill:#286348;stroke:#174a37;stroke-width:1.5;stroke-linejoin:round; }
+.christmas-hero-tree.small { fill:#397557; }
+.christmas-hero-tree-garland { fill:none;stroke:#e6c56f;stroke-width:2.2;stroke-linecap:round; }
+.christmas-hero-bauble { fill:#f0d17d;stroke:#fff0c7;stroke-width:1; }
+.christmas-hero-bauble.red { fill:#cf4b4f;stroke:#f7c5b7; }
+.christmas-hero-tree-star { fill:#f4d27a;stroke:#c89d4d;stroke-width:1; }
+.christmas-hero-deer-body,
+.christmas-hero-deer-neck,
+.christmas-hero-deer-head { fill:#b77a4c;stroke:#794b32;stroke-width:1.7;stroke-linejoin:round; }
+.christmas-hero-deer-head { fill:#c18755; }
+.christmas-hero-deer-legs,
+.christmas-hero-deer-antlers { fill:none;stroke:#70452f;stroke-width:2.6;stroke-linecap:round; }
+.christmas-hero-deer-eye { fill:#2e2925;stroke:none; }
+.christmas-hero-deer-nose { fill:#b52f37;stroke:#f7c4b3;stroke-width:.7; }
+.christmas-hero-sleigh { animation:christmas-sleigh-float 5.5s ease-in-out infinite; }
+.christmas-hero-runner { fill:none;stroke:#dcb568;stroke-width:3;stroke-linecap:round; }
+.christmas-hero-sleigh-body { fill:#c53a45;stroke:#7b2432;stroke-width:1.8;stroke-linejoin:round; }
+.christmas-hero-sleigh-trim { fill:none;stroke:#f0cf7d;stroke-width:2.2;stroke-linecap:round; }
+.christmas-hero-sleigh-seat { fill:#285640;stroke:#174331;stroke-width:1.7; }
+.christmas-hero-present { fill:#e2bd69;stroke:#996d37;stroke-width:1; }
+.christmas-hero-present-ribbon { fill:none;stroke:#fff0c5;stroke-width:1.5; }
+.christmas-hero-santa-face { fill:#efc49e;stroke:#b77b60;stroke-width:1.1; }
+.christmas-hero-santa-beard { fill:#fffdf4;stroke:#e4e1d8;stroke-width:.8; }
+.christmas-hero-santa-hat { fill:#c83e43;stroke:#8e2834;stroke-width:1.5; }
+.christmas-hero-santa-pom { fill:#fffdf7;stroke:#ddd9d0;stroke-width:.8; }
+.christmas-hero-santa-coat { fill:#c83e43;stroke:#8e2834;stroke-width:1.4; }
+.christmas-hero-santa-belt { fill:none;stroke:#4a3029;stroke-width:3; }
+.christmas-hero-santa-buckle { fill:#f2d27b;stroke:#9a7138;stroke-width:.7; }
+.christmas-hero-santa-eye { fill:#49332d;stroke:none; }
+.christmas-hero-globe { filter:drop-shadow(0 5px 5px rgba(20,55,61,.2)); }
+.christmas-hero-globe-shadow { fill:rgba(13,39,42,.12);stroke:none; }
+.christmas-hero-glass { fill:rgba(231,246,250,.55);stroke:#9ac1cc;stroke-width:2.7; }
+.christmas-hero-globe-snow { fill:#fffefa;stroke:#d9ebee;stroke-width:.8; }
+.christmas-hero-snowman,
+.christmas-hero-snowman-head { fill:#fffefa;stroke:#a9c8ce;stroke-width:1.2; }
+.christmas-hero-snowman-hat { fill:#2b654c;stroke:#174a37;stroke-width:1; }
+.christmas-hero-snowman-scarf { fill:#c83e43;stroke:#9b2d37;stroke-width:1; }
+.christmas-hero-snowman-eye { fill:#31423f;stroke:none; }
+.christmas-hero-snowman-nose { fill:#ed9a52;stroke:#c9763c;stroke-width:.6; }
+.christmas-hero-globe-speck { fill:#fff;stroke:none; }
+.christmas-hero-globe-shine { fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.9; }
+.christmas-hero-globe-base { fill:#b93a43;stroke:#852833;stroke-width:1.5; }
+.christmas-hero-globe-base-line { fill:none;stroke:#f1d27d;stroke-width:1.8; }
+.christmas-hero-snowbank { fill:#f9fdff;stroke:none; }
+.christmas-hero-ground-sparkles { fill:#fff0c5;stroke:none; }
+.christmas-hero-caption {
+  position:absolute;
+  right:5px;
+  bottom:0;
+  color:#f5dfaa;
+  font:700 7px/1.2 Arial,sans-serif;
+  letter-spacing:.12em;
+  text-shadow:0 1px 4px rgba(8,29,25,.5);
+  white-space:nowrap;
+}
+
+.app-shell.theme-christmas .panel,
+.app-shell.theme-christmas .stat-card,
+.app-shell.theme-christmas .task-card,
+.app-shell.theme-christmas .habit-card,
+.app-shell.theme-christmas .goal-card,
+.app-shell.theme-christmas .note-card {
+  border-color:#d4e0d8 !important;
+  background:
+    radial-gradient(circle at 100% 0%,rgba(227,238,232,.48),transparent 32%),
+    linear-gradient(145deg,#fffefa,#f7faf7) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(191,157,91,.12),
+    0 6px 18px rgba(34,66,55,.065) !important;
+}
+.app-shell.theme-christmas .panel { border-top:3px solid #a52f3a !important;border-radius:16px; }
+.app-shell.theme-christmas .panel-heading { border-bottom:1px dashed #d9c99f !important; }
+.app-shell.theme-christmas .panel-heading h2,
+.app-shell.theme-christmas .stat-card strong,
+.app-shell.theme-christmas .note-card > strong { color:#285744 !important; }
+.app-shell.theme-christmas .panel-kicker,
+.app-shell.theme-christmas .page-heading .eyebrow,
+.app-shell.theme-christmas .panel-heading::before,
+.app-shell.theme-christmas .panel-heading::after { color:#a52f3a !important; }
+.app-shell.theme-christmas .page-heading h1 { color:#25483d;text-shadow:0 1px 0 rgba(255,255,255,.72); }
+.app-shell.theme-christmas .page-heading-motif,
+.app-shell.theme-christmas .panel-title-motif { color:#b48b4b !important;filter:drop-shadow(0 1px 2px rgba(168,130,65,.13)); }
+.app-shell.theme-christmas .field input,
+.app-shell.theme-christmas .field select,
+.app-shell.theme-christmas .field textarea { background:#fffefa !important;border-color:#d3e0dc !important;color:#243f39 !important; }
+.app-shell.theme-christmas .button-primary,
+.app-shell.theme-christmas .finance-submit {
+  background:linear-gradient(130deg,#a52f3a,#285b47) !important;
+  border:1px solid #9a2935 !important;
+  color:#fffefa !important;
+  box-shadow:0 3px 9px rgba(119,43,52,.13);
+}
+.app-shell.theme-christmas .button-secondary { background:#e7f0eb !important;border-color:#c8d9cf !important;color:#285744 !important; }
+.app-shell.theme-christmas .nav-item.active,
+.app-shell.theme-christmas .mobile-app-bottom-nav > button.active {
+  background:#285b47 !important;
+  color:#fffefa !important;
+  box-shadow:inset 0 0 0 1px #cfae68,0 2px 7px rgba(29,74,54,.15);
+}
+.app-shell.theme-christmas .mobile-page-header,
+.app-shell.theme-christmas .topbar,
+.app-shell.theme-christmas .mobile-app-bottom-nav,
+.app-shell.theme-christmas .finance-mobile-bottom-nav {
+  background:linear-gradient(180deg,#fffefa,#f0f5f1) !important;
+  border-color:#d3c08e !important;
+}
+.app-shell.theme-christmas .mobile-app-bottom-nav,
+.app-shell.theme-christmas .finance-mobile-bottom-nav { box-shadow:0 -5px 18px rgba(33,66,53,.1); }
+.app-shell.theme-christmas .theme-card { border-color:#d6e1dc !important;background:linear-gradient(145deg,#fffefa,#f4f8f5) !important; }
+.app-shell.theme-christmas .theme-card.selected { outline:2px solid #d0aa62 !important;box-shadow:0 5px 16px rgba(151,113,49,.14) !important; }
+.app-shell.theme-christmas .theme-selected { color:#a52f3a !important; }
+.app-shell.theme-christmas .theme-preview-christmas {
+  position:relative;
+  overflow:hidden;
+  border:1px solid #d1ad68 !important;
+  background:
+    radial-gradient(circle at 18% 22%,rgba(255,255,255,.95) 0 2px,transparent 3px),
+    radial-gradient(circle at 78% 35%,rgba(244,220,160,.95) 0 4px,transparent 5px),
+    radial-gradient(ellipse at 50% 110%,#467b62 0 25%,transparent 26%),
+    linear-gradient(145deg,#173a42 0%,#285e4c 52%,#a33740 100%) !important;
+}
+.app-shell.theme-christmas .theme-preview-christmas span { display:none; }
+.app-shell.theme-christmas .theme-preview-christmas::before {
+  content:"✦  ❄  ✧";
+  position:absolute;
+  top:7px;
+  left:9px;
+  color:#f6dfaa;
+  font-size:13px;
+  letter-spacing:.16em;
+}
+.app-shell.theme-christmas .theme-preview-christmas::after {
+  content:"🎄";
+  position:absolute;
+  right:9px;
+  bottom:2px;
+  color:#fffefa;
+  font-size:42px;
+  line-height:1;
+  filter:drop-shadow(0 3px 3px rgba(9,31,25,.3));
+}
+.app-shell.theme-christmas .scene-christmas {
+  display:block;
+  fill:none;
+  stroke:#315f50;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  opacity:.96;
+}
+.app-shell.theme-christmas .christmas-night-sky { fill:rgba(32,71,69,.045);stroke:none; }
+.app-shell.theme-christmas .christmas-hill { fill:#d8e7e4;stroke:none; }
+.app-shell.theme-christmas .christmas-hill-front { fill:#f8fcfb;opacity:.98; }
+.app-shell.theme-christmas .christmas-evergreen {
+  fill:#286348;stroke:#174a37;stroke-width:2;
+  filter:drop-shadow(0 4px 4px rgba(34,74,56,.14));
+}
+.app-shell.theme-christmas .christmas-evergreen-right { fill:#3e7959; }
+.app-shell.theme-christmas .christmas-tree-garland { fill:none;stroke:#e9c776;stroke-width:3.3;stroke-dasharray:2 4; }
+.app-shell.theme-christmas .christmas-tree-star { fill:#ffe18b;stroke:#c89b50;filter:drop-shadow(0 0 5px rgba(247,211,122,.42)); }
+.app-shell.theme-christmas .christmas-igloo {
+  fill:#f9fdff;stroke:#8eb4c0;stroke-width:2.4;
+  filter:drop-shadow(0 4px 5px rgba(71,113,127,.18));
+}
+.app-shell.theme-christmas .christmas-igloo-door { fill:#6f99a5;stroke:#4d7885; }
+.app-shell.theme-christmas .christmas-reindeer-body,
+.app-shell.theme-christmas .christmas-reindeer-neck,
+.app-shell.theme-christmas .christmas-reindeer-head {
+  fill:#b47a4b;stroke:#774b32;stroke-width:2;
+  filter:drop-shadow(0 2px 2px rgba(69,43,28,.12));
+}
+.app-shell.theme-christmas .christmas-antlers,
+.app-shell.theme-christmas .christmas-reindeer-legs { fill:none;stroke:#70452f;stroke-width:3.1; }
+.app-shell.theme-christmas .christmas-harness { fill:none;stroke:#c84049;stroke-width:3.2; }
+.app-shell.theme-christmas .christmas-sleigh-scene { filter:drop-shadow(0 4px 5px rgba(39,55,46,.18)); }
+.app-shell.theme-christmas .christmas-sleigh-body { fill:#c53a45;stroke:#872935;stroke-width:2.3; }
+.app-shell.theme-christmas .christmas-sleigh-runner { fill:none;stroke:#e6c16e;stroke-width:3.3; }
+.app-shell.theme-christmas .christmas-santa-hat,
+.app-shell.theme-christmas .christmas-santa-coat { fill:#d04449;stroke:#922b37; }
+.app-shell.theme-christmas .christmas-snowglobe { stroke:#75a9b8;stroke-width:2.2;filter:drop-shadow(0 5px 7px rgba(49,91,100,.2)); }
+.app-shell.theme-christmas .christmas-globe-glass { fill:rgba(231,246,250,.53);stroke:#88b4c1;stroke-width:3.2; }
+.app-shell.theme-christmas .christmas-globe-base { fill:#b8323d;stroke:#852833;stroke-width:2; }
+.app-shell.theme-christmas .christmas-snowman-hat { fill:#285b47;stroke:#194331; }
+.app-shell.theme-christmas .christmas-snowman-button { fill:#b8323d;stroke:none; }
+.app-shell.theme-christmas .christmas-snowfall { display:none; }
+
+.app-shell.theme-christmas > .christmas-screen-snowfall::before {
+  opacity:.92;
+  background-image:
+    radial-gradient(circle at 24px 32px,rgba(255,255,255,.98) 0 1.7px,transparent 2.6px),
+    radial-gradient(circle at 78px 116px,rgba(255,255,255,.9) 0 1.2px,transparent 2px),
+    radial-gradient(circle at 142px 62px,rgba(255,255,255,.95) 0 1.8px,transparent 2.7px),
+    radial-gradient(circle at 192px 178px,rgba(255,255,255,.82) 0 1.1px,transparent 2px);
+  background-size:180px 210px,240px 270px,310px 300px,360px 390px;
+}
+.app-shell.theme-christmas > .christmas-screen-snowfall::after {
+  opacity:.66;
+  background-image:
+    radial-gradient(circle at 54px 42px,rgba(255,255,255,.96) 0 2px,transparent 2.8px),
+    radial-gradient(circle at 148px 158px,rgba(255,255,255,.84) 0 1.4px,transparent 2.2px),
+    radial-gradient(circle at 226px 92px,rgba(255,255,255,.9) 0 2px,transparent 2.9px),
+    radial-gradient(circle at 302px 230px,rgba(255,255,255,.78) 0 1.2px,transparent 2px);
+  background-size:220px 250px,300px 320px,380px 400px,430px 470px;
+}
+@keyframes christmas-edge-drift {
+  0%,100% { transform:translate3d(0,0,0) rotate(-4deg); }
+  50% { transform:translate3d(5px,12px,0) rotate(5deg); }
+}
+@keyframes christmas-sleigh-float {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-3px); }
+}
+@media (max-width:760px) {
+  .app-shell.theme-christmas .welcome-card {
+    min-height:166px;
+    padding:19px 14px;
+    border-radius:17px;
+  }
+  .app-shell.theme-christmas .welcome-card > div:first-child {
+    max-width:calc(100% - 112px);
+    align-self:flex-start;
+  }
+  .app-shell.theme-christmas .welcome-card h2 { font-size:24px;line-height:1.08; }
+  .app-shell.theme-christmas .welcome-card p { max-width:175px;font-size:10px;line-height:1.45; }
+  .app-shell.theme-christmas .welcome-art {
+    position:relative;
+    flex:0 0 116px;
+    width:116px;
+    height:119px;
+    margin:13px 0 0 -4px;
+    display:grid !important;
+  }
+  .app-shell.theme-christmas .christmas-hero-caption { font-size:5px;right:0;letter-spacing:.06em; }
+}
+@media (max-width:350px) {
+  .app-shell.theme-christmas .welcome-card { padding:16px 10px; }
+  .app-shell.theme-christmas .welcome-card > div:first-child { max-width:calc(100% - 102px); }
+  .app-shell.theme-christmas .welcome-art { flex-basis:105px;width:105px;height:112px; }
+  .app-shell.theme-christmas .welcome-card h2 { font-size:21px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-shell.theme-christmas .atmosphere-leaf,
+  .app-shell.theme-christmas .atmosphere-ornament,
+  .app-shell.theme-christmas .christmas-hero-sleigh,
+  .app-shell.theme-christmas > .christmas-screen-snowfall::before,
+  .app-shell.theme-christmas > .christmas-screen-snowfall::after {
+    animation:none !important;
+  }
+}
