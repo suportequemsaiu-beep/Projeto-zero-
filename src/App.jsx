@@ -41,7 +41,8 @@ const THEMES = [
   { id: 'princess-kingdom', name: 'Reino das Princesas', note: 'Princesas, vestidos, coroas e castelos encantados', swatches: ['#f8e7f2', '#c28bb7', '#8c75b7'] },
   { id: 'cars-adventure', name: 'Mundo dos Carros', note: 'Carros com personalidade, estradas e aventuras', swatches: ['#f7e4d9', '#dc5544', '#317ca8'] },
   { id: 'astronaut', name: 'Astronauta', note: 'Missões espaciais, foguetes e exploração', swatches: ['#e7f0f6', '#477baf', '#e17d52'] },
-  { id: 'formula-one', name: 'Fórmula 1', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] }
+  { id: 'formula-one', name: 'Fórmula 1', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] },
+  { id: 'christmas', name: 'Natal Encantado', note: 'Globo de neve, trenó, renas e uma paisagem nevada', swatches: ['#f7f0e6', '#b84440', '#315f50'] }
 ];
 
 
@@ -543,6 +544,14 @@ function ThemeMotif({ className = '' }) {
         <path d="M48 43L55 28H74L82 43M58 28V18H70V28M9 62H120"/>
         <circle cx="32" cy="74" r="7"/><circle cx="91" cy="74" r="7"/>
         <path d="M100 11L112 18L100 25L112 32M16 11L28 18L16 25L28 32"/>
+      </g>
+      <g className="motif-christmas" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M64 8L70 24L87 26L74 37L78 54L64 45L50 54L54 37L41 26L58 24Z" />
+        <path d="M30 82L47 55L64 82Z M39 69L47 52L55 69Z M47 82V91M37 91H57" />
+        <circle cx="91" cy="70" r="15" />
+        <circle cx="91" cy="59" r="7" />
+        <path d="M85 54L81 47L88 51M97 54L101 47L94 51M85 67H97M87 76H95" />
+        <path d="M16 16L19 23L26 26L19 29L16 36L13 29L6 26L13 23Z M109 12L112 19L119 22L112 25L109 32L106 25L99 22L106 19Z" />
       </g>
       </g>
     </svg>
@@ -3173,6 +3182,103 @@ function App() {
               </g>
               <path className="f1-speed" d="M20 740H140M38 758H126M255 80H350M273 98H335"/>
               <circle className="f1-trophy-star" cx="315" cy="610" r="24"/><path className="f1-trophy-star-lines" d="M315 573V647M278 610H352M289 584L341 636M341 584L289 636"/>
+            </g>
+            <g className="scene-christmas">
+              <path className="christmas-night-sky" d="M0 0H390V844H0Z" />
+              <path className="christmas-hill christmas-hill-back" d="M0 650Q58 585 118 644T244 630T390 622V844H0Z" />
+              <path className="christmas-hill christmas-hill-front" d="M0 738Q82 677 156 725T300 704T390 728V844H0Z" />
+
+              <g className="christmas-evergreen" transform="translate(12 470)">
+                <path d="M42 0L4 58H25L-2 99H22L-14 146H98L62 99H86L59 58H80Z" />
+                <path d="M42 137V174" />
+                <circle cx="23" cy="78" r="5" className="christmas-bauble" />
+                <circle cx="59" cy="104" r="5" className="christmas-bauble red" />
+                <path d="M16 149H69" className="christmas-tree-garland" />
+                <path d="M42 -9L47 2L59 3L50 11L53 23L42 17L31 23L34 11L25 3L37 2Z" className="christmas-tree-star" />
+              </g>
+              <g className="christmas-evergreen christmas-evergreen-right" transform="translate(324 548) scale(.82)">
+                <path d="M42 0L4 58H25L-2 99H22L-14 146H98L62 99H86L59 58H80Z" />
+                <path d="M42 137V174" />
+                <circle cx="23" cy="78" r="5" className="christmas-bauble red" />
+                <circle cx="59" cy="104" r="5" className="christmas-bauble" />
+                <path d="M16 149H69" className="christmas-tree-garland" />
+              </g>
+
+              <g className="christmas-igloo" transform="translate(25 660)">
+                <path d="M0 70A52 52 0 0 1 104 70Z" />
+                <path d="M0 70H104M9 51H95M20 31H84M36 14H68" />
+                <path d="M17 51V70M43 31V51M69 31V51M91 51V70M52 14V31" />
+                <path d="M40 70V45A14 14 0 0 1 68 45V70Z" className="christmas-igloo-door" />
+                <path d="M52 46V70" className="christmas-igloo-door-line" />
+              </g>
+
+              <g className="christmas-sleigh-scene" transform="translate(72 245)">
+                <path className="christmas-reindeer-body" d="M8 34Q22 18 42 29L54 40L43 52H15Z" />
+                <path className="christmas-reindeer-neck" d="M38 30L48 13L59 15L58 31L48 39Z" />
+                <path className="christmas-reindeer-head" d="M51 14Q58 3 70 10L73 22L61 28L53 23Z" />
+                <path className="christmas-antlers" d="M59 9L55 0L50 4L52 -5M66 9L72 1L77 4L76 -3M54 15L48 9" />
+                <path className="christmas-reindeer-legs" d="M17 48L13 69M31 49L30 68M45 46L50 66M55 43L60 61" />
+                <circle cx="66" cy="16" r="1.8" className="christmas-reindeer-eye" />
+                <path className="christmas-harness" d="M9 32Q33 24 52 34L68 23" />
+
+                <g transform="translate(78 10)">
+                  <path className="christmas-sleigh-body" d="M0 40H76L68 58H18Q7 57 0 40Z" />
+                  <path className="christmas-sleigh-runner" d="M-8 60Q8 74 32 68H81M7 57L0 67" />
+                  <path className="christmas-sleigh-seat" d="M20 39L27 22H57L68 40" />
+                  <circle cx="39" cy="14" r="11" className="christmas-santa-face" />
+                  <path d="M28 16Q38 24 50 16L48 29H31Z" className="christmas-santa-beard" />
+                  <path d="M27 8Q31 -6 46 -2L54 9L44 12L36 7L29 15Z" className="christmas-santa-hat" />
+                  <circle cx="51" cy="8" r="4" className="christmas-santa-pom" />
+                  <path d="M27 29Q39 22 54 30L63 40H19Z" className="christmas-santa-coat" />
+                  <circle cx="39" cy="31" r="2" className="christmas-santa-button" />
+                  <path d="M18 39L11 31" className="christmas-santa-arm" />
+                </g>
+                <path className="christmas-flight-trail" d="M-8 22Q-28 8 -43 20M-18 44Q-35 37 -48 47" />
+              </g>
+
+              <g className="christmas-snowglobe" transform="translate(210 430)">
+                <circle cx="78" cy="82" r="75" className="christmas-globe-glass" />
+                <path d="M30 93A48 48 0 0 1 126 93V109H30Z" className="christmas-globe-ground" />
+                <circle cx="78" cy="68" r="24" className="christmas-snowman-body" />
+                <circle cx="78" cy="36" r="16" className="christmas-snowman-head" />
+                <path d="M63 22L78 5L93 22Z" className="christmas-snowman-hat" />
+                <path d="M63 24H93" className="christmas-snowman-hat-band" />
+                <circle cx="72" cy="35" r="1.7" className="christmas-snowman-eye" />
+                <circle cx="84" cy="35" r="1.7" className="christmas-snowman-eye" />
+                <path d="M78 39L88 42L78 44Z" className="christmas-snowman-nose" />
+                <path d="M72 50Q78 56 84 50" className="christmas-snowman-smile" />
+                <circle cx="78" cy="64" r="2.5" className="christmas-snowman-button" />
+                <circle cx="78" cy="75" r="2.5" className="christmas-snowman-button" />
+                <path d="M61 59L47 49M95 59L109 49" className="christmas-snowman-arms" />
+                <path d="M27 47Q43 12 72 8" className="christmas-globe-shine" />
+                <circle cx="43" cy="61" r="2.5" className="christmas-snow-speck" />
+                <circle cx="111" cy="81" r="3" className="christmas-snow-speck" />
+                <circle cx="48" cy="104" r="2" className="christmas-snow-speck" />
+                <path d="M33 126H123Q119 144 104 148H52Q37 143 33 126Z" className="christmas-globe-base" />
+                <path d="M43 132H113M49 140H107" className="christmas-globe-base-line" />
+                <path d="M73 132L78 124L83 132" className="christmas-globe-base-star" />
+              </g>
+
+              <g className="christmas-snowfall" aria-hidden="true">
+                <circle className="christmas-flake" cx="19" cy="68" r="2.4" />
+                <circle className="christmas-flake" cx="88" cy="118" r="1.7" />
+                <circle className="christmas-flake" cx="162" cy="54" r="2.1" />
+                <circle className="christmas-flake" cx="224" cy="133" r="1.6" />
+                <circle className="christmas-flake" cx="296" cy="69" r="2.5" />
+                <circle className="christmas-flake" cx="365" cy="150" r="1.8" />
+                <circle className="christmas-flake" cx="46" cy="275" r="1.7" />
+                <circle className="christmas-flake" cx="145" cy="220" r="2.4" />
+                <circle className="christmas-flake" cx="197" cy="315" r="1.8" />
+                <circle className="christmas-flake" cx="345" cy="284" r="2.2" />
+                <circle className="christmas-flake" cx="14" cy="410" r="1.8" />
+                <circle className="christmas-flake" cx="168" cy="472" r="2.3" />
+                <circle className="christmas-flake" cx="367" cy="438" r="1.8" />
+                <circle className="christmas-flake" cx="120" cy="555" r="1.8" />
+                <circle className="christmas-flake" cx="186" cy="628" r="2.2" />
+                <circle className="christmas-flake" cx="310" cy="622" r="1.7" />
+                <circle className="christmas-flake" cx="365" cy="744" r="2.1" />
+                <circle className="christmas-flake" cx="131" cy="790" r="1.7" />
+              </g>
             </g>
           </svg>
   ), [data.theme]);
