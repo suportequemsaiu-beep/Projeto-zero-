@@ -3123,7 +3123,6 @@ function App() {
               </g>
               <path className="princess-scene-sparkles" d="M32 195L38 210L53 216L38 222L32 237L26 222L11 216L26 210Z M365 360L370 372L382 377L370 382L365 394L360 382L348 377L360 372Z"/>
             </g>
-            </g>
             <g className="scene-cars-adventure">
               <circle className="cars-sun" cx="314" cy="172" r="54"/>
               <path className="cars-mesa-back" d="M-18 360L26 304L62 322L112 248L151 282L194 218L242 279L278 242L325 300L364 266L410 329V520H-18Z"/>
