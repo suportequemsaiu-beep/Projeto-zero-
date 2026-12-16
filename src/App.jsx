@@ -42,7 +42,7 @@ const THEMES = [
   { id: 'cars-adventure', name: 'Mundo dos Carros', note: 'Carros com personalidade, estradas e aventuras', swatches: ['#f7e4d9', '#dc5544', '#317ca8'] },
   { id: 'astronaut', name: 'Astronauta', note: 'Missões espaciais, foguetes e exploração', swatches: ['#e7f0f6', '#477baf', '#e17d52'] },
   { id: 'formula-one', name: 'Fórmula 1', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] },
-  { id: 'christmas', name: 'Natal Encantado', note: 'Globo de neve, trenó, renas e uma paisagem nevada', swatches: ['#f7f0e6', '#b84440', '#315f50'] }
+  { id: 'christmas', name: 'Natal Encantado', note: 'Papai Noel, renas, trenó, globo de neve e uma vila iluminada', swatches: ['#eaf2f4', '#a52f3a', '#285b47'] }
 ];
 
 
@@ -1950,6 +1950,76 @@ function App() {
                 <path className="football-hero-corner" d="M31 60V48M159 60V48M31 48L43 52M159 48L147 52" />
               </svg>
               <span className="football-hero-caption">JOGO · PAIXÃO · CONQUISTA</span>
+            </div>
+          ) : data.theme === 'christmas' ? (
+            <div className="christmas-hero-illustration">
+              <svg className="christmas-hero-svg" viewBox="0 0 220 150" role="presentation" aria-hidden="true">
+                <path className="christmas-hero-skyline" d="M4 127L4 94L18 80L32 94V127M14 94V84M26 94V84M183 127V91L197 77L211 91V127M192 91V82M204 91V82" />
+                <path className="christmas-hero-stars" d="M20 23L24 32L33 36L24 40L20 49L16 40L7 36L16 32Z M122 12L125 19L132 22L125 25L122 32L119 25L112 22L119 19Z M184 35L187 41L193 44L187 47L184 53L181 47L175 44L181 41Z" />
+                <circle className="christmas-hero-moon" cx="169" cy="23" r="12" />
+                <path className="christmas-hero-moon-cut" d="M174 12Q166 22 175 33Q160 32 158 21Q160 10 174 12Z" />
+                <g className="christmas-hero-tree" transform="translate(3 52)">
+                  <path d="M24 0L4 27H15L0 49H11L-5 72H53L37 49H48L33 27H44Z" />
+                  <path className="christmas-hero-tree-garland" d="M10 34Q25 44 39 34M5 55Q25 66 47 54" />
+                  <circle className="christmas-hero-bauble" cx="15" cy="39" r="3" />
+                  <circle className="christmas-hero-bauble red" cx="36" cy="57" r="3" />
+                  <path className="christmas-hero-tree-star" d="M24 -8L28 0L37 1L30 7L32 16L24 12L16 16L18 7L11 1L20 0Z" />
+                </g>
+                <g className="christmas-hero-tree small" transform="translate(178 76) scale(.62)">
+                  <path d="M24 0L4 27H15L0 49H11L-5 72H53L37 49H48L33 27H44Z" />
+                  <path className="christmas-hero-tree-garland" d="M10 34Q25 44 39 34M5 55Q25 66 47 54" />
+                  <circle className="christmas-hero-bauble" cx="15" cy="39" r="3" />
+                  <circle className="christmas-hero-bauble red" cx="36" cy="57" r="3" />
+                </g>
+                <g className="christmas-hero-reindeer" transform="translate(27 59) scale(.72)">
+                  <path className="christmas-hero-deer-body" d="M4 27Q19 11 39 24L46 33L36 40H12Z" />
+                  <path className="christmas-hero-deer-neck" d="M35 25L42 9L52 10L50 27L40 34Z" />
+                  <path className="christmas-hero-deer-head" d="M46 10Q51 0 62 5L65 17L54 23L47 18Z" />
+                  <path className="christmas-hero-deer-legs" d="M14 38L11 56M28 38L27 56M39 35L43 52" />
+                  <path className="christmas-hero-deer-antlers" d="M51 6L46 -2L41 2L42 -5M59 5L64 -2L68 1L66 -6" />
+                  <circle className="christmas-hero-deer-eye" cx="58" cy="11" r="1.7" />
+                  <circle className="christmas-hero-deer-nose" cx="65" cy="17" r="2.4" />
+                </g>
+                <g className="christmas-hero-sleigh" transform="translate(75 66)">
+                  <path className="christmas-hero-runner" d="M-5 43Q8 57 31 51H75Q89 49 88 41M6 41L0 51" />
+                  <path className="christmas-hero-sleigh-body" d="M2 17H78L70 39H22Q7 38 2 17Z" />
+                  <path className="christmas-hero-sleigh-trim" d="M5 19H75M22 39H70" />
+                  <path className="christmas-hero-sleigh-seat" d="M21 17L29 0H60L72 17" />
+                  <rect className="christmas-hero-present" x="9" y="4" width="17" height="13" rx="2" />
+                  <path className="christmas-hero-present-ribbon" d="M17 4V17M9 9H26M17 4Q9 -3 8 2Q9 7 17 4Q25 -3 26 2Q25 7 17 4Z" />
+                  <g className="christmas-hero-santa">
+                    <circle className="christmas-hero-santa-face" cx="49" cy="-7" r="10" />
+                    <path className="christmas-hero-santa-beard" d="M40 -3Q49 8 58 -3L56 7Q49 17 42 7Z" />
+                    <path className="christmas-hero-santa-hat" d="M39 -12Q40 -26 54 -22L63 -10L53 -8L45 -13L41 -3Z" />
+                    <circle className="christmas-hero-santa-pom" cx="62" cy="-12" r="3.2" />
+                    <path className="christmas-hero-santa-coat" d="M39 8Q49 2 59 8L67 18H32Z" />
+                    <path className="christmas-hero-santa-belt" d="M37 13H62" />
+                    <circle className="christmas-hero-santa-buckle" cx="50" cy="13" r="2.2" />
+                    <circle className="christmas-hero-santa-eye" cx="46" cy="-8" r="1.2" />
+                    <circle className="christmas-hero-santa-eye" cx="53" cy="-8" r="1.2" />
+                  </g>
+                </g>
+                <g className="christmas-hero-globe" transform="translate(174 104)">
+                  <circle className="christmas-hero-globe-shadow" cx="0" cy="0" r="34" />
+                  <circle className="christmas-hero-glass" cx="0" cy="-2" r="31" />
+                  <path className="christmas-hero-globe-snow" d="M-24 8Q-9 1 0 8T24 7V18H-24Z" />
+                  <circle className="christmas-hero-snowman" cx="0" cy="4" r="10" />
+                  <circle className="christmas-hero-snowman-head" cx="0" cy="-12" r="7" />
+                  <path className="christmas-hero-snowman-hat" d="M-8 -19L0 -27L8 -19Z" />
+                  <path className="christmas-hero-snowman-scarf" d="M-8 -4Q0 1 8 -4L8 1Q0 6 -8 1Z" />
+                  <circle className="christmas-hero-snowman-eye" cx="-3" cy="-13" r="1" />
+                  <circle className="christmas-hero-snowman-eye" cx="3" cy="-13" r="1" />
+                  <path className="christmas-hero-snowman-nose" d="M0 -10L7 -8L0 -6Z" />
+                  <circle className="christmas-hero-globe-speck" cx="-18" cy="-8" r="1.7" />
+                  <circle className="christmas-hero-globe-speck" cx="17" cy="-1" r="1.5" />
+                  <path className="christmas-hero-globe-shine" d="M-22 -10Q-15 -27 -1 -28" />
+                  <path className="christmas-hero-globe-base" d="M-25 28H25L20 40H-20Z" />
+                  <path className="christmas-hero-globe-base-line" d="M-18 33H18M-14 38H14" />
+                </g>
+                <path className="christmas-hero-snowbank" d="M0 137Q38 126 73 136T147 134T220 132V150H0Z" />
+                <path className="christmas-hero-ground-sparkles" d="M60 118L63 124L69 126L63 128L60 134L57 128L51 126L57 124Z M137 125L139 129L143 131L139 133L137 137L135 133L131 131L135 129Z" />
+              </svg>
+              <span className="christmas-hero-caption">NOITE DE NATAL · MAGIA NO AR</span>
             </div>
           ) : (
             <>
