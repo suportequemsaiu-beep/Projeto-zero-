@@ -3134,34 +3134,7 @@ function App() {
               <path className="cars-road-back" d="M-30 690Q80 590 180 645T420 620V844H-30Z"/>
               <path className="cars-road-center" d="M-10 755Q100 685 190 735T410 704"/>
               <path className="cars-town-cloud" d="M104 145Q113 126 132 136Q145 113 166 129Q189 126 192 148Z"/>
-              <g className="cars-friend-car" transform="translate(40 440) scale(1.16)">
-                <ellipse className="cars-friend-shadow" cx="133" cy="145" rx="124" ry="11"/>
-                <circle className="cars-friend-wheel" cx="62" cy="112" r="25"/>
-                <circle className="cars-friend-wheel" cx="195" cy="112" r="25"/>
-                <circle className="cars-friend-tire-highlight" cx="62" cy="112" r="17"/>
-                <circle className="cars-friend-tire-highlight" cx="195" cy="112" r="17"/>
-                <path className="cars-friend-body" d="M17 93Q10 87 14 74Q17 65 31 59L51 51L69 26Q78 12 100 12H150Q172 12 184 34L199 58L222 63Q244 68 250 87L251 103Q250 116 237 119H26Q14 117 14 105Z"/>
-                <path className="cars-friend-roof" d="M68 54L83 29Q90 18 104 18H148Q166 18 176 39L184 55Z"/>
-                <path className="cars-friend-side-window" d="M88 49L101 27H124V51ZM130 27H148Q162 28 171 49L174 53H130Z"/>
-                <path className="cars-friend-windshield" d="M151 23Q169 26 180 47L185 58L149 57Z"/>
-                <path className="cars-friend-eye-white" d="M155 31Q163 26 169 34L169 50Q161 56 155 49Z"/>
-                <path className="cars-friend-eye-white" d="M173 34Q181 29 186 38L187 51Q180 57 174 50Z"/>
-                <ellipse className="cars-friend-eye-pupil" cx="164" cy="41" rx="3.6" ry="5.2"/>
-                <ellipse className="cars-friend-eye-pupil" cx="181" cy="43" rx="3.6" ry="5.2"/>
-                <path className="cars-friend-brow" d="M154 29Q162 24 170 29M173 32Q180 27 187 33"/>
-                <path className="cars-friend-hood" d="M190 62Q216 60 239 78L235 91Q211 82 189 84Z"/>
-                <path className="cars-friend-headlight" d="M229 72Q241 71 245 82Q240 91 228 87Z"/>
-                <path className="cars-friend-smile" d="M196 91Q215 108 239 91"/>
-                <path className="cars-friend-grille" d="M205 104Q221 110 238 102"/>
-                <path className="cars-friend-bumper" d="M219 115Q235 118 246 109"/>
-                <path className="cars-friend-door" d="M111 59L108 99Q130 105 153 98L157 59"/>
-                <path className="cars-friend-door-line" d="M121 62L119 92M145 62L145 91"/>
-                <path className="cars-friend-number" d="M79 67L98 67L98 87L79 87Z"/>
-                <path className="cars-friend-number-detail" d="M87 71V83M92 71V83"/>
-                <path className="cars-friend-mirror" d="M177 54Q190 48 194 60L186 66Z"/>
-                <circle className="cars-friend-hub" cx="62" cy="112" r="9"/>
-                <circle className="cars-friend-hub" cx="195" cy="112" r="9"/>
-              </g>
+              <image className="cars-character-image" href="/cars-character.webp" x="18" y="398" width="354" height="245" preserveAspectRatio="xMidYMid meet"/>
               <path className="cars-road-mark" d="M15 790H80M275 760H352"/>
             </g>
             <g className="scene-astronaut">
