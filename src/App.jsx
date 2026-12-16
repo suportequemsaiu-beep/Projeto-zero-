@@ -3105,9 +3105,25 @@ function App() {
               <path className="princess-star" d="M105 175L111 191L128 197L111 203L105 220L99 203L82 197L99 191Z M292 430L297 443L311 448L297 453L292 467L287 453L273 448L287 443Z"/>
               <path className="princess-rose-vine" d="M0 610Q45 565 20 520T58 445M390 610Q345 565 370 520T332 445"/><circle className="princess-gem" cx="195" cy="126" r="13"/>
               <g className="princess-character-stage">
-                <path className="princess-original-crown" d="M130 560L145 510L174 540L195 490L216 540L245 510L260 560Z"/>
-                <path className="princess-original-gem" d="M195 520L207 540L195 560L183 540Z"/>
-                <path className="princess-original-banner" d="M112 580Q195 620 278 580L260 650Q195 680 130 650Z"/>
+                <ellipse className="princess-character-shadow" cx="195" cy="715" rx="73" ry="12"/>
+                <path className="princess-character-hair" d="M151 567Q137 516 170 490Q198 467 226 493Q258 520 239 574L252 650L230 687L155 687L137 642Z"/>
+                <path className="princess-character-dress" d="M174 590Q195 579 216 590Q246 609 269 710H121Q144 609 174 590Z"/>
+                <path className="princess-character-sleeve" d="M171 597Q151 590 140 615L158 641L180 621ZM219 597Q239 590 250 615L232 641L210 621Z"/>
+                <path className="princess-character-arm" d="M145 618Q128 637 144 659L160 651L159 633M245 618Q262 637 246 659L230 651L231 633Z"/>
+                <path className="princess-character-neck" d="M183 578H207V608Q195 621 183 608Z"/>
+                <ellipse className="princess-character-face" cx="195" cy="552" rx="34" ry="42"/>
+                <path className="princess-character-fringe" d="M160 555Q154 515 183 507Q216 497 232 531Q217 523 207 535Q190 518 174 545L168 565Z"/>
+                <path className="princess-character-sidehair" d="M163 550Q147 568 155 608L173 631L179 587L174 557ZM226 547Q244 566 236 608L217 631L211 587L217 556Z"/>
+                <path className="princess-character-eyes" d="M179 553Q184 548 189 553M201 553Q206 548 211 553"/>
+                <circle className="princess-character-pupil" cx="185" cy="555" r="2.2"/><circle className="princess-character-pupil" cx="205" cy="555" r="2.2"/>
+                <path className="princess-character-smile" d="M188 573Q195 581 202 573"/>
+                <path className="princess-character-bodice" d="M177 605Q195 616 213 605L228 652H162Z"/>
+                <path className="princess-character-waist" d="M154 651Q195 665 236 651L240 666Q195 681 150 666Z"/>
+                <path className="princess-character-crown" d="M165 523L171 489L188 512L195 477L202 512L219 489L225 523Z"/>
+                <path className="princess-character-crown-band" d="M164 521Q195 532 226 521L222 536Q195 545 168 536Z"/>
+                <path className="princess-character-crown-gem" d="M195 496L202 508L195 520L188 508Z"/>
+                <path className="princess-character-skirt-detail" d="M195 673L203 688L220 690L207 701L210 717L195 709L180 717L183 701L170 690L187 688Z"/>
+                <path className="princess-character-dress-folds" d="M175 665Q163 690 156 708M215 665Q227 690 234 708"/>
               </g>
             </g>
             <g className="scene-cars-adventure">
@@ -3118,17 +3134,27 @@ function App() {
               <path className="cars-route-sign" d="M24 208H96L108 228L96 286H24L12 228Z"/>
               <text className="cars-route-text" x="60" y="242" textAnchor="middle">ROUTE</text>
               <text className="cars-route-number" x="60" y="271" textAnchor="middle">66</text>
-              <path className="cars-track-outer" d="M-35 645C70 530 298 530 425 650"/>
-              <path className="cars-track-inner" d="M-35 645C70 548 298 548 425 650"/>
-              <path className="cars-checker-flag" d="M280 190V112H354V190M280 112H298V130H280M316 112H334V130H316M298 130H316V148H298M334 130H352V148H334M280 148H298V166H280M316 148H334V166H316"/>
-              <g className="cars-original-racer" transform="translate(52 445)">
-                <path d="M0 54L18 25L55 12L126 12L157 31L184 38L196 57L188 76H8Z" className="cars-original-body"/>
-                <path d="M62 14L78 -8H124L145 14Z" className="cars-original-window"/>
-                <circle cx="47" cy="76" r="19" className="cars-original-wheel"/><circle cx="157" cy="76" r="19" className="cars-original-wheel"/>
-                <path d="M84 35H119M101 20V51" className="cars-original-detail"/>
+              <path className="cars-road-back" d="M-30 690Q80 590 180 645T420 620V844H-30Z"/>
+              <path className="cars-road-center" d="M-10 755Q100 685 190 735T410 704"/>
+              <path className="cars-town-cloud" d="M104 145Q113 126 132 136Q145 113 166 129Q189 126 192 148Z"/>
+              <g className="cars-friend-car" transform="translate(46 448)">
+                <path className="cars-friend-shadow" d="M10 132Q102 147 224 130Q204 151 45 151Z"/>
+                <path className="cars-friend-body" d="M8 91Q10 71 28 62L55 54L76 23Q87 8 111 8H149Q170 9 182 31L198 57L218 64Q232 70 234 91L230 113Q226 126 210 127H24Q8 123 8 108Z"/>
+                <path className="cars-friend-roof" d="M70 52L87 25Q93 17 111 17H146Q160 18 169 34L181 55Z"/>
+                <path className="cars-friend-window" d="M91 48L104 25H126V49ZM135 25H146Q157 26 164 40L170 49H135Z"/>
+                <path className="cars-friend-windshield" d="M183 42Q199 52 208 67L185 65L171 49Z"/>
+                <path className="cars-friend-eye-white" d="M176 46Q186 39 194 49L195 64L178 63Z"/>
+                <ellipse className="cars-friend-eye-white" cx="202" cy="64" rx="9" ry="12"/>
+                <circle className="cars-friend-eye-pupil" cx="187" cy="53" r="4.4"/><circle className="cars-friend-eye-pupil" cx="203" cy="64" r="4.4"/>
+                <path className="cars-friend-smile" d="M190 89Q205 101 220 88"/>
+                <path className="cars-friend-bumper" d="M204 106Q222 109 230 99"/>
+                <path className="cars-friend-headlight" d="M219 76Q231 75 232 86Q223 93 214 87Z"/>
+                <circle className="cars-friend-wheel" cx="58" cy="119" r="25"/><circle className="cars-friend-wheel" cx="188" cy="119" r="25"/>
+                <circle className="cars-friend-hub" cx="58" cy="119" r="11"/><circle className="cars-friend-hub" cx="188" cy="119" r="11"/>
+                <path className="cars-friend-door" d="M116 61V102M116 73H151"/>
+                <path className="cars-friend-mirror" d="M171 57Q185 48 192 58L187 68Z"/>
               </g>
-              <path className="cars-road-mark" d="M0 710H390M0 720H390"/>
-              <path className="cars-speed-lines" d="M6 250H66M0 266H48M330 355H390M344 371H390M25 760H92M307 780H380"/>
+              <path className="cars-road-mark" d="M15 790H80M275 760H352"/>
             </g>
             <g className="scene-astronaut">
               <path className="astro-orbit" d="M-20 410C25 200 348 190 410 420S50 690 -20 410Z"/>
