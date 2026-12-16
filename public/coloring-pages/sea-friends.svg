@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="Amigos do oceano"><g fill="#fff" stroke="#20252c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 380 Q245 255 365 345 Q440 400 365 475 Q245 560 150 430 Q120 405 150 380Z M365 345 L470 275 L465 385 L470 495 L365 475Z"/>
+<circle cx="215" cy="390" r="12"/><path d="M255 435 Q290 455 325 430"/>
+<path d="M600 470 Q635 365 735 365 Q835 365 860 470 Q835 575 735 575 Q635 575 600 470Z M620 390 Q730 300 850 390 M620 550 Q730 640 850 550 M730 365 V575 M660 390 L800 550 M800 390 L660 550"/>
+<circle cx="770" cy="415" r="8"/><path d="M795 450 q25 15 42 0"/><circle cx="500" cy="220" r="22"/><circle cx="540" cy="155" r="12"/><circle cx="460" cy="145" r="10"/>
+<path d="M80 625 Q170 570 260 625 Q350 570 440 625 Q530 570 620 625 Q710 570 800 625 Q860 590 920 625"/>
+</g></svg>

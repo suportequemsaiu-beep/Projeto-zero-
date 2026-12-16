@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="Viagem de foguete"><g fill="#fff" stroke="#20252c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+<path d="M500 100 Q650 200 640 410 L600 520 H400 L360 410 Q350 200 500 100Z M500 100 Q450 65 430 115 M500 100 Q550 65 570 115"/>
+<circle cx="500" cy="285" r="68"/><circle cx="500" cy="285" r="40"/>
+<path d="M360 390 Q260 420 230 560 L400 520 M640 390 Q740 420 770 560 L600 520 M440 520 Q405 600 460 640 L500 585 L540 640 Q595 600 560 520 M430 625 Q470 665 500 625 Q530 665 570 625"/>
+<circle cx="175" cy="180" r="48"/><path d="M135 180 Q175 130 215 180 Q175 230 135 180Z"/><circle cx="820" cy="280" r="60"/><path d="M760 280 H880 M820 220 V340"/>
+<path d="M120 400 l15 35 38 6 -28 24 7 38 -32 -18 -32 18 7 -38 -28 -24 38 -6Z"/>
+</g></svg>

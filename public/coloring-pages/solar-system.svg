@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="Nosso sistema solar"><g fill="#fff" stroke="#20252c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="205" cy="355" r="92"/><path d="M205 235 V170 M205 475 V540 M85 355 H20 M325 355 H390 M120 270 L75 225 M290 440 L340 490 M290 270 L340 220 M120 440 L75 485"/>
+<ellipse cx="540" cy="355" rx="390" ry="190" fill="none"/><ellipse cx="540" cy="355" rx="290" ry="135" fill="none"/><ellipse cx="540" cy="355" rx="190" ry="90" fill="none"/>
+<circle cx="880" cy="355" r="52"/><path d="M835 340 Q880 320 925 340 M835 370 Q880 390 925 370"/><circle cx="730" cy="245" r="34"/><path d="M700 225 Q730 205 760 225"/><circle cx="545" cy="220" r="24"/><circle cx="420" cy="445" r="17"/><circle cx="615" cy="450" r="46"/><path d="M575 438 Q615 410 655 438"/>
+<path d="M450 105 l12 25 28 4 -20 18 5 28 -25 -14 -25 14 5 -28 -20 -18 28 -4Z"/>
+</g></svg>

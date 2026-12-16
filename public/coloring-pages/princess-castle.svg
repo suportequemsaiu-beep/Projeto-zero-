@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="Castelo encantado"><g fill="#fff" stroke="#20252c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+<path d="M160 595 V330 L225 260 L290 330 V595Z M710 595 V330 L775 260 L840 330 V595Z"/>
+<path d="M290 595 V270 L360 205 L430 270 V595 M570 595 V270 L640 205 L710 270 V595 M390 595 V390 Q500 250 610 390 V595Z"/>
+<path d="M120 330 H320 M680 330 H880 M255 270 V190 M745 270 V190 M255 190 L255 130 L315 165 L255 190Z M745 190 L745 130 L685 165 L745 190Z"/>
+<path d="M450 595 V505 Q500 450 550 505 V595 M190 395 h65 v85 h-65Z M745 395 h65 v85 h-65Z M355 310 h75 v80 h-75Z M570 310 h75 v80 h-75Z"/>
+<path d="M500 130 l18 40 44 5 -33 30 9 44 -38 -23 -38 23 9 -44 -33 -30 44 -5Z M100 625 H900"/>
+</g></svg>

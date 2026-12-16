@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Projeto Zero",
+  "short_name": "Projeto Zero",
+  "description": "Planner criativo para crianças: rotina, tarefas, diário, desenhos e caderno.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f0e8",
+  "theme_color": "#f4f0e8",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
