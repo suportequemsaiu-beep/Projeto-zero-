@@ -10242,7 +10242,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-christmas .christmas-globe-base { fill:#b84440; stroke:#8e2f31; stroke-width:2; }
 .app-shell.theme-christmas .christmas-globe-base-line { fill:none; stroke:#e9c777; stroke-width:3; }
 .app-shell.theme-christmas .christmas-globe-base-star { fill:#f4d37e; stroke:none; }
-.app-shell.theme-christmas .christmas-snowfall { fill:#fff; stroke:none; pointer-events:none; }
+.app-shell.theme-christmas .christmas-snowfall { fill:#fff; stroke:none; pointer-events:none; display:none; }
 .app-shell.theme-christmas .christmas-flake {
   opacity:.9; transform-box:fill-box; transform-origin:center;
   animation:christmas-fall 14s linear infinite;
@@ -10621,4 +10621,57 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 }
 @media (prefers-reduced-motion:reduce) {
   .theme-cars-adventure .cars-character-image { animation:none !important; }
+}
+
+
+/* Neve em primeiro plano: acompanha a tela inteira, sem ficar presa ao cenário. */
+.app-shell > .christmas-screen-snowfall { display:none; }
+.app-shell.theme-christmas > .christmas-screen-snowfall {
+  display:block;
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  overflow:hidden;
+  pointer-events:none;
+  user-select:none;
+}
+.app-shell.theme-christmas > .christmas-screen-snowfall::before,
+.app-shell.theme-christmas > .christmas-screen-snowfall::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-repeat:repeat;
+}
+.app-shell.theme-christmas > .christmas-screen-snowfall::before {
+  opacity:.82;
+  background-image:
+    radial-gradient(circle at 24px 32px,rgba(255,255,255,.96) 0 1.25px,transparent 1.9px),
+    radial-gradient(circle at 78px 116px,rgba(255,255,255,.86) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 142px 62px,rgba(255,255,255,.9) 0 1.45px,transparent 2px);
+  background-size:180px 210px,240px 270px,310px 300px;
+  background-position:0 -20px,35px -80px,85px -60px;
+  animation:christmas-screen-snow-fall 12s linear infinite;
+}
+.app-shell.theme-christmas > .christmas-screen-snowfall::after {
+  opacity:.55;
+  background-image:
+    radial-gradient(circle at 54px 42px,rgba(255,255,255,.92) 0 1.7px,transparent 2.5px),
+    radial-gradient(circle at 148px 158px,rgba(255,255,255,.8) 0 1.2px,transparent 2px),
+    radial-gradient(circle at 226px 92px,rgba(255,255,255,.82) 0 1.8px,transparent 2.6px);
+  background-size:220px 250px,300px 320px,380px 400px;
+  background-position:20px -40px,90px -120px,160px -200px;
+  animation:christmas-screen-snow-fall-slow 22s linear infinite;
+}
+@keyframes christmas-screen-snow-fall {
+  from { background-position:0 -20px,35px -80px,85px -60px; }
+  to { background-position:0 820px,35px 1000px,85px 1140px; }
+}
+@keyframes christmas-screen-snow-fall-slow {
+  from { background-position:20px -40px,90px -120px,160px -200px; }
+  to { background-position:20px 960px,90px 1160px,160px 1400px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-shell.theme-christmas > .christmas-screen-snowfall::before,
+  .app-shell.theme-christmas > .christmas-screen-snowfall::after { animation:none; }
 }

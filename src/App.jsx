@@ -3285,6 +3285,7 @@ function App() {
 
   return (
     <div className={'app-shell kids-experience theme-' + data.theme + ' mobile-designed-screen'}>
+      <div className="christmas-screen-snowfall" aria-hidden="true" />
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark"><span>Z</span></div>
