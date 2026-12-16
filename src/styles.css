@@ -9993,20 +9993,14 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-princess-kingdom .scene-princess-kingdom { display:block; fill:none; stroke:#946eaa; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
 .app-shell.theme-princess-kingdom .theme-scenery-art { pointer-events:none; }
 
-.app-shell.theme-princess-kingdom .welcome-card {
-  background:linear-gradient(90deg,rgba(73,35,85,.96) 0%,rgba(73,35,85,.82) 38%,rgba(73,35,85,.12) 79%),url('https://lumiere-a.akamaihd.net/v1/images/hb_disneyprincess_createyourworldcampaignportal_3497_v2_c34b141e.jpeg?region=0%2C0%2C2048%2C878&width=1536') center 50% / cover no-repeat !important;
-  border:1px solid #c28bb7; color:#fffaff !important;
-}
+.app-shell.theme-princess-kingdom .welcome-card { background:linear-gradient(120deg,#765a91,#a87eae 58%,#d6a9bb) !important; border:1px solid #c28bb7; color:#fffaff !important; }
 .app-shell.theme-princess-kingdom .welcome-art { display:none !important; }
 .app-shell.theme-princess-kingdom .welcome-card h2,
 .app-shell.theme-princess-kingdom .welcome-card p,
 .app-shell.theme-princess-kingdom .welcome-card .eyebrow,
 .app-shell.theme-princess-kingdom .welcome-date,
 .app-shell.theme-princess-kingdom .welcome-time { color:#fffaff !important; }
-.app-shell.theme-princess-kingdom .theme-preview-princess-kingdom {
-  background:url('https://lumiere-a.akamaihd.net/v1/images/hb_disneyprincess_createyourworldcampaignportal_3497_v2_c34b141e.jpeg?region=0%2C0%2C2048%2C878&width=1536') center 48% / cover no-repeat !important;
-  border:1px solid #c28bb7 !important;
-}
+.app-shell.theme-princess-kingdom .theme-preview-princess-kingdom { background:radial-gradient(circle at 76% 22%,#fff7ce 0 7px,transparent 8px),linear-gradient(135deg,#f7e3f0,#b58dc6) !important; border:1px solid #c28bb7 !important; }
 .app-shell.theme-princess-kingdom .theme-preview-princess-kingdom > span { display:none !important; }
 .app-shell.theme-princess-kingdom .theme-preview-princess-kingdom::after { content:""; }
 
@@ -10017,9 +10011,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   --soft-accent:#f6e3d6; --danger:#ad514b; --focus-ring:#ca5948; --theme-edge-color:#d96a55;
 }
 .app-shell.theme-cars-adventure .theme-atmosphere { background:radial-gradient(ellipse at 80% 14%,rgba(255,211,126,.7) 0 8%,transparent 8.5%),linear-gradient(180deg,#f6c88f 0%,#f8dfb7 39%,#e7a66e 64%,#c96e4f 100%) !important; }
-.app-shell.theme-cars-adventure .welcome-card { background:linear-gradient(90deg,rgba(105,35,31,.96) 0%,rgba(117,40,35,.82) 37%,rgba(117,40,35,.08) 78%),url('https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/4501c1a5-c00f-4a91-b596-f41f7982e6ff/McQueen13.jpg') center 57% / cover no-repeat !important; border:1px solid #d96a55; color:#fffaf3 !important; }
+.app-shell.theme-cars-adventure .welcome-card { background:linear-gradient(120deg,#69231f,#a84437 58%,#df9a58) !important; border:1px solid #d96a55; color:#fffaf3 !important; }
 .app-shell.theme-cars-adventure .welcome-art { display:none !important; }
-.app-shell.theme-cars-adventure .theme-preview-cars-adventure { background:url('https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/4501c1a5-c00f-4a91-b596-f41f7982e6ff/McQueen13.jpg') center 54% / cover no-repeat !important; border:1px solid #d96a55 !important; }
+.app-shell.theme-cars-adventure .theme-preview-cars-adventure { background:linear-gradient(135deg,#f6c88f,#c96e4f) !important; border:1px solid #d96a55 !important; }
 .app-shell.theme-cars-adventure .theme-preview-cars-adventure > span { display:none !important; }
 .app-shell.theme-cars-adventure .theme-preview-cars-adventure::after { content:""; }
 .app-shell.theme-cars-adventure .scene-cars-adventure .cars-hero,
@@ -10041,7 +10035,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-cars-adventure .theme-card.selected { outline-color:#e2a74e !important; }
 .app-shell.theme-cars-adventure .theme-selected { color:#bd4c3f !important; }
 .app-shell.theme-cars-adventure .theme-motif .motif-cars-adventure,.app-shell.theme-cars-adventure .panel-title-motif,.app-shell.theme-cars-adventure .page-heading-motif { display:block; color:#c05243 !important; }
-.app-shell.theme-cars-adventure .theme-preview-cars-adventure { background:url('https://images.squarespace-cdn.com/content/v1/60241cb68df65b530cd84d95/4501c1a5-c00f-4a91-b596-f41f7982e6ff/McQueen13.jpg') center 54% / cover no-repeat !important; border:1px solid #d96a55 !important; }
+.app-shell.theme-cars-adventure .theme-preview-cars-adventure { background:linear-gradient(135deg,#f6c88f,#c96e4f) !important; border:1px solid #d96a55 !important; }
 .app-shell.theme-cars-adventure .theme-preview-cars-adventure::after { content:""; }
 .app-shell.theme-cars-adventure .scene-cars-adventure { display:block; fill:none; stroke:#bd4c3f; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.92; }
 .app-shell.theme-cars-adventure .cars-sun { fill:#ffe3a1; stroke:none; opacity:.9; }
@@ -10053,8 +10047,6 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-cars-adventure .cars-route-text { font-size:10px; }
 .app-shell.theme-cars-adventure .cars-route-number { font-size:24px; }
 .app-shell.theme-cars-adventure .cars-checker-flag { fill:#fff; stroke:#4b4542; stroke-width:1; }
-.app-shell.theme-cars-adventure .cars-official-mcqueen,.app-shell.theme-cars-adventure .cars-official-mater { mix-blend-mode:multiply; filter:drop-shadow(0 8px 10px rgba(79,35,24,.22)); }
-.app-shell.theme-cars-adventure .cars-official-mater { opacity:.98; }
 .app-shell.theme-cars-adventure .theme-scenery-art { pointer-events:none; }
 
 .app-shell.theme-astronaut {
@@ -10086,20 +10078,14 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-astronaut .scene-astronaut { display:block; fill:none; stroke:#3f6f9d; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
 .app-shell.theme-astronaut .theme-scenery-art { pointer-events:none; }
 
-.app-shell.theme-astronaut .welcome-card {
-  background:linear-gradient(90deg,rgba(25,48,72,.96) 0%,rgba(35,71,105,.80) 40%,rgba(35,71,105,.08) 78%),url('https://lumiere-a.akamaihd.net/v1/images/b_toystory_characterbanner_buzz_desktop_gradient_v2_78f93ff8.jpeg?region=0%2C0%2C2048%2C684&width=1536') center 44% / cover no-repeat !important;
-  border:1px solid #7199bb; color:#fff !important;
-}
+.app-shell.theme-astronaut .welcome-card { background:linear-gradient(120deg,#274664,#477fa9 58%,#d27d5a) !important; border:1px solid #7199bb; color:#fff !important; }
 .app-shell.theme-astronaut .welcome-art { display:none !important; }
 .app-shell.theme-astronaut .welcome-card h2,
 .app-shell.theme-astronaut .welcome-card p,
 .app-shell.theme-astronaut .welcome-card .eyebrow,
 .app-shell.theme-astronaut .welcome-date,
 .app-shell.theme-astronaut .welcome-time { color:#fff !important; }
-.app-shell.theme-astronaut .theme-preview-astronaut {
-  background:url('https://lumiere-a.akamaihd.net/v1/images/b_toystory_characterbanner_buzz_desktop_gradient_v2_78f93ff8.jpeg?region=0%2C0%2C2048%2C684&width=1536') center 42% / cover no-repeat !important;
-  border:1px solid #7199bb !important;
-}
+.app-shell.theme-astronaut .theme-preview-astronaut { background:radial-gradient(circle at 50% 35%,#d9e9f7 0 15px,transparent 16px),linear-gradient(135deg,#223e5e,#5d90b6) !important; border:1px solid #7199bb !important; }
 .app-shell.theme-astronaut .theme-preview-astronaut > span { display:none !important; }
 .app-shell.theme-astronaut .theme-preview-astronaut::after { content:""; }
 
