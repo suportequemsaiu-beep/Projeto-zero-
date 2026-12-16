@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CARS_CHARACTER_DATA_URL } from './car-character-data.js';
 import { DINOSAUR_WORLD_IMAGE_DATA_URL } from './dinosaur-world-image.js';
+import { PRINCESS_KINGDOM_IMAGE_DATA_URL } from './princess-kingdom-image.js';
 
 const STORAGE_KEY = 'projeto-zero:personal-beta:v1';
 const TODAY = toLocalIsoDate(new Date());
@@ -3091,35 +3092,37 @@ function App() {
               <path className="dino-egg-crack" d="M83 753L91 765L84 774L94 788"/>
             </g>
             <g className="scene-princess-kingdom">
-              <path className="princess-castle" d="M-12 844V260L28 228L68 260V844M322 844V260L362 228L402 260V844M65 844V335Q195 160 325 335V844Z"/>
-              <path className="princess-tower" d="M-8 260V186L18 214L28 164L39 214L68 186V260M322 260V186L348 214L362 164L374 214L402 186V260"/>
-              <path className="princess-main-arch" d="M119 844V478Q195 370 271 478V844"/>
-              <path className="princess-window" d="M18 365V319Q38 290 58 319V365M332 365V319Q352 290 372 319V365M164 300V238Q195 197 226 238V300"/>
-              <path className="princess-flags" d="M18 164V100L60 118L18 137M362 164V100L320 118L362 137M195 238V160L240 181L195 202"/>
-              <path className="princess-garland" d="M0 80Q45 120 90 80T180 80T270 80T390 80"/>
-              <path className="princess-star" d="M105 175L111 191L128 197L111 203L105 220L99 203L82 197L99 191Z M292 430L297 443L311 448L297 453L292 467L287 453L273 448L287 443Z"/>
-              <path className="princess-rose-vine" d="M0 610Q45 565 20 520T58 445M390 610Q345 565 370 520T332 445"/><circle className="princess-gem" cx="195" cy="126" r="13"/>
-              <g className="princess-character-stage">
-                <ellipse className="princess-character-shadow" cx="195" cy="715" rx="73" ry="12"/>
-                <path className="princess-character-hair" d="M151 567Q137 516 170 490Q198 467 226 493Q258 520 239 574L252 650L230 687L155 687L137 642Z"/>
-                <path className="princess-character-dress" d="M174 590Q195 579 216 590Q246 609 269 710H121Q144 609 174 590Z"/>
-                <path className="princess-character-sleeve" d="M171 597Q151 590 140 615L158 641L180 621ZM219 597Q239 590 250 615L232 641L210 621Z"/>
-                <path className="princess-character-arm" d="M145 618Q128 637 144 659L160 651L159 633M245 618Q262 637 246 659L230 651L231 633Z"/>
-                <path className="princess-character-neck" d="M183 578H207V608Q195 621 183 608Z"/>
-                <ellipse className="princess-character-face" cx="195" cy="552" rx="34" ry="42"/>
-                <path className="princess-character-fringe" d="M160 555Q154 515 183 507Q216 497 232 531Q217 523 207 535Q190 518 174 545L168 565Z"/>
-                <path className="princess-character-sidehair" d="M163 550Q147 568 155 608L173 631L179 587L174 557ZM226 547Q244 566 236 608L217 631L211 587L217 556Z"/>
-                <path className="princess-character-eyes" d="M179 553Q184 548 189 553M201 553Q206 548 211 553"/>
-                <circle className="princess-character-pupil" cx="185" cy="555" r="2.2"/><circle className="princess-character-pupil" cx="205" cy="555" r="2.2"/>
-                <path className="princess-character-smile" d="M188 573Q195 581 202 573"/>
-                <path className="princess-character-bodice" d="M177 605Q195 616 213 605L228 652H162Z"/>
-                <path className="princess-character-waist" d="M154 651Q195 665 236 651L240 666Q195 681 150 666Z"/>
-                <path className="princess-character-crown" d="M165 523L171 489L188 512L195 477L202 512L219 489L225 523Z"/>
-                <path className="princess-character-crown-band" d="M164 521Q195 532 226 521L222 536Q195 545 168 536Z"/>
-                <path className="princess-character-crown-gem" d="M195 496L202 508L195 520L188 508Z"/>
-                <path className="princess-character-skirt-detail" d="M195 673L203 688L220 690L207 701L210 717L195 709L180 717L183 701L170 690L187 688Z"/>
-                <path className="princess-character-dress-folds" d="M175 665Q163 690 156 708M215 665Q227 690 234 708"/>
+              <image
+                className="princess-kingdom-illustration"
+                href={PRINCESS_KINGDOM_IMAGE_DATA_URL}
+                x="-10"
+                y="245"
+                width="410"
+                height="426"
+                preserveAspectRatio="xMidYMid meet"
+              />
+              <g className="princess-friend-stage" transform="translate(270 520) scale(.43)">
+                <ellipse className="princess-friend-shadow" cx="96" cy="392" rx="75" ry="12"/>
+                <path className="princess-friend-hair-back" d="M60 93Q27 52 55 20Q77 -7 120 8Q163 18 153 78L166 154L144 214L47 212L25 151Z"/>
+                <path className="princess-friend-hair-side" d="M50 73Q22 91 34 158L53 204L68 154L65 88ZM140 72Q171 94 155 162L139 205L126 151L130 88Z"/>
+                <path className="princess-friend-dress" d="M71 168Q97 151 121 168Q155 192 178 390H14Q37 192 71 168Z"/>
+                <path className="princess-friend-sleeves" d="M65 171Q42 166 29 192L49 221L75 199ZM125 171Q149 166 162 192L142 221L116 199Z"/>
+                <path className="princess-friend-neck" d="M84 137H112V177Q98 190 84 177Z"/>
+                <ellipse className="princess-friend-face" cx="98" cy="105" rx="36" ry="45"/>
+                <path className="princess-friend-fringe" d="M61 108Q52 62 82 49Q118 34 137 73Q116 67 105 80Q87 63 72 100Z"/>
+                <path className="princess-friend-eyes" d="M79 105Q85 98 91 105M106 105Q112 98 118 105"/>
+                <circle className="princess-friend-pupil" cx="86" cy="108" r="3"/><circle className="princess-friend-pupil" cx="113" cy="108" r="3"/>
+                <path className="princess-friend-smile" d="M88 126Q98 136 108 126"/>
+                <path className="princess-friend-bodice" d="M79 179Q98 190 117 179L131 231H65Z"/>
+                <path className="princess-friend-waist" d="M35 235Q98 252 161 235L166 251Q98 273 30 251Z"/>
+                <path className="princess-friend-crown" d="M62 68L69 35L86 57L98 24L110 57L127 35L134 68Z"/>
+                <path className="princess-friend-crown-band" d="M62 67Q98 79 134 67L130 82Q98 91 66 82Z"/>
+                <path className="princess-friend-gem" d="M98 43L106 55L98 67L90 55Z"/>
+                <path className="princess-friend-skirt-folds" d="M75 270Q57 325 48 377M121 270Q139 325 148 377"/>
+                <path className="princess-friend-skirt-detail" d="M98 294L106 310L124 312L111 324L114 342L98 333L82 342L85 324L72 312L90 310Z"/>
               </g>
+              <path className="princess-scene-sparkles" d="M32 195L38 210L53 216L38 222L32 237L26 222L11 216L26 210Z M365 360L370 372L382 377L370 382L365 394L360 382L348 377L360 372Z"/>
+            </g>
             </g>
             <g className="scene-cars-adventure">
               <circle className="cars-sun" cx="314" cy="172" r="54"/>
