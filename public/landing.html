@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <meta name="description" content="Conheça a Sua Prancheta Digital: um espaço com 23 temas para ajudar crianças a organizar a rotina e explorar a criatividade.">
+  <meta property="og:title" content="Sua Prancheta Digital">
+  <meta property="og:description" content="Organização com leveza e espaço para imaginar. Conheça os 23 temas e as possibilidades da Prancheta Digital.">
+  <title>Sua Prancheta Digital — Organização e criatividade</title>
+  <style>
+    :root {
+      --ink: #28312d;
+      --muted: #66716a;
+      --paper: #fbf8f2;
+      --white: #fffefa;
+      --coral: #e87962;
+      --coral-dark: #c85d4b;
+      --pink: #f3dce5;
+      --lavender: #e8e3f5;
+      --green: #e5eddf;
+      --blue: #e1edf2;
+      --gold: #d3a44d;
+      --line: rgba(40,49,45,.11);
+      --shadow: 0 22px 60px rgba(65,53,39,.10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between; gap:20px;
+      min-height:82px; border-bottom:1px solid var(--line);
+    }
+    .brand { display:flex; align-items:center; gap:11px; text-decoration:none; font-weight:800; letter-spacing:-.035em; }
+    .brand-mark {
+      width:38px; height:38px; border-radius:13px; display:grid; place-items:center;
+      color:#fff; font-size:20px; background:linear-gradient(145deg,#ee997d,#d86659);
+      box-shadow:0 7px 16px rgba(216,102,89,.22);
+    }
+    .brand span:last-child { font-size:16px; }
+    .nav { display:flex; align-items:center; gap:28px; color:var(--muted); font-size:13px; font-weight:650; }
+    .nav a { text-decoration:none; }
+    .nav a:hover { color:var(--coral-dark); }
+    .button {
+      display:inline-flex; align-items:center; justify-content:center; gap:9px;
+      min-height:48px; padding:0 21px; border-radius:999px; text-decoration:none;
+      font-size:14px; font-weight:750; transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .button:hover { transform:translateY(-2px); }
+    .button-primary { background:var(--coral); color:white; box-shadow:0 10px 22px rgba(216,102,89,.22); }
+    .button-primary:hover { background:var(--coral-dark); }
+    .button-quiet { border:1px solid var(--line); background:rgba(255,254,250,.72); }
+    .hero { display:grid; grid-template-columns:1.03fr .97fr; align-items:center; gap:46px; padding:74px 0 80px; }
+    .eyebrow {
+      display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px;
+      background:#f5e8dc; color:#865d45; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+    }
+    .eyebrow-dot { width:7px; height:7px; border-radius:50%; background:var(--coral); }
+    h1 { max-width:620px; margin:20px 0 18px; font-size:clamp(42px,5.5vw,68px); line-height:1.04; letter-spacing:-.065em; font-weight:850; }
+    h1 em { color:var(--coral-dark); font-style:normal; }
+    .hero-copy { max-width:520px; color:var(--muted); font-size:17px; line-height:1.75; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+    .hero-note { margin-top:17px; color:#818a82; font-size:12px; }
+    .visual { position:relative; min-height:480px; display:grid; place-items:center; }
+    .visual-halo {
+      position:absolute; width:420px; height:420px; border-radius:50%;
+      background:radial-gradient(circle at 38% 36%,#fff1df 0,#f5e8de 44%,#e8e6f1 100%);
+      filter:saturate(.9);
+    }
+    .planner-card {
+      z-index:2; position:relative; width:min(390px,82%); padding:23px; border-radius:26px;
+      background:var(--white); border:1px solid rgba(255,255,255,.85); box-shadow:var(--shadow);
+      transform:rotate(-2.4deg);
+    }
+    .planner-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:19px; }
+    .planner-title { font-size:15px; font-weight:850; letter-spacing:-.03em; }
+    .planner-date { color:#89918a; font-size:10px; }
+    .planner-banner {
+      border-radius:18px; padding:16px 17px; background:linear-gradient(125deg,#f8e6e4,#f6eedf 55%,#e9e4f2);
+      min-height:103px; position:relative; overflow:hidden;
+    }
+    .planner-banner strong { display:block; font-size:19px; letter-spacing:-.04em; max-width:180px; line-height:1.15; }
+    .planner-banner small { display:block; margin-top:8px; color:#776b67; font-size:10px; }
+    .banner-spark { position:absolute; right:19px; top:11px; font-size:50px; color:#d28d73; opacity:.8; }
+    .mini-label { margin:17px 0 9px; font-size:10px; font-weight:800; color:#879087; letter-spacing:.1em; text-transform:uppercase; }
+    .task-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #f0eee7; font-size:11px; color:#4f5b54; }
+    .task-check { width:17px; height:17px; display:grid; place-items:center; border-radius:6px; background:#e6efdf; color:#52734c; font-size:11px; font-weight:900; }
+    .task-row:nth-of-type(3) .task-check { background:#f9e4df; color:#c16b5b; }
+    .theme-chips { display:flex; gap:7px; margin-top:15px; }
+    .theme-chip { flex:1; padding:8px 4px; text-align:center; border-radius:10px; font-size:9px; font-weight:800; }
+    .chip-pink { background:#f7e7ef; color:#93617b; }
+    .chip-green { background:#e8efdf; color:#5d7653; }
+    .chip-blue { background:#e5eef4; color:#52718a; }
+    .float-card {
+      z-index:3; position:absolute; display:flex; align-items:center; gap:10px; padding:12px 14px;
+      background:rgba(255,254,250,.96); border:1px solid white; border-radius:17px; box-shadow:0 12px 30px rgba(65,53,39,.12);
+      font-size:11px; font-weight:800;
+    }
+    .float-icon { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:19px; }
+    .float-one { top:52px; left:0; transform:rotate(-5deg); }
+    .float-two { right:-4px; top:132px; transform:rotate(5deg); }
+    .float-three { left:8px; bottom:58px; transform:rotate(4deg); }
+    .float-four { right:12px; bottom:29px; transform:rotate(-4deg); }
+    .float-one .float-icon { background:#f8e8ee; }
+    .float-two .float-icon { background:#e7efdf; }
+    .float-three .float-icon { background:#e5edf3; }
+    .float-four .float-icon { background:#f6eadb; }
+    .section { padding:79px 0; }
+    .section-white { background:var(--white); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .section-head { max-width:650px; margin:0 auto 38px; text-align:center; }
+    .kicker { color:var(--coral-dark); font-size:11px; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
+    h2 { margin:10px 0 12px; font-size:clamp(30px,4vw,43px); letter-spacing:-.055em; line-height:1.12; }
+    .section-head p { color:var(--muted); margin:0; font-size:15px; }
+    .benefit-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:17px; }
+    .benefit {
+      padding:25px; border-radius:22px; background:#fff; border:1px solid var(--line); min-height:220px;
+    }
+    .benefit:nth-child(2) { background:#fbf5f7; }
+    .benefit:nth-child(3) { background:#f4f6ef; }
+    .benefit-icon { width:45px; height:45px; border-radius:15px; display:grid; place-items:center; font-size:23px; margin-bottom:19px; background:#f7e6df; }
+    .benefit:nth-child(2) .benefit-icon { background:#f1e4ed; }
+    .benefit:nth-child(3) .benefit-icon { background:#e5ecd9; }
+    .benefit h3 { margin:0 0 8px; font-size:17px; letter-spacing:-.025em; }
+    .benefit p { margin:0; color:var(--muted); font-size:13px; line-height:1.7; }
+    .theme-layout { display:grid; grid-template-columns:.8fr 1.2fr; gap:48px; align-items:center; }
+    .theme-copy p { color:var(--muted); font-size:15px; line-height:1.8; }
+    .theme-count { display:inline-flex; align-items:baseline; gap:8px; margin-top:13px; }
+    .theme-count strong { font-size:56px; line-height:1; color:var(--coral-dark); letter-spacing:-.07em; }
+    .theme-count span { max-width:100px; font-size:12px; line-height:1.3; color:var(--muted); font-weight:750; }
+    .theme-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:13px; }
+    .theme-card {
+      display:flex; align-items:center; gap:13px; padding:16px; min-height:104px; border-radius:19px;
+      border:1px solid rgba(40,49,45,.08); background:white;
+    }
+    .theme-art { width:62px; height:62px; flex:none; display:grid; place-items:center; border-radius:17px; font-size:30px; }
+    .theme-card strong { display:block; font-size:13px; }
+    .theme-card small { display:block; margin-top:3px; font-size:10px; color:#7d877e; }
+    .theme-card.princess .theme-art { background:#f8e7f0; }
+    .theme-card.dino .theme-art { background:#e7efdf; }
+    .theme-card.cars .theme-art { background:#e4edf2; }
+    .theme-card.christmas .theme-art { background:#f4e9df; }
+    .theme-more { grid-column:1/-1; text-align:center; color:#788279; font-size:11px; padding-top:3px; }
+    .creative {
+      display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:center;
+    }
+    .creative-board {
+      min-height:335px; border-radius:28px; position:relative; overflow:hidden;
+      background:linear-gradient(145deg,#f0e8f4,#f8e9df 56%,#e6eee3); padding:28px;
+    }
+    .paper-sheet {
+      position:absolute; width:58%; height:73%; left:20%; top:13%; background:#fffdf8; border-radius:12px;
+      box-shadow:0 12px 28px rgba(57,48,38,.12); transform:rotate(-5deg); padding:20px;
+    }
+    .paper-sheet:after { content:""; position:absolute; inset:13px; border:1px dashed #e9c7b8; border-radius:6px; }
+    .paper-title { position:relative; z-index:1; font-size:13px; font-weight:850; color:#7f675b; text-align:center; }
+    .drawing-sun { position:absolute; z-index:1; top:60px; left:44%; width:54px; height:54px; border-radius:50%; background:#f3c96f; box-shadow:0 0 0 8px rgba(243,201,111,.17); }
+    .drawing-flower { position:absolute; z-index:1; left:26%; bottom:42px; font-size:55px; transform:rotate(-10deg); }
+    .drawing-rainbow { position:absolute; z-index:1; right:22%; bottom:42px; font-size:50px; }
+    .sticker { position:absolute; z-index:2; border-radius:13px; padding:10px 13px; background:white; box-shadow:0 9px 24px rgba(57,48,38,.12); font-size:11px; font-weight:800; }
+    .sticker-a { left:7%; top:15%; transform:rotate(-8deg); color:#9c6d8a; }
+    .sticker-b { right:7%; bottom:13%; transform:rotate(7deg); color:#5e7b55; }
+    .creative-copy p { color:var(--muted); font-size:15px; line-height:1.8; }
+    .check-list { display:grid; gap:11px; margin:23px 0 0; padding:0; list-style:none; }
+    .check-list li { display:flex; align-items:flex-start; gap:10px; color:#4f5d54; font-size:13px; }
+    .check-list li:before { content:"✓"; flex:none; width:20px; height:20px; display:grid; place-items:center; border-radius:7px; background:#e6efdf; color:#56764f; font-size:11px; font-weight:900; }
+    .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:17px; counter-reset:step; }
+    .step { padding:23px; border-radius:20px; border:1px solid var(--line); background:white; }
+    .step-number { width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:#f7e7df; color:var(--coral-dark); font-weight:850; font-size:13px; margin-bottom:18px; }
+    .step h3 { margin:0 0 7px; font-size:15px; }
+    .step p { margin:0; color:var(--muted); font-size:12px; line-height:1.7; }
+    .faq { max-width:760px; margin:0 auto; }
+    details { border-bottom:1px solid var(--line); padding:18px 2px; }
+    summary { cursor:pointer; font-weight:800; font-size:14px; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    summary::-webkit-details-marker { display:none; }
+    summary:after { content:"+"; color:var(--coral-dark); font-size:22px; font-weight:400; }
+    details[open] summary:after { content:"−"; }
+    details p { margin:12px 32px 0 0; color:var(--muted); font-size:13px; line-height:1.75; }
+    .closing {
+      padding:62px 28px; border-radius:30px; text-align:center; color:white;
+      background:linear-gradient(120deg,#455f55,#597a68 55%,#7c8e72); position:relative; overflow:hidden;
+    }
+    .closing:before,.closing:after { content:"✦"; position:absolute; color:rgba(255,255,255,.18); font-size:90px; }
+    .closing:before { top:-12px; left:8%; transform:rotate(-15deg); }
+    .closing:after { right:8%; bottom:-30px; transform:rotate(18deg); }
+    .closing h2 { position:relative; max-width:620px; margin:0 auto 13px; color:white; }
+    .closing p { position:relative; max-width:540px; margin:0 auto 24px; color:rgba(255,255,255,.83); font-size:14px; }
+    .closing .button { position:relative; background:#fffaf2; color:#3e584c; }
+    footer { padding:28px 0 34px; display:flex; justify-content:space-between; gap:20px; color:#879087; font-size:11px; }
+    footer a { text-decoration:none; }
+    .legal-note { max-width:720px; margin-top:6px; font-size:10px; color:#8a938a; }
+    @media (max-width:850px) {
+      .nav { display:none; }
+      .hero { grid-template-columns:1fr; gap:25px; padding:55px 0 52px; }
+      .hero-copy { max-width:650px; }
+      .visual { min-height:425px; }
+      .theme-layout { grid-template-columns:1fr; gap:24px; }
+      .creative { grid-template-columns:1fr; gap:30px; }
+      .creative-board { order:2; }
+    }
+    @media (max-width:600px) {
+      .wrap { width:min(100% - 30px, 520px); }
+      .topbar { min-height:70px; }
+      .brand span:last-child { font-size:14px; }
+      .topbar > .button { min-height:40px; padding:0 14px; font-size:12px; }
+      .hero { padding:47px 0 42px; }
+      h1 { font-size:43px; }
+      .hero-copy { font-size:15px; }
+      .hero-actions { display:grid; grid-template-columns:1fr; }
+      .visual { min-height:375px; margin:0 -4px; }
+      .visual-halo { width:315px; height:315px; }
+      .planner-card { width:min(340px,82%); padding:18px; }
+      .float-card { gap:7px; padding:8px 10px; font-size:9px; }
+      .float-icon { width:27px; height:27px; font-size:16px; border-radius:9px; }
+      .float-one { top:28px; left:-1px; }
+      .float-two { right:-1px; top:106px; }
+      .float-three { left:0; bottom:30px; }
+      .float-four { right:0; bottom:8px; }
+      .section { padding:58px 0; }
+      .benefit-grid { grid-template-columns:1fr; }
+      .benefit { min-height:0; padding:22px; }
+      .theme-grid { gap:9px; }
+      .theme-card { padding:10px; min-height:88px; gap:8px; border-radius:15px; }
+      .theme-art { width:45px; height:45px; border-radius:13px; font-size:24px; }
+      .theme-card strong { font-size:11px; }
+      .theme-card small { font-size:9px; }
+      .theme-count strong { font-size:49px; }
+      .creative-board { min-height:290px; }
+      .steps { grid-template-columns:1fr; }
+      .closing { padding:49px 19px; }
+      footer { flex-direction:column; gap:7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior:auto; }
+      *, *:before, *:after { transition:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#inicio" aria-label="Sua Prancheta Digital — início">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>Sua Prancheta Digital</span>
+    </a>
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="#beneficios">A proposta</a>
+      <a href="#temas">23 temas</a>
+      <a href="#caderno">Caderno criativo</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="button button-primary" href="https://projeto-zero-beta-pessoal.vercel.app" target="_blank" rel="noopener">Acessar <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="inicio">
+    <section class="wrap hero">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Para crianças até 12 anos</span>
+        <h1>Organizar também pode ser <em>divertido.</em></h1>
+        <p class="hero-copy">Um espaço digital que combina organização da rotina com liberdade para imaginar, desenhar e criar — em uma experiência cheia de temas para explorar.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="https://projeto-zero-beta-pessoal.vercel.app" target="_blank" rel="noopener">Conhecer a Prancheta <span aria-hidden="true">↗</span></a>
+          <a class="button button-quiet" href="#temas">Explorar os temas</a>
+        </div>
+        <p class="hero-note">Uma apresentação pensada para pais e responsáveis.</p>
+      </div>
+
+      <div class="visual" aria-label="Ilustração de uma prancheta digital com agenda, tarefas e temas">
+        <div class="visual-halo"></div>
+        <div class="planner-card">
+          <div class="planner-head">
+            <div class="planner-title">Minha Prancheta ✦</div>
+            <div class="planner-date">UM DIA DE CADA VEZ</div>
+          </div>
+          <div class="planner-banner">
+            <strong>Pequenos passos, grandes ideias.</strong>
+            <small>Seu espaço para organizar e criar.</small>
+            <span class="banner-spark" aria-hidden="true">✧</span>
+          </div>
+          <div class="mini-label">Hoje na minha rotina</div>
+          <div class="task-row"><span class="task-check">✓</span><span>Preparar a mochila</span></div>
+          <div class="task-row"><span class="task-check">✓</span><span>Separar um tempo para ler</span></div>
+          <div class="task-row"><span class="task-check">☆</span><span>Desenhar uma ideia nova</span></div>
+          <div class="theme-chips">
+            <div class="theme-chip chip-pink">Agenda</div>
+            <div class="theme-chip chip-green">Tarefas</div>
+            <div class="theme-chip chip-blue">Caderno</div>
+          </div>
+        </div>
+        <div class="float-card float-one"><span class="float-icon" aria-hidden="true">👑</span><span>Princesas</span></div>
+        <div class="float-card float-two"><span class="float-icon" aria-hidden="true">🦕</span><span>Dinossauros</span></div>
+        <div class="float-card float-three"><span class="float-icon" aria-hidden="true">🏎️</span><span>Carros</span></div>
+        <div class="float-card float-four"><span class="float-icon" aria-hidden="true">❄️</span><span>Natal Encantado</span></div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="beneficios">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Muito além de uma agenda</span>
+          <h2>Organização com leveza.<br>Imaginação sem roteiro.</h2>
+          <p>A Prancheta reúne ferramentas simples para o dia a dia e um espaço criativo para a criança explorar do próprio jeito.</p>
+        </div>
+        <div class="benefit-grid">
+          <article class="benefit">
+            <div class="benefit-icon" aria-hidden="true">☀</div>
+            <h3>Uma rotina mais clara</h3>
+            <p>Agenda, tarefas, rotinas e metas em um só lugar, com uma apresentação visual fácil de acompanhar.</p>
+          </article>
+          <article class="benefit">
+            <div class="benefit-icon" aria-hidden="true">✎</div>
+            <h3>Espaço para criar</h3>
+            <p>Um diário e caderno para escrever, desenhar, colorir e montar composições com ideias e imagens.</p>
+          </article>
+          <article class="benefit">
+            <div class="benefit-icon" aria-hidden="true">✧</div>
+            <h3>Um jeito de cada vez</h3>
+            <p>Temas variados ajudam a deixar a experiência com a identidade visual que combina com cada momento.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="temas">
+      <div class="wrap theme-layout">
+        <div class="theme-copy">
+          <span class="kicker">Um universo de possibilidades</span>
+          <h2>23 temas para imaginar e criar.</h2>
+          <p>De castelos encantados a aventuras pré-históricas, a Prancheta tem diferentes estilos para deixar a experiência mais divertida e pessoal.</p>
+          <div class="theme-count"><strong>23</strong><span>temas disponíveis na Prancheta Digital</span></div>
+        </div>
+        <div class="theme-grid" aria-label="Exemplos de quatro temas disponíveis">
+          <article class="theme-card princess">
+            <div class="theme-art" aria-hidden="true">👑</div>
+            <div><strong>Reino das Princesas</strong><small>Castelos e contos encantados</small></div>
+          </article>
+          <article class="theme-card dino">
+            <div class="theme-art" aria-hidden="true">🦕</div>
+            <div><strong>Mundo dos Dinossauros</strong><small>Descobertas pré-históricas</small></div>
+          </article>
+          <article class="theme-card cars">
+            <div class="theme-art" aria-hidden="true">🏁</div>
+            <div><strong>Mundo dos Carros</strong><small>Estradas e aventuras</small></div>
+          </article>
+          <article class="theme-card christmas">
+            <div class="theme-art" aria-hidden="true">🎄</div>
+            <div><strong>Natal Encantado</strong><small>Uma vila cheia de encanto</small></div>
+          </article>
+          <p class="theme-more">Esses são apenas 4 dos 23 temas disponíveis.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="caderno">
+      <div class="wrap creative">
+        <div class="creative-board" aria-label="Ilustração decorativa de uma página de caderno criativo">
+          <div class="paper-sheet">
+            <div class="paper-title">Meu cantinho de ideias</div>
+            <div class="drawing-sun"></div>
+            <div class="drawing-flower" aria-hidden="true">✿</div>
+            <div class="drawing-rainbow" aria-hidden="true">🌈</div>
+          </div>
+          <div class="sticker sticker-a">minhas ideias ✦</div>
+          <div class="sticker sticker-b">feito por mim!</div>
+        </div>
+        <div class="creative-copy">
+          <span class="kicker">Diário e caderno</span>
+          <h2>Um cantinho para colocar a criatividade no papel — e na tela.</h2>
+          <p>Nem tudo precisa ser tarefa ou compromisso. No caderno, a criança também encontra espaço para experimentar, registrar lembranças e dar forma às próprias ideias.</p>
+          <ul class="check-list">
+            <li>Desenhar e colorir.</li>
+            <li>Montar colagens e páginas personalizadas.</li>
+            <li>Escrever e guardar ideias em um diário.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="como-funciona">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Simples de explorar</span>
+          <h2>Um espaço, muitas possibilidades.</h2>
+          <p>Uma experiência que pode acompanhar diferentes momentos da rotina e da criatividade.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-number">01</div><h3>Escolha um tema</h3><p>Explore os estilos disponíveis e encontre um visual para chamar de seu.</p></article>
+          <article class="step"><div class="step-number">02</div><h3>Organize o dia</h3><p>Use agenda, tarefas, rotinas e metas para visualizar o que precisa ser feito.</p></article>
+          <article class="step"><div class="step-number">03</div><h3>Crie do seu jeito</h3><p>Abra o caderno para desenhar, colorir, escrever e inventar novas páginas.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="duvidas">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Dúvidas frequentes</span>
+          <h2>O que vale saber.</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Para quem a Prancheta Digital foi pensada?</summary>
+            <p>Para crianças de até 12 anos, com uma apresentação e comunicação direcionadas a pais e responsáveis.</p>
+          </details>
+          <details>
+            <summary>Quais atividades estão reunidas nela?</summary>
+            <p>Organização da rotina com agenda, tarefas, rotinas e metas, além de um diário e caderno para atividades criativas.</p>
+          </details>
+          <details>
+            <summary>Quantos temas estão disponíveis?</summary>
+            <p>São 23 temas disponíveis. Princesas, Dinossauros, Carros e Natal Encantado são quatro exemplos do catálogo.</p>
+          </details>
+          <details>
+            <summary>É necessário instalar um aplicativo?</summary>
+            <p>A Prancheta é acessada pela internet. Em dispositivos compatíveis, também pode ser adicionada à tela inicial como um aplicativo.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap closing">
+        <h2>Organizar também pode abrir espaço para criar.</h2>
+        <p>Conheça a Sua Prancheta Digital e explore os temas e possibilidades reunidos em um só lugar.</p>
+        <a class="button" href="https://projeto-zero-beta-pessoal.vercel.app" target="_blank" rel="noopener">Acessar a Prancheta <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div>
+      <strong>Sua Prancheta Digital</strong>
+      <div class="legal-note">Conteúdo de apresentação destinado a pais e responsáveis. Consulte as informações do produto antes de utilizá-lo.</div>
+    </div>
+    <div>© 2026 Sua Prancheta Digital</div>
+  </footer>
+</body>
+</html>
