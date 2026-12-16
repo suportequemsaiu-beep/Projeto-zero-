@@ -35,8 +35,8 @@ const THEMES = [
   { id: 'marine-life', name: 'Marine Life', note: 'Animais marinhos e vida subaquática ilustrada', swatches: ['#c9e5e1', '#16838a', '#ec9277'] },
   { id: 'vintage-stationery', name: 'Vintage Stationery', note: 'Cartas, selos, tinta e papel de correspondência', swatches: ['#f1e7d5', '#a4544c', '#33465b'] },
   { id: 'dinosaur-world', name: 'Mundo dos Dinossauros', note: 'Gigantes pré-históricos, fósseis e vulcões', swatches: ['#e8efcf', '#6f9453', '#c87f46'] },
-  { id: 'princess-kingdom', name: 'Reino das Princesas', note: 'Castelos, coroas, estrelas e tons encantados', swatches: ['#f8e7f2', '#c28bb7', '#8c75b7'] },
-  { id: 'cars-adventure', name: 'Mundo dos Carros', note: 'Relâmpago McQueen, pistas e bandeiras de corrida', swatches: ['#f7e4d9', '#dc5544', '#317ca8'] },
+  { id: 'princess-kingdom', name: 'Reino das Princesas', note: 'Princesas, vestidos, coroas e castelos encantados', swatches: ['#f8e7f2', '#c28bb7', '#8c75b7'] },
+  { id: 'cars-adventure', name: 'Mundo dos Carros', note: 'Carros com personalidade, estradas e aventuras', swatches: ['#f7e4d9', '#dc5544', '#317ca8'] },
   { id: 'astronaut', name: 'Astronauta', note: 'Missões espaciais, foguetes e exploração', swatches: ['#e7f0f6', '#477baf', '#e17d52'] },
   { id: 'formula-one', name: 'Fórmula 1', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] }
 ];
@@ -2725,9 +2725,6 @@ function App() {
   const themeScenery = useMemo(() => (
     <svg className="theme-scenery-art" viewBox="0 0 390 844" preserveAspectRatio="none" focusable="false">
             <defs>
-              <clipPath id="princess-character-clip"><rect x="14" y="455" width="362" height="156" rx="15"/></clipPath>
-              <clipPath id="astro-buzz-clip"><rect x="16" y="332" width="358" height="120" rx="15"/></clipPath>
-              <clipPath id="astro-sox-clip"><rect x="239" y="651" width="136" height="76" rx="13"/></clipPath>
               <symbol id="scene-leaf" viewBox="-35 -50 70 90">
                 <path d="M0 0C-19-10-31-28-30-47C-10-42 1-24 0 0Z"/>
                 <path d="M0 0C18-12 31-29 30-47C10-42-1-24 0 0Z"/>
