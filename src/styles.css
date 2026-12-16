@@ -9961,7 +9961,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-dinosaur-world .theme-motif .motif-dinosaur-world,.app-shell.theme-dinosaur-world .panel-title-motif,.app-shell.theme-dinosaur-world .page-heading-motif { display:block; color:#6e8c4d !important; }
 .app-shell.theme-dinosaur-world .theme-preview-dinosaur-world { background:radial-gradient(circle at 70% 30%,#f4cc83 0 7px,transparent 8px),linear-gradient(140deg,#dce9c5,#8eaa69) !important; border:1px solid #8ba36a !important; }
 .app-shell.theme-dinosaur-world .theme-preview-dinosaur-world::after { content:"🦖"; color:#fffdf0 !important; }
-.app-shell.theme-dinosaur-world .scene-dinosaur-world { display:block; fill:none; stroke:#547a43; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.76; }
+.app-shell.theme-dinosaur-world .scene-dinosaur-world { display:block; fill:none; stroke:none; opacity:1; }
 .app-shell.theme-dinosaur-world .theme-scenery-art { pointer-events:none; }
 
 .app-shell.theme-princess-kingdom {
@@ -10120,6 +10120,17 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .app-shell.theme-formula-one .theme-scenery-art { pointer-events:none; }
 
 /* Dinosaur illustration details. */
+.theme-dinosaur-world .dino-scene-illustration {
+  display:block;
+  opacity:1;
+  filter:drop-shadow(0 13px 17px rgba(55,42,25,.24));
+  pointer-events:none;
+}
+.mobile-designed-screen.theme-dinosaur-world .dino-scene-illustration {
+  display:block;
+  opacity:1;
+}
+
 .theme-dinosaur-world .dino-volcano { fill:rgba(190,112,68,.13); stroke:#ad7655; }
 .theme-dinosaur-world .dino-lava { fill:#d88a4e; stroke:#c27443; }
 .theme-dinosaur-world .dino-hill { fill:rgba(143,174,101,.13); stroke:#92a96d; }
