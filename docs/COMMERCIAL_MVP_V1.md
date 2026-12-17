@@ -16,8 +16,8 @@
 
 ## Experiência esperada do comprador
 
-1. A pessoa abre a página de apresentação e inicia a compra.
-2. O servidor cria uma cobrança Pix individual e uma compra pendente.
+1. A pessoa cria uma conta ou entra antes de iniciar a compra.
+2. O servidor cria uma compra pendente vinculada ao usuário autenticado e uma cobrança Pix individual.
 3. O cliente paga R$ 23,00.
 4. O servidor recebe e valida a notificação do Mercado Pago.
 5. A confirmação é processada uma única vez, mesmo que o provedor repita a notificação.
@@ -91,3 +91,8 @@ A página de retorno do pagamento, um print ou um comprovante enviado pelo compr
 - Status do produto permanece `draft`; não aparece no catálogo público e não cria cobranças.
 - Pendências: variáveis de ambiente na hospedagem, teste de autenticação, Pix sandbox, webhook validado/idempotente e teste ponta a ponta.
 - Nenhum Access Token de produção foi configurado; nenhum pagamento real ou serviço pago foi ativado.
+
+
+## Nota de isolamento entre contas
+
+O componente principal é remontado ao trocar de usuário e o estado de acesso é associado ao UUID da sessão consultada. Isso evita reutilizar em outra conta o estado React da conta anterior. O armazenamento local usa uma chave por UUID; não há sincronização nem leitura de registros de outro usuário.
