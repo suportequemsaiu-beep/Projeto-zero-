@@ -1,9 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
-const DEFAULT_ORIGINS = [
-  "https://projeto-zero-beta-pessoal-git-commerc-8977b6-simplicioj960-3121.vercel.app",
-  "http://localhost:5173",
-];
+const DEFAULT_ORIGINS = ["http://localhost:5173"];
+const BRANCH_PREVIEW_ORIGIN = /^https:\/\/projeto-zero-beta-pessoal-git-commerc-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 const headers = (origin: string) => ({
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": origin,
@@ -57,7 +55,7 @@ Deno.serve(async (req: Request) => {
   if(req.method==="OPTIONS") return origin&&allowed.includes(origin)
     ? new Response("ok",{headers:headers(origin)}) : new Response(null,{status:403});
   if(req.method!=="POST") return response({error:"method_not_allowed"},405,origin||"*");
-  if(!origin||!allowed.includes(origin)) return response({error:"origin_not_allowed"},403,"null");
+  if(!origin||!originAllowed) return response({error:"origin_not_allowed"},403,"null");
 
   try {
     const mode=Deno.env.get("MERCADOPAGO_MODE")??"";
