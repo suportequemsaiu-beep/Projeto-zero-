@@ -63,7 +63,7 @@ A página de retorno do pagamento, um print ou um comprovante enviado pelo compr
 - As Edge Functions `create-pix-payment` e `mercadopago-webhook` estão publicadas e `ACTIVE`, mas ainda sem credenciais de sandbox do Mercado Pago.
 - O produto permanece em `draft`, o checkout está desligado e nenhum pagamento foi criado.
 - O Preview da branch comercial está publicado na Vercel; as variáveis públicas de Supabase foram configuradas somente para Preview.
-- Falta permitir o endereço de Preview em Authentication → URL Configuration no Supabase Auth e confirmar o fluxo de e-mails.
+- A configuração de Redirect URLs do Preview foi concluída. O usuário confirmou o fluxo manual de autenticação; a captura de tela mostrou a conta identificada e corretamente bloqueada por ainda não ter compra aprovada.
 - A responsável ainda precisa configurar as credenciais de sandbox no Supabase Edge Function Secrets. Não colocar segredos em GitHub, na Vercel como `VITE_*` ou no chat.
 - Não alterar as nove migrations históricas; as mudanças de pagamento estão em uma migration nova já aplicada.
 
@@ -168,10 +168,10 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - Supabase: `ACTIVE_HEALTHY`, organização `Free`; duas Edge Functions `ACTIVE`.
 - Produto ainda `draft`; consulta confirmou zero compras, zero tentativas de pagamento, zero eventos de pagamento e zero entitlements desse produto.
 
-**Configuração manual necessária no Supabase Auth:**
-- Em Authentication → URL Configuration, adicionar o padrão de Preview `https://*-simplicioj960-3121.vercel.app/**` à lista de Redirect URLs permitidas.
-- Não definir o endereço temporário de Preview como URL oficial de produção. A URL oficial deve ser escolhida quando o domínio definitivo for definido.
-- Confirmar que os e-mails de cadastro e recuperação retornam ao Preview; a aplicação usa o endereço atual do site como `emailRedirectTo`/ `redirectTo`. A lista de destinos permitidos e a Site URL controlam os redirecionamentos do Supabase Auth.
+**Configuração do Supabase Auth (concluída em 17/12/2026):**
+- O padrão de Preview `https://*-simplicioj960-3121.vercel.app/**` foi adicionado à lista de Redirect URLs permitidas.
+- O endereço temporário de Preview não foi definido como Site URL de produção.
+- O usuário informou que concluiu os testes manuais de cadastro, confirmação/retorno de e-mail, login e recuperação. A tela de conta identificada sem compra aprovada foi observada e corresponde ao bloqueio esperado.
 
 **Configuração do Mercado Pago pela responsável, somente em sandbox:**
 - Adicionar no Supabase Edge Function Secrets: `MERCADOPAGO_MODE=test`, `MERCADOPAGO_ACCESS_TOKEN=TEST-...` e `MERCADOPAGO_WEBHOOK_SECRET=...`.
@@ -183,7 +183,7 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - A proteção contra senhas vazadas está desativada. A documentação atual do Supabase indica que esse recurso exige plano Pro ou superior; mantivemos o plano Free, sem upgrade ou cobrança.
 - Não há alertas de performance ou saúde no resultado atual do Supabase Issues.
 
-**Critérios ainda não concluídos:** confirmar o fluxo de e-mail, testar contas diferentes no mesmo aparelho, testar sandbox ponta a ponta, verificar reembolso/disputa e revisar termos, privacidade, suporte e política de reembolso para público infantil com a responsável.
+**Critérios ainda não concluídos:** testar duas contas diferentes no mesmo aparelho; executar o fluxo Pix completo em sandbox; testar eventos repetidos/fora de ordem e reembolso/disputa; definir canal de suporte; revisar termos, privacidade e política de reembolso para o público infantil com a responsável; confirmar a autorização/licença comercial das imagens de personagens de terceiros usadas nos temas.
 
 
 ## Proteção adicional contra compras Pix simultâneas (17/12/2026)
@@ -212,3 +212,32 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 
 - A landing page mostra o preço de R$ 23,00 como pagamento único, sem mensalidade. Os três CTAs agora abrem o fluxo de conta no Preview; a flag de checkout segue desligada, então nenhum pagamento pode ser iniciado.
 - O cache do shell PWA foi atualizado para `projeto-zero-shell-v13` para que instalações existentes busquem o novo manifesto e os arquivos atualizados.
+
+
+## Auditoria de prontidão da branch comercial (17/12/2026)
+
+### Itens confirmados
+
+- A execução GitHub Actions `Commercial branch validation` run `50122952567` terminou com sucesso. Os jobs `Build the web app` e `Type-check Supabase Edge Functions` passaram.
+- A implantação Vercel da branch `commercial/login-pix-v1` para o commit `d2400a3b4f07391cda038d0ad261db3d2ef911de` está `READY`; o Preview usa somente variáveis direcionadas à branch e ao ambiente Preview.
+- A variável `VITE_CHECKOUT_ENABLED` permanece `false`; o projeto não recebeu configuração de produção e a página de compra continua sem gerar pagamentos.
+- O manifesto e o shell PWA usam o nome comercial. O cache do service worker foi elevado para `projeto-zero-shell-v13` para forçar atualização dos arquivos instalados.
+- O código contém exatamente 23 temas; o número divulgado na landing page confere com o catálogo da aplicação.
+- A landing page contém três CTAs para o fluxo de conta e mostra R$ 23,00 como pagamento único. No Preview, esses links ainda não equivalem a uma compra, pois o checkout está desligado.
+- O produto `SUA-PRANCHETA-DIGITAL-001` permanece em `draft`, com preço 23.00 BRL e intervalo `one_time`. A consulta de banco confirmou zero compras, zero tentativas de pagamento e zero eventos de pagamento.
+- As Edge Functions `create-pix-payment` (versão 3, JWT obrigatório) e `mercadopago-webhook` (versão 1, assinatura HMAC obrigatória no código) estão `ACTIVE`.
+- As migrations novas de processamento Pix e prevenção de cobranças simultâneas constam no histórico do banco; as nove migrations antigas foram preservadas.
+- As verificações Supabase de performance e saúde não retornaram findings. O linter de segurança mantém um aviso de proteção contra senhas comprometidas desativada e quatro funções antigas `SECURITY DEFINER`; estas quatro foram inspecionadas anteriormente e não foram alteradas para evitar regressão.
+
+### Pendências que ainda bloqueiam venda
+
+- Não existe teste de integração ponta a ponta com Mercado Pago sandbox registrado. A compilação e o type-check não substituem esse teste.
+- O checkout deve continuar desligado e o produto em rascunho até a responsável configurar credenciais de teste, executar a compra de sandbox e validar confirmação, repetição de webhook, expiração, reembolso e disputa.
+- A landing page ainda não apresenta páginas/links finais para termos de uso, política de privacidade, reembolso e contato de suporte. Esses documentos e o canal de atendimento precisam ser definidos e revisados pela responsável antes de qualquer venda.
+- A arte do tema Mundo dos Carros está incorporada como imagem WebP em `src/car-character-data.js`, mas o repositório não contém comprovante de licença comercial ou autorização do titular. A autorização para usar personagens reconhecíveis de terceiros, incluindo personagens de franquias conhecidas, não foi verificada. O tema pode continuar no Preview, mas essa pendência precisa ser resolvida antes de comercializar.
+- Não há script de testes automatizados de interface ou integração no `package.json`; por enquanto a validação automática cobre build e type-check. As interações de tela ainda exigem teste manual em aparelhos reais.
+- O recurso de leaked-password protection no Supabase permanece desativado; sua habilitação exigiria mudança de plano, que não foi feita para evitar custos. Os avisos das quatro funções antigas permanecem registrados para revisão futura.
+
+### Decisão de estado
+
+O status `draft` do produto e `VITE_CHECKOUT_ENABLED=false` são intencionais e corretos para a etapa atual. Não publicar o produto, não ativar checkout, não configurar chaves de produção e não promover a branch Preview para produção nesta fase.
