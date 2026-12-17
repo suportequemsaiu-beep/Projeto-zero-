@@ -59,11 +59,13 @@ A página de retorno do pagamento, um print ou um comprovante enviado pelo compr
 
 ## Bloqueios técnicos atuais
 
-- A restauração do projeto Supabase existente foi aceita, mas a última consulta ainda retornou `COMING_UP`. Não executar consultas ou migrações no banco até o estado `ACTIVE_HEALTHY`.
-- A lista de Edge Functions retornou vazia.
-- A implantação comercial ainda não tem autenticação conectada à interface, verificação de compra ou webhook.
-- O esquema real de compras e entitlements deve ser inspecionado no banco ativo antes de escrever qualquer consulta ou função; não inventar nomes de tabelas/RPCs.
-- Acesso à configuração do projeto Vercel não foi confirmado; nenhuma variável de ambiente foi criada.
+- O Supabase de desenvolvimento está `ACTIVE_HEALTHY` no plano Free.
+- As Edge Functions `create-pix-payment` e `mercadopago-webhook` estão publicadas e `ACTIVE`, mas ainda sem credenciais de sandbox do Mercado Pago.
+- O produto permanece em `draft`, o checkout está desligado e nenhum pagamento foi criado.
+- O Preview da branch comercial está publicado na Vercel; as variáveis públicas de Supabase foram configuradas somente para Preview.
+- Falta permitir o endereço de Preview em Authentication → URL Configuration no Supabase Auth e confirmar o fluxo de e-mails.
+- A responsável ainda precisa configurar as credenciais de sandbox no Supabase Edge Function Secrets. Não colocar segredos em GitHub, na Vercel como `VITE_*` ou no chat.
+- Não alterar as nove migrations históricas; as mudanças de pagamento estão em uma migration nova já aplicada.
 
 ## Critérios mínimos antes de vender
 
@@ -160,7 +162,7 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 ## Estado atual e próximo passo manual
 
 **Ambiente publicado para testes (não produção):**
-- Preview Vercel: `https://projeto-zero-beta-pessoal-i6jhrjnc8-simplicioj960-3121.vercel.app`
+- Preview Vercel: `https://projeto-zero-beta-pessoal-git-commerc-8977b6-simplicioj960-3121.vercel.app`
 - Branch: `commercial/login-pix-v1`
 - As três variáveis de Preview foram verificadas. `VITE_CHECKOUT_ENABLED=false`.
 - Supabase: `ACTIVE_HEALTHY`, organização `Free`; duas Edge Functions `ACTIVE`.
