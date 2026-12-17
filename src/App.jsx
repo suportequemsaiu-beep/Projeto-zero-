@@ -3546,7 +3546,6 @@ function AccessRequired({ email, loading, onRefresh, onSignOut, error }) {
 
         <a className="auth-secondary-link" href="/landing.html">Voltar à apresentação</a>
         <button type="button" className="auth-text-button" onClick={onSignOut}>Sair da conta</button>
-        <p className="auth-footnote">Seus dados do planner ficam salvos neste aparelho. Entrar em outro aparelho não transfere suas informações.</p>
       </section>
     </main>
   );
