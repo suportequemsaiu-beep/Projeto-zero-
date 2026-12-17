@@ -386,7 +386,7 @@ begin
       and pg_catalog.lower(p.buyer_email) = v_email
     returning p.id
   )
-  select pg_catalog.coalesce(pg_catalog.array_agg(c.id), array[]::uuid[])
+  select coalesce(pg_catalog.array_agg(c.id), array[]::uuid[])
     into v_purchase_ids
   from claimed c;
 
