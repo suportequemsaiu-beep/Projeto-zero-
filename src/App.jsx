@@ -3500,7 +3500,7 @@ function AccessRequired({ email, loading, onRefresh, onSignOut, error }) {
 
 function App() {
   const [authState, setAuthState] = useState({ ready: false, session: null, event: 'INITIAL_SESSION' });
-  const [accessState, setAccessState] = useState({ status: 'loading', error: '' });
+  const [accessState, setAccessState] = useState({ status: 'loading', error: '', userId: null });
   const [accessCheck, setAccessCheck] = useState(0);
 
   useEffect(() => {
@@ -3542,12 +3542,12 @@ function App() {
 
   useEffect(() => {
     if (!supabase || !userId) {
-      setAccessState({ status: 'loading', error: '' });
+      setAccessState({ status: 'loading', error: '', userId: null });
       return undefined;
     }
 
     let alive = true;
-    setAccessState({ status: 'loading', error: '' });
+    setAccessState({ status: 'loading', error: '', userId });
 
     async function checkEntitlement() {
       const { data, error } = await supabase
@@ -3559,7 +3559,7 @@ function App() {
 
       if (!alive) return;
       if (error) {
-        setAccessState({ status: 'error', error: 'Não foi possível confirmar seu acesso. Tente novamente.' });
+        setAccessState({ status: 'error', error: 'Não foi possível confirmar seu acesso. Tente novamente.', userId });
         return;
       }
 
@@ -3570,11 +3570,11 @@ function App() {
         return Number.isFinite(startsAt) && startsAt <= now && (endsAt === null || endsAt > now);
       });
 
-      setAccessState({ status: hasAccess ? 'granted' : 'denied', error: '' });
+      setAccessState({ status: hasAccess ? 'granted' : 'denied', error: '', userId });
     }
 
     checkEntitlement().catch(() => {
-      if (alive) setAccessState({ status: 'error', error: 'Não foi possível confirmar seu acesso. Tente novamente.' });
+      if (alive) setAccessState({ status: 'error', error: 'Não foi possível confirmar seu acesso. Tente novamente.', userId });
     });
 
     return () => { alive = false; };
@@ -3598,7 +3598,7 @@ function App() {
     return <AuthScreen />;
   }
 
-  if (accessState.status === 'loading') {
+  if (accessState.userId !== userId || accessState.status === 'loading') {
     return <main className="auth-shell"><section className="auth-card auth-loading">Conferindo o acesso à sua Prancheta…</section></main>;
   }
 
@@ -3625,7 +3625,7 @@ function App() {
     );
   }
 
-  return <PlannerApp user={authState.session.user} onSignOut={signOut} />;
+  return <PlannerApp key={authState.session.user.id} user={authState.session.user} onSignOut={signOut} />;
 }
 
 export default App;
