@@ -184,3 +184,12 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - Não há alertas de performance ou saúde no resultado atual do Supabase Issues.
 
 **Critérios ainda não concluídos:** confirmar o fluxo de e-mail, testar contas diferentes no mesmo aparelho, testar sandbox ponta a ponta, verificar reembolso/disputa e revisar termos, privacidade, suporte e política de reembolso para público infantil com a responsável.
+
+
+## Proteção adicional contra compras Pix simultâneas (17/12/2026)
+
+- Aplicada a migration `20261217170951_enforce_single_active_pix_purchase_per_user`.
+- O índice único parcial `purchases_one_active_mercado_pago_per_user` permite no máximo uma compra Mercado Pago por usuário nos estados `created` ou `pending`. A proteção é aplicada no banco, inclusive quando duas solicitações chegam ao mesmo tempo.
+- A Edge Function `create-pix-payment` está na versão 2 e responde com HTTP 409 e uma mensagem específica quando outra solicitação já reservou uma compra em andamento.
+- A existência do índice e a publicação da versão 2 foram verificadas. A concorrência ainda não foi simulada por um teste real de pagamento, pois o produto continua em `draft` e não há credenciais sandbox.
+- Nenhum pagamento ou tentativa de pagamento foi criado por essa mudança.
