@@ -225,7 +225,7 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - O código contém exatamente 23 temas; o número divulgado na landing page confere com o catálogo da aplicação.
 - A landing page contém três CTAs para o checkout de visitante e mostra R$ 23,00 como pagamento único. No Preview, a tela é apenas de preparação porque o Pix segue desativado.
 - O produto `SUA-PRANCHETA-DIGITAL-001` permanece em `draft`, com preço 23.00 BRL e intervalo `one_time`. A consulta de banco confirmou zero compras, zero tentativas de pagamento e zero eventos de pagamento.
-- As Edge Functions `create-pix-payment` (versão 3), `create-guest-pix-payment` (versão 2), `get-guest-purchase-status` (versão 2) e `mercadopago-webhook` (versão 1, assinatura HMAC) estão `ACTIVE`.
+- As Edge Functions `create-pix-payment` (versão 3), `create-guest-pix-payment` (versão 3), `get-guest-purchase-status` (versão 2) e `mercadopago-webhook` (versão 1, assinatura HMAC) estão `ACTIVE`.
 - As migrations novas de processamento Pix e prevenção de cobranças simultâneas constam no histórico do banco; as nove migrations antigas foram preservadas.
 - As verificações Supabase de performance e saúde não retornaram findings. O linter de segurança mantém um aviso de proteção contra senhas comprometidas desativada e quatro funções antigas `SECURITY DEFINER`; estas quatro foram inspecionadas anteriormente e não foram alteradas para evitar regressão.
 
