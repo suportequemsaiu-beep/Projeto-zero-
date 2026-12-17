@@ -202,3 +202,10 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - Quando o Mercado Pago confirma que o pagamento anterior foi `rejected`, `cancelled` ou `expired`, o backend atualiza a tentativa e encerra a compra anterior antes de permitir nova tentativa.
 - Quando o provedor ainda informa `pending`, está indisponível ou retorna estado não terminal, o backend mantém o bloqueio e não cria outra cobrança. Se o prazo do QR venceu mas o status ainda consta pendente, a interface recebe uma explicação para aguardar a reconciliação.
 - Os estados e detalhes possíveis foram conferidos na documentação oficial do Mercado Pago. A reconciliação ainda precisa de teste em sandbox; não há credenciais configuradas e não foi criada nenhuma cobrança.
+
+
+## Ajustes de produto e identidade visual (17/12/2026)
+
+- A experiência infantil deixa de exibir a seção Financeiro na navegação lateral e no menu móvel. O código e os dados antigos não foram apagados; a função fica fora do caminho principal enquanto o produto é direcionado a crianças.
+- A identidade visível do aplicativo, das exportações e da instalação PWA foi alinhada ao nome comercial **Sua Prancheta Digital**. As chaves internas de armazenamento foram preservadas para não perder dados já salvos.
+- A informação detalhada sobre armazenamento local permanece na área de Privacidade e uso e nas orientações de backup, em vez de ser repetida nas telas de login e conta identificada.
