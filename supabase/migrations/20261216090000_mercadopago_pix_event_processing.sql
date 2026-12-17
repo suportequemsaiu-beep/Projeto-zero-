@@ -62,12 +62,13 @@ begin
     raise exception 'A referência do pagamento não corresponde à compra.' using errcode = '23514';
   end if;
 
-  if p_payment_method_id <> 'pix'
-     or p_currency <> v_purchase.currency
-     or p_currency <> 'BRL'
-     or p_transaction_amount <> v_attempt.amount
-     or p_transaction_amount <> v_purchase.total_amount
-     or pg_catalog.lower(p_payer_email) <> pg_catalog.lower(v_purchase.buyer_email) then
+  if p_payment_method_id is distinct from 'pix'
+     or p_currency is distinct from v_purchase.currency
+     or p_currency is distinct from 'BRL'
+     or p_transaction_amount is distinct from v_attempt.amount
+     or p_transaction_amount is distinct from v_purchase.total_amount
+     or p_payer_email is null
+     or pg_catalog.lower(p_payer_email) is distinct from pg_catalog.lower(v_purchase.buyer_email) then
     raise exception 'Valor, moeda, método ou pagador do pagamento não correspondem à compra.' using errcode = '23514';
   end if;
 
