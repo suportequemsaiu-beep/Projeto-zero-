@@ -50,3 +50,56 @@
 .sidebar-account-email { min-width:0; overflow:hidden; color:#77877c; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
 .sidebar-account-logout { flex:none; padding:5px 9px; border:1px solid rgba(110,130,110,.2); border-radius:999px; background:rgba(255,255,255,.7); color:#64786a; font:inherit; font-size:10px; font-weight:800; cursor:pointer; }
 @media (max-width:760px) { .sidebar-account { display:none; } .mobile-account-logout { margin-left:-4px; } }
+
+.auth-pix-panel {
+  display:grid;
+  gap:12px;
+  margin-top:20px;
+  padding:16px;
+  border:1px solid #e6ece2;
+  border-radius:18px;
+  background:#f8faf6;
+}
+.auth-pix-price { margin:0; color:#4d6955; font-size:13px; font-weight:850; }
+.auth-pix-details { display:grid; gap:10px; }
+.auth-pix-image {
+  display:block;
+  width:min(100%,220px);
+  aspect-ratio:1;
+  object-fit:contain;
+  justify-self:center;
+  padding:10px;
+  border:1px solid #e6e9df;
+  border-radius:16px;
+  background:white;
+}
+.auth-pix-label { color:#53675b; font-size:12px; font-weight:850; }
+.auth-pix-code {
+  width:100%;
+  min-height:92px;
+  resize:vertical;
+  padding:11px;
+  border:1px solid #e0e6dc;
+  border-radius:12px;
+  background:white;
+  color:#34483b;
+  font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+  overflow-wrap:anywhere;
+}
+.auth-secondary-button {
+  min-height:42px;
+  border:1px solid #cddccd;
+  border-radius:999px;
+  background:white;
+  color:#5d7964;
+  font:inherit;
+  font-size:12px;
+  font-weight:850;
+  cursor:pointer;
+}
+.auth-secondary-button:focus-visible,
+.auth-primary-button:focus-visible,
+.auth-text-button:focus-visible {
+  outline:3px solid rgba(109,151,117,.35);
+  outline-offset:3px;
+}
