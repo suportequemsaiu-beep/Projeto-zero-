@@ -3589,7 +3589,7 @@ function LegacyDataImport({ userId, onDone }) {
           <button type="button" className="auth-primary-button" onClick={importLegacyData}>Importar meus dados</button>
           <button type="button" className="auth-secondary-button" onClick={onDone}>Começar sem importar</button>
         </div>
-        <p className="auth-footnote">Se escolher começar sem importar, os dados antigos permanecerão guardados neste aparelho. Você poderá fazer a escolha nesta tela enquanto não houver uma cópia vinculada à conta.</p>
+        <p className="auth-footnote">Se começar sem importar, os dados antigos não serão apagados, mas esta conta começará vazia. Eles não serão associados automaticamente a outra conta.</p>
       </section>
     </main>
   );
