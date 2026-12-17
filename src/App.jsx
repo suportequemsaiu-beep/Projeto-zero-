@@ -761,7 +761,7 @@ function exportNotebookPdf(title, pages) {
     return '<section class="print-sheet paper-' + paper + '">' +
       '<header><div><small>' + escapePrintHtml(title) + '</small><h1>' + escapePrintHtml(page.title || ('Página ' + (index + 1))) + '</h1></div><time>' + escapePrintHtml(date ? formatDate(date, { day:'2-digit', month:'long', year:'numeric' }) : '') + '</time></header>' +
       '<div class="print-body">' + body + '</div>' + images +
-      '<footer>Projeto Zero · ' + (index + 1) + ' / ' + pages.length + '</footer></section>';
+      '<footer>Sua Prancheta Digital · ' + (index + 1) + ' / ' + pages.length + '</footer></section>';
   }).join('');
   if (!pageHtml) {
     alert('Não há páginas para exportar.');
@@ -1803,7 +1803,7 @@ function PlannerApp({ user, onSignOut }) {
 
   const exportData = () => {
     const payload = {
-      product: 'Projeto Zero',
+      product: 'Sua Prancheta Digital',
       formatVersion: 2,
       exportedAt: new Date().toISOString(),
       data
@@ -1812,7 +1812,7 @@ function PlannerApp({ user, onSignOut }) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'projeto-zero-backup-' + TODAY + '.json';
+    link.download = 'sua-prancheta-digital-backup-' + TODAY + '.json';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -1838,7 +1838,7 @@ function PlannerApp({ user, onSignOut }) {
   };
 
   const resetData = () => {
-    const confirmed = window.confirm('Isso apagará todos os dados locais do Projeto Zero neste aparelho. Exporte um backup antes. Deseja continuar?');
+    const confirmed = window.confirm('Isso apagará todos os dados locais do Sua Prancheta Digital neste aparelho. Exporte um backup antes. Deseja continuar?');
     if (!confirmed) return;
     setData(INITIAL_DATA);
     setActiveView('overview');
@@ -2778,7 +2778,7 @@ function PlannerApp({ user, onSignOut }) {
           <button className="button button-secondary" onClick={exportData}>Exportar backup</button>
           <div><strong>Restaurar backup</strong><p>Substitui os dados atuais pelos dados de um arquivo JSON exportado anteriormente.</p></div>
           <label className="button button-secondary file-button">Escolher arquivo<input type="file" accept="application/json,.json" onChange={importData} /></label>
-          <div className="data-danger"><strong>Apagar dados deste aparelho</strong><p>Remove os registros salvos localmente no Projeto Zero.</p></div>
+          <div className="data-danger"><strong>Apagar dados deste aparelho</strong><p>Remove os registros salvos localmente no Sua Prancheta Digital.</p></div>
           <button className="button button-danger" onClick={resetData}>Apagar dados</button>
         </div>
       </Panel>
@@ -2791,10 +2791,10 @@ function PlannerApp({ user, onSignOut }) {
           <button type="button" className="button button-secondary" onClick={enableNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported' || notificationPermission === 'denied'}>{notificationPermission === 'granted' ? 'Ativado' : notificationPermission === 'denied' ? 'Permissão bloqueada' : 'Ativar lembretes'}</button>
         </div>
       </Panel>
-      <Panel title="Instalação" description="Adicione o Projeto Zero à tela inicial do aparelho.">
-        <div className="install-row"><div><strong>{isInstalled ? 'Aplicativo instalado' : 'Instalar no aparelho'}</strong><p>{isInstalled ? 'O Projeto Zero está em modo de aplicativo.' : 'A instalação depende do navegador e da hospedagem em HTTPS.'}</p></div><button className="button button-primary" onClick={installApp} disabled={isInstalled}>{isInstalled ? 'Instalado' : 'Instalar'}</button></div>
+      <Panel title="Instalação" description="Adicione o Sua Prancheta Digital à tela inicial do aparelho.">
+        <div className="install-row"><div><strong>{isInstalled ? 'Aplicativo instalado' : 'Instalar no aparelho'}</strong><p>{isInstalled ? 'O Sua Prancheta Digital está em modo de aplicativo.' : 'A instalação depende do navegador e da hospedagem em HTTPS.'}</p></div><button className="button button-primary" onClick={installApp} disabled={isInstalled}>{isInstalled ? 'Instalado' : 'Instalar'}</button></div>
       </Panel>
-      <div className="privacy-note"><strong>Privacidade e uso</strong><p>As tarefas, a agenda, o diário, os cadernos e as imagens adicionadas são guardados no armazenamento local deste navegador, sem conta ou sincronização com uma conta do Projeto Zero. Quem tiver acesso ao mesmo perfil do navegador ou ao aparelho poderá ver esses registros. O site é hospedado pela Vercel e carrega fontes e imagens de servidores externos, incluindo Google Fonts e outros servidores externos; esses pedidos podem transmitir dados técnicos de conexão, como endereço IP e informações do navegador. O conteúdo escrito pela criança e as imagens pessoais adicionadas não são enviados a esses servidores pelo funcionamento normal do planner. A criança não precisa informar nome completo, endereço ou escola. Antes de comercializar, publique uma política de privacidade completa e valide os fornecedores, os avisos aos responsáveis e as regras aplicáveis à faixa etária.</p></div>
+      <div className="privacy-note"><strong>Privacidade e uso</strong><p>As tarefas, a agenda, o diário, os cadernos e as imagens adicionadas são guardados no armazenamento local deste navegador, sem conta ou sincronização com uma conta do Sua Prancheta Digital. Quem tiver acesso ao mesmo perfil do navegador ou ao aparelho poderá ver esses registros. O site é hospedado pela Vercel e carrega fontes e imagens de servidores externos, incluindo Google Fonts e outros servidores externos; esses pedidos podem transmitir dados técnicos de conexão, como endereço IP e informações do navegador. O conteúdo escrito pela criança e as imagens pessoais adicionadas não são enviados a esses servidores pelo funcionamento normal do planner. A criança não precisa informar nome completo, endereço ou escola. Antes de comercializar, publique uma política de privacidade completa e valide os fornecedores, os avisos aos responsáveis e as regras aplicáveis à faixa etária.</p></div>
 
         </>
       )}
@@ -3369,8 +3369,8 @@ function PlannerApp({ user, onSignOut }) {
       <div className="christmas-screen-snowfall" aria-hidden="true" />
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark"><span>Z</span></div>
-          <div><strong>Projeto Zero</strong><small>seu cantinho criativo</small></div>
+          <div className="brand-mark"><span>P</span></div>
+          <div><strong>Sua Prancheta Digital</strong><small>seu cantinho criativo</small></div>
         </div>
         <div className="sidebar-label">MEU ESPAÇO</div>
         <nav className="main-nav" aria-label="Navegação principal">
@@ -3381,7 +3381,6 @@ function PlannerApp({ user, onSignOut }) {
           ))}
         </nav>
         <div className="sidebar-parent-area"><button type="button" className={activeView === 'parents' ? 'active' : ''} onClick={() => setActiveView('parents')}><span aria-hidden="true">⚙</span><span>Área dos responsáveis</span></button></div>
-        <div className="sidebar-finance-area"><button type="button" className={activeView === 'finance' ? 'active' : ''} onClick={() => setActiveView('finance')}><span aria-hidden="true">R$</span><span>Financeiro</span></button></div>
         <div className="sidebar-bottom">
           <span className="local-indicator"></span>
           <div><strong>{savedLabel}</strong><small>neste aparelho</small></div>
@@ -3396,8 +3395,8 @@ function PlannerApp({ user, onSignOut }) {
         <header className="finance-mobile-header mobile-page-header">
           <button type="button" className="finance-mobile-back" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Abrir menu">☰</button>
           <div className="finance-mobile-brand">
-            <span className="brand-mark">Z</span>
-            <span><strong>Projeto Zero</strong><small>{currentNav.label}</small></span>
+            <span className="brand-mark">P</span>
+            <span><strong>Sua Prancheta Digital</strong><small>{currentNav.label}</small></span>
           </div>
           <button type="button" className="finance-mobile-home" onClick={() => setActiveView('overview')} aria-label="Início">⌂</button>
           <button type="button" className="finance-mobile-home mobile-account-logout" onClick={onSignOut} aria-label="Sair da conta">↪</button>
@@ -3426,18 +3425,17 @@ function PlannerApp({ user, onSignOut }) {
         </header>
         <div className="page-content">
           <div className="page-heading">
-            <div><span className="eyebrow">PROJETO ZERO</span><h1>{currentNav.label}</h1><p>{activeView === 'overview' ? 'Seu cantinho para organizar, criar e guardar suas ideias.' : activeView === 'parents' ? 'Configurações e ferramentas para adultos.' : activeView === 'finance' ? 'Acompanhe receitas, despesas e limites do seu planejamento.' : 'Escolha, explore e faça no seu ritmo.'}</p></div>
+            <div><span className="eyebrow">SUA PRANCHETA DIGITAL</span><h1>{currentNav.label}</h1><p>{activeView === 'overview' ? 'Seu cantinho para organizar, criar e guardar suas ideias.' : activeView === 'parents' ? 'Configurações e ferramentas para adultos.' : activeView === 'finance' ? 'Acompanhe receitas, despesas e limites do seu planejamento.' : 'Escolha, explore e faça no seu ritmo.'}</p></div>
             <ThemeMotif className="page-heading-motif" />
           </div>
           {renderView()}
         </div>
-        <footer className="app-footer"><span>Projeto Zero · versão de teste pessoal</span><span>Seus dados ficam neste aparelho</span></footer>
+        <footer className="app-footer"><span>Sua Prancheta Digital</span></footer>
         {mobileMenuOpen && <div className="mobile-menu-drawer" role="dialog" aria-label="Todas as seções">
           <div className="mobile-menu-title"><strong>Meu espaço</strong><button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Fechar menu">×</button></div>
           {NAV_ITEMS.map((item) => <button type="button" key={item.id} className={activeView === item.id ? 'active' : ''} onClick={() => { setActiveView(item.id); setMobileMenuOpen(false); setMobileRadialOpen(false); }}><span>{item.icon}</span>{item.label}<span className="mobile-menu-arrow">›</span></button>)}
           <div className="mobile-menu-parent-divider"></div>
           <button type="button" className={'mobile-menu-parent-link' + (activeView === 'parents' ? ' active' : '')} onClick={() => { setActiveView('parents'); setMobileMenuOpen(false); setMobileRadialOpen(false); }}><span>⚙</span>Área dos responsáveis<span className="mobile-menu-arrow">›</span></button>
-          <button type="button" className={'mobile-menu-finance-link' + (activeView === 'finance' ? ' active' : '')} onClick={() => { setActiveView('finance'); setMobileMenuOpen(false); setMobileRadialOpen(false); }}><span>R$</span>Financeiro<span className="mobile-menu-arrow">›</span></button>
         </div>}
         {mobileRadialOpen && <button type="button" className="mobile-radial-backdrop" aria-label="Fechar menu Mais" onClick={() => setMobileRadialOpen(false)} />}
         <div className={'mobile-radial-menu' + (mobileRadialOpen ? ' is-open' : '')} role="menu" aria-label="Mais opções" aria-hidden={!mobileRadialOpen}>
