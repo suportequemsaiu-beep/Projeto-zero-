@@ -3637,7 +3637,7 @@ function App() {
     await supabase.auth.signOut();
   }
 
-  if (window.location.pathname === '/checkout') return <CheckoutPage enabled={CHECKOUT_ENABLED} />;
+  if (window.location.pathname === '/checkout') return <CheckoutPage />;
   if (!supabase) return <AuthConfigurationNotice />;
   if (!authState.ready) {
     return <main className="auth-shell"><section className="auth-card auth-loading">Carregando sua conta…</section></main>;
