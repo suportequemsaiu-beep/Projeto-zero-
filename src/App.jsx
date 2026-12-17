@@ -1,9 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { supabase } from './supabaseClient.js';
+import AuthScreen from './AuthScreen.jsx';
 import { CARS_CHARACTER_DATA_URL } from './car-character-data.js';
 import { DINOSAUR_WORLD_IMAGE_DATA_URL } from './dinosaur-world-image.js';
 import { PRINCESS_KINGDOM_IMAGE_DATA_URL } from './princess-kingdom-image.js';
 
-const STORAGE_KEY = 'projeto-zero:personal-beta:v1';
+const STORAGE_KEY_PREFIX = 'projeto-zero:personal-beta:v1';
+const LEGACY_STORAGE_KEY = STORAGE_KEY_PREFIX;
+const getStorageKey = (userId) => `${STORAGE_KEY_PREFIX}:${userId}`;
 const TODAY = toLocalIsoDate(new Date());
 
 const NAV_ITEMS = [
@@ -201,9 +205,20 @@ async function verifyParentPin(pin, record) {
   return difference === 0;
 }
 
-function readStoredData() {
+function readStoredData(userId) {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const storageKey = getStorageKey(userId);
+    let saved = localStorage.getItem(storageKey);
+
+    // Move existing beta data to the first signed-in account on this device.
+    if (!saved && userId) {
+      const legacySaved = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacySaved) {
+        localStorage.setItem(storageKey, legacySaved);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+        saved = legacySaved;
+      }
+    }
     if (!saved) return INITIAL_DATA;
     const parsed = JSON.parse(saved);
     return {
@@ -1175,8 +1190,8 @@ function FinanceCategoryIcon({ value }) {
   return <svg {...shared}><path d="M12 4v16M4 12h16" /></svg>;
 }
 
-function App() {
-  const [data, setData] = useState(readStoredData);
+function PlannerApp({ user, onSignOut }) {
+  const [data, setData] = useState(() => readStoredData(user.id));
   const [clock, setClock] = useState(() => new Date());
   const [activeView, setActiveView] = useState('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -1279,13 +1294,13 @@ function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(getStorageKey(user.id), JSON.stringify(data));
       setSavedLabel('Salvo neste aparelho');
     } catch (error) {
       console.error('Falha ao salvar os dados locais:', error);
       setSavedLabel('Não foi possível salvar');
     }
-  }, [data]);
+  }, [data, user.id]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('Notification' in window)) return undefined;
@@ -3375,6 +3390,10 @@ function App() {
           <span className="local-indicator"></span>
           <div><strong>{savedLabel}</strong><small>neste aparelho</small></div>
         </div>
+        <div className="sidebar-account">
+          <span className="sidebar-account-email" title={user.email || ''}>{user.email || 'Conta conectada'}</span>
+          <button type="button" className="sidebar-account-logout" onClick={onSignOut}>Sair</button>
+        </div>
       </aside>
 
       <main className="main-content">
@@ -3385,6 +3404,7 @@ function App() {
             <span><strong>Projeto Zero</strong><small>{currentNav.label}</small></span>
           </div>
           <button type="button" className="finance-mobile-home" onClick={() => setActiveView('overview')} aria-label="Início">⌂</button>
+          <button type="button" className="finance-mobile-home mobile-account-logout" onClick={onSignOut} aria-label="Sair da conta">↪</button>
         </header>
         <div className="theme-atmosphere" aria-hidden="true">
           {themeScenery}
@@ -3440,6 +3460,172 @@ function App() {
         </nav>
     </div>
   );
+}
+
+
+function AuthConfigurationNotice() {
+  return (
+    <main className="auth-shell">
+      <section className="auth-card">
+        <div className="auth-brand"><span className="auth-brand-mark">P</span><span>Sua Prancheta Digital</span></div>
+        <h1>Configuração necessária</h1>
+        <p>A autenticação ainda não foi configurada neste ambiente. O administrador precisa definir VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY na hospedagem.</p>
+        <p className="auth-footnote">Nenhuma chave privada deve ser colocada no aplicativo ou no GitHub.</p>
+      </section>
+    </main>
+  );
+}
+
+function AccessRequired({ email, loading, onRefresh, onSignOut, error }) {
+  return (
+    <main className="auth-shell">
+      <section className="auth-card access-card">
+        <div className="auth-brand"><span className="auth-brand-mark">P</span><span>Sua Prancheta Digital</span></div>
+        <div className="auth-success-mark" aria-hidden="true">✓</div>
+        <h1>Conta identificada</h1>
+        <p className="auth-account-email">{email}</p>
+        <h2>O acesso ainda não foi liberado</h2>
+        <p>Não encontramos uma compra aprovada vinculada a esta conta. A liberação acontece depois que o pagamento Pix for confirmado pelo sistema.</p>
+        {error ? <p className="auth-error" role="alert">{error}</p> : null}
+        <button type="button" className="auth-primary-button" onClick={onRefresh} disabled={loading}>
+          {loading ? 'Verificando…' : 'Já paguei — verificar acesso'}
+        </button>
+        <a className="auth-secondary-link" href="/landing.html">Voltar à apresentação</a>
+        <button type="button" className="auth-text-button" onClick={onSignOut}>Sair da conta</button>
+        <p className="auth-footnote">Seus dados do planner ficam salvos neste aparelho. Entrar em outro aparelho não transfere suas informações.</p>
+      </section>
+    </main>
+  );
+}
+
+function App() {
+  const [authState, setAuthState] = useState({ ready: false, session: null, event: 'INITIAL_SESSION' });
+  const [accessState, setAccessState] = useState({ status: 'loading', error: '' });
+  const [accessCheck, setAccessCheck] = useState(0);
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthState({ ready: true, session: null, event: 'NOT_CONFIGURED' });
+      return undefined;
+    }
+
+    let alive = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!alive) return;
+      setAuthState({ ready: true, session, event });
+    });
+
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error) {
+          setAuthState({ ready: true, session: null, event: 'SESSION_ERROR' });
+          return;
+        }
+        setAuthState((current) => ({
+          ready: true,
+          session: current.event !== 'INITIAL_SESSION' ? current.session : data.session,
+          event: current.event
+        }));
+      })
+      .catch(() => {
+        if (alive) setAuthState({ ready: true, session: null, event: 'SESSION_ERROR' });
+      });
+
+    return () => {
+      alive = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const userId = authState.session?.user?.id;
+
+  useEffect(() => {
+    if (!supabase || !userId) {
+      setAccessState({ status: 'loading', error: '' });
+      return undefined;
+    }
+
+    let alive = true;
+    setAccessState({ status: 'loading', error: '' });
+
+    async function checkEntitlement() {
+      const { data, error } = await supabase
+        .from('entitlements')
+        .select('starts_at,ends_at')
+        .eq('user_id', userId)
+        .eq('resource_type', 'planner_access')
+        .eq('status', 'active');
+
+      if (!alive) return;
+      if (error) {
+        setAccessState({ status: 'error', error: 'Não foi possível confirmar seu acesso. Tente novamente.' });
+        return;
+      }
+
+      const now = Date.now();
+      const hasAccess = (data || []).some((item) => {
+        const startsAt = new Date(item.starts_at).getTime();
+        const endsAt = item.ends_at ? new Date(item.ends_at).getTime() : null;
+        return Number.isFinite(startsAt) && startsAt <= now && (endsAt === null || endsAt > now);
+      });
+
+      setAccessState({ status: hasAccess ? 'granted' : 'denied', error: '' });
+    }
+
+    checkEntitlement().catch(() => {
+      if (alive) setAccessState({ status: 'error', error: 'Não foi possível confirmar seu acesso. Tente novamente.' });
+    });
+
+    return () => { alive = false; };
+  }, [userId, accessCheck]);
+
+  async function signOut() {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+  }
+
+  if (!supabase) return <AuthConfigurationNotice />;
+  if (!authState.ready) {
+    return <main className="auth-shell"><section className="auth-card auth-loading">Carregando sua conta…</section></main>;
+  }
+
+  if (authState.event === 'PASSWORD_RECOVERY' && authState.session) {
+    return <AuthScreen recoveryMode />;
+  }
+
+  if (!authState.session) {
+    return <AuthScreen />;
+  }
+
+  if (accessState.status === 'loading') {
+    return <main className="auth-shell"><section className="auth-card auth-loading">Conferindo o acesso à sua Prancheta…</section></main>;
+  }
+
+  if (accessState.status === 'error') {
+    return (
+      <AccessRequired
+        email={authState.session.user.email}
+        loading={false}
+        error={accessState.error}
+        onRefresh={() => setAccessCheck((value) => value + 1)}
+        onSignOut={signOut}
+      />
+    );
+  }
+
+  if (accessState.status !== 'granted') {
+    return (
+      <AccessRequired
+        email={authState.session.user.email}
+        loading={false}
+        onRefresh={() => setAccessCheck((value) => value + 1)}
+        onSignOut={signOut}
+      />
+    );
+  }
+
+  return <PlannerApp user={authState.session.user} onSignOut={signOut} />;
 }
 
 export default App;
