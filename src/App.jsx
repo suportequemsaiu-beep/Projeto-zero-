@@ -206,36 +206,31 @@ async function verifyParentPin(pin, record) {
   return difference === 0;
 }
 
+function normalizeStoredData(parsed) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Formato de dados locais inválido.');
+  }
+  return {
+    ...INITIAL_DATA,
+    ...parsed,
+    theme: normalizeTheme(parsed.theme),
+    tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+    events: Array.isArray(parsed.events) ? parsed.events : [],
+    habits: Array.isArray(parsed.habits) ? parsed.habits : [],
+    goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+    notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+    diaryEntries: normalizeDiaryCollection(parsed.diaryEntries),
+    notebooks: normalizeNotebookCollection(parsed.notebooks),
+    transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+    budgets: Array.isArray(parsed.budgets) ? parsed.budgets : []
+  };
+}
+
 function readStoredData(userId) {
   try {
-    const storageKey = getStorageKey(userId);
-    let saved = localStorage.getItem(storageKey);
-
-    // Move existing beta data to the first signed-in account on this device.
-    if (!saved && userId) {
-      const legacySaved = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacySaved) {
-        localStorage.setItem(storageKey, legacySaved);
-        localStorage.removeItem(LEGACY_STORAGE_KEY);
-        saved = legacySaved;
-      }
-    }
+    const saved = localStorage.getItem(getStorageKey(userId));
     if (!saved) return INITIAL_DATA;
-    const parsed = JSON.parse(saved);
-    return {
-      ...INITIAL_DATA,
-      ...parsed,
-      theme: normalizeTheme(parsed.theme),
-      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-      events: Array.isArray(parsed.events) ? parsed.events : [],
-      habits: Array.isArray(parsed.habits) ? parsed.habits : [],
-      goals: Array.isArray(parsed.goals) ? parsed.goals : [],
-      notes: Array.isArray(parsed.notes) ? parsed.notes : [],
-      diaryEntries: normalizeDiaryCollection(parsed.diaryEntries),
-      notebooks: normalizeNotebookCollection(parsed.notebooks),
-      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-      budgets: Array.isArray(parsed.budgets) ? parsed.budgets : []
-    };
+    return normalizeStoredData(JSON.parse(saved));
   } catch (error) {
     console.error('Não foi possível ler os dados salvos:', error);
     return INITIAL_DATA;
@@ -3557,10 +3552,54 @@ function AccessRequired({ email, loading, onRefresh, onSignOut, error }) {
   );
 }
 
+function LegacyDataImport({ userId, onDone }) {
+  const [error, setError] = useState('');
+
+  function importLegacyData() {
+    setError('');
+    try {
+      const destinationKey = getStorageKey(userId);
+      if (localStorage.getItem(destinationKey)) {
+        throw new Error('Esta conta já possui dados salvos. Os dados antigos foram preservados.');
+      }
+      const legacySaved = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (!legacySaved) {
+        onDone();
+        return;
+      }
+      const importedData = normalizeStoredData(JSON.parse(legacySaved));
+      localStorage.setItem(destinationKey, JSON.stringify(importedData));
+      // Remove the shared legacy key only after the account-specific copy succeeds.
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      onDone();
+    } catch (importError) {
+      setError(importError?.message || 'Não foi possível importar os dados antigos.');
+    }
+  }
+
+  return (
+    <main className="auth-shell">
+      <section className="auth-card access-card">
+        <div className="auth-brand"><span className="auth-brand-mark">P</span><span>Sua Prancheta Digital</span></div>
+        <h1>Dados anteriores neste aparelho</h1>
+        <p>Encontramos dados da versão anterior da Prancheta salvos neste dispositivo.</p>
+        <p>Importe somente se esses dados forem seus. A importação copia agenda, tarefas, rotinas, metas e caderno para esta conta neste aparelho. Ela não envia nem sincroniza seus dados com outros dispositivos.</p>
+        {error ? <p className="auth-error" role="alert">{error}</p> : null}
+        <div className="auth-import-actions">
+          <button type="button" className="auth-primary-button" onClick={importLegacyData}>Importar meus dados</button>
+          <button type="button" className="auth-secondary-button" onClick={onDone}>Começar sem importar</button>
+        </div>
+        <p className="auth-footnote">Se escolher começar sem importar, os dados antigos permanecerão guardados neste aparelho. Você poderá fazer a escolha nesta tela enquanto não houver uma cópia vinculada à conta.</p>
+      </section>
+    </main>
+  );
+}
+
 function App() {
   const [authState, setAuthState] = useState({ ready: false, session: null, event: 'INITIAL_SESSION' });
   const [accessState, setAccessState] = useState({ status: 'loading', error: '', userId: null });
   const [accessCheck, setAccessCheck] = useState(0);
+  const [legacyImportDecision, setLegacyImportDecision] = useState(null);
 
   useEffect(() => {
     if (!supabase) {
@@ -3598,6 +3637,10 @@ function App() {
   }, []);
 
   const userId = authState.session?.user?.id;
+
+  useEffect(() => {
+    setLegacyImportDecision(null);
+  }, [userId]);
 
   useEffect(() => {
     if (!supabase || !userId) {
@@ -3682,6 +3725,18 @@ function App() {
         onSignOut={signOut}
       />
     );
+  }
+
+  let legacyImportAvailable = false;
+  try {
+    legacyImportAvailable = Boolean(localStorage.getItem(LEGACY_STORAGE_KEY))
+      && !localStorage.getItem(getStorageKey(userId));
+  } catch {
+    legacyImportAvailable = false;
+  }
+
+  if (legacyImportAvailable && legacyImportDecision !== userId) {
+    return <LegacyDataImport key={userId} userId={userId} onDone={() => setLegacyImportDecision(userId)} />;
   }
 
   return <PlannerApp key={authState.session.user.id} user={authState.session.user} onSignOut={signOut} />;
