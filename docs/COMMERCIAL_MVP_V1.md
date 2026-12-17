@@ -183,7 +183,7 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - A proteção contra senhas vazadas está desativada. A documentação atual do Supabase indica que esse recurso exige plano Pro ou superior; mantivemos o plano Free, sem upgrade ou cobrança.
 - Não há alertas de performance ou saúde no resultado atual do Supabase Issues.
 
-**Critérios ainda não concluídos:** testar duas contas diferentes no mesmo aparelho; executar o fluxo Pix completo em sandbox; testar eventos repetidos/fora de ordem e reembolso/disputa; definir canal de suporte; revisar termos, privacidade e política de reembolso para o público infantil com a responsável; confirmar a autorização/licença comercial das imagens de personagens de terceiros usadas nos temas.
+**Critérios ainda não concluídos:** testar duas contas diferentes no mesmo aparelho; executar o fluxo Pix completo em sandbox; testar eventos repetidos/fora de ordem e reembolso/disputa; definir canal de suporte; revisar termos, privacidade e política de reembolso para o público infantil com a responsável; manter o inventário das artes próprias dos temas atualizado e guardar os arquivos-fonte originais.
 
 
 ## Proteção adicional contra compras Pix simultâneas (17/12/2026)
@@ -234,10 +234,13 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - Não existe teste de integração ponta a ponta com Mercado Pago sandbox registrado. A compilação e o type-check não substituem esse teste.
 - O checkout deve continuar desligado e o produto em rascunho até a responsável configurar credenciais de teste, executar a compra de sandbox e validar confirmação, repetição de webhook, expiração, reembolso e disputa.
 - A landing page ainda não apresenta páginas/links finais para termos de uso, política de privacidade, reembolso e contato de suporte. Esses documentos e o canal de atendimento precisam ser definidos e revisados pela responsável antes de qualquer venda.
-- A arte do tema Mundo dos Carros está incorporada como imagem WebP em `src/car-character-data.js`, mas o repositório não contém comprovante de licença comercial ou autorização do titular. A autorização para usar personagens reconhecíveis de terceiros, incluindo personagens de franquias conhecidas, não foi verificada. O tema pode continuar no Preview, mas essa pendência precisa ser resolvida antes de comercializar.
+- A imagem atualmente incorporada ao tema Mundo dos Carros em `src/car-character-data.js` foi inspecionada visualmente: é um carro vermelho antropomórfico genérico, sem logotipos, número de corrida ou elementos identificadores evidentes do Relâmpago McQueen. O usuário confirmou que o personagem anterior foi retirado e substituído por um carro próprio criado para o produto. A antiga pendência de autorização do McQueen foi, portanto, removida desta auditoria.
 - Não há script de testes automatizados de interface ou integração no `package.json`; por enquanto a validação automática cobre build e type-check. As interações de tela ainda exigem teste manual em aparelhos reais.
 - O recurso de leaked-password protection no Supabase permanece desativado; sua habilitação exigiria mudança de plano, que não foi feita para evitar custos. Os avisos das quatro funções antigas permanecem registrados para revisão futura.
 
 ### Decisão de estado
 
 O status `draft` do produto e `VITE_CHECKOUT_ENABLED=false` são intencionais e corretos para a etapa atual. Não publicar o produto, não ativar checkout, não configurar chaves de produção e não promover a branch Preview para produção nesta fase.
+
+
+- Correção da auditoria do tema Carros (17/12/2026): a imagem ativa foi aberta e conferida, e o registro de risco referente ao McQueen foi retirado. A arte ativa corresponde ao carro próprio informado pelo usuário.
