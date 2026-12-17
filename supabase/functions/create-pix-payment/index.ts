@@ -94,15 +94,14 @@ Deno.serve(async (request: Request) => {
     });
     if (alreadyOwns) return reply({ error: "already_has_access", message: "Esta conta já possui acesso à Prancheta." }, 409);
 
-    // Reuse a pending Pix instead of producing a second charge for the same account.
-    const recentSince = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    // Reuse an active Pix and reconcile terminal provider states before allowing a new one.
+    // Do not time-limit this lookup: the database uniqueness guard covers every active pending purchase.
     const { data: pendingPurchases, error: pendingError } = await admin
       .from("purchases")
       .select("id")
       .eq("user_id", user.id)
       .eq("provider", "mercado_pago")
       .eq("status", "pending")
-      .gte("created_at", recentSince)
       .order("created_at", { ascending: false })
       .limit(1);
     if (pendingError) throw pendingError;
@@ -111,7 +110,7 @@ Deno.serve(async (request: Request) => {
     if (pendingPurchase) {
       const { data: attempts, error: attemptError } = await admin
         .from("payment_attempts")
-        .select("provider_payment_id")
+        .select("id,provider_payment_id")
         .eq("purchase_id", pendingPurchase.id)
         .eq("provider", "mercado_pago")
         .not("provider_payment_id", "is", null)
@@ -119,18 +118,53 @@ Deno.serve(async (request: Request) => {
         .limit(1);
       if (attemptError) throw attemptError;
 
-      const existingPaymentId = attempts?.[0]?.provider_payment_id;
-      if (existingPaymentId) {
+      const existingAttempt = attempts?.[0];
+      const existingPaymentId = existingAttempt?.provider_payment_id;
+      if (existingPaymentId && existingAttempt) {
         const existingPayment = await fetchPayment(existingPaymentId, accessToken);
+
         if (existingPayment?.status === "pending") {
-          const reused = paymentResponse(existingPayment, pendingPurchase.id);
-          if (reused) return reply(reused);
+          const expiration = existingPayment.date_of_expiration
+            ? Date.parse(existingPayment.date_of_expiration)
+            : Number.NaN;
+          if (!Number.isFinite(expiration) || expiration > Date.now()) {
+            const reused = paymentResponse(existingPayment, pendingPurchase.id);
+            if (reused) return reply(reused);
+          }
+          return reply({
+            error: "pending_payment_expiration_unconfirmed",
+            message: "O prazo do Pix anterior terminou, mas o provedor ainda informa que ele está pendente. Aguarde a atualização antes de tentar novamente, para evitar uma cobrança duplicada.",
+          }, 409);
         }
+
+        // Only provider-confirmed rejected/cancelled/expired payments free the account for a new attempt.
+        if (["rejected", "cancelled", "expired"].includes(String(existingPayment?.status))) {
+          const attemptStatus = existingPayment.status === "rejected" ? "failed" : "cancelled";
+          const { error: reconcileAttemptError } = await admin
+            .from("payment_attempts")
+            .update({ status: attemptStatus })
+            .eq("id", existingAttempt.id);
+          if (reconcileAttemptError) throw reconcileAttemptError;
+
+          const { error: reconcilePurchaseError } = await admin
+            .from("purchases")
+            .update({ status: "cancelled" })
+            .eq("id", pendingPurchase.id)
+            .eq("status", "pending");
+          if (reconcilePurchaseError) throw reconcilePurchaseError;
+        } else {
+          return reply({
+            error: "pending_purchase_exists",
+            message: "O provedor ainda não confirmou o encerramento da compra anterior. Aguarde a atualização ou entre em contato com o suporte.",
+          }, 409);
+        }
+      } else {
+        // A payment may still be in flight or awaiting reconciliation; never create a second one.
+        return reply({
+          error: "pending_purchase_exists",
+          message: "Já existe uma solicitação de Pix em andamento nesta conta. Aguarde a atualização ou entre em contato com o suporte.",
+        }, 409);
       }
-      return reply({
-        error: "pending_purchase_exists",
-        message: "Já existe uma compra aguardando confirmação nesta conta. Aguarde a atualização ou entre em contato com o suporte.",
-      }, 409);
     }
 
     const { data: product, error: productError } = await admin
