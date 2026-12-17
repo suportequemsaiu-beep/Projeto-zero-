@@ -1,0 +1,79 @@
+# Sua Prancheta Digital — escopo comercial inicial
+
+**Status:** preparação técnica; ainda não habilitado para vendas.  
+**Branch de trabalho:** `commercial/login-pix-v1`
+
+## Decisões aprovadas
+
+- Produto: **Sua Prancheta Digital**.
+- Preço inicial: **R$ 23,00**, pagamento único.
+- Meio de pagamento inicial: **somente Pix**.
+- Conta do comprador: cadastro e login com e-mail e senha.
+- Sem sincronização entre aparelhos na primeira versão.
+- Dados do planner permanecem no armazenamento local do aparelho/navegador.
+- Exportação e importação manual de backup devem continuar disponíveis.
+- Os três botões comerciais da landing page apontarão para o mesmo fluxo de compra, depois de o checkout estar pronto.
+
+## Experiência esperada do comprador
+
+1. A pessoa abre a página de apresentação e inicia a compra.
+2. O servidor cria uma cobrança Pix individual e uma compra pendente.
+3. O cliente paga R$ 23,00.
+4. O servidor recebe e valida a notificação do Mercado Pago.
+5. A confirmação é processada uma única vez, mesmo que o provedor repita a notificação.
+6. A compra aprovada concede o direito de acesso ao planner.
+7. A pessoa cria uma conta ou entra com o e-mail associado à compra.
+8. O app consulta o direito de acesso no servidor antes de abrir o planner.
+
+A página de retorno do pagamento, um print ou um comprovante enviado pelo comprador **nunca** podem liberar o acesso por conta própria.
+
+## Login e dados locais
+
+- Implementar cadastro, login, logout e recuperação de senha com Supabase Auth.
+- Não guardar senhas no app nem no armazenamento local.
+- Não habilitar sincronização ou armazenamento em nuvem para os registros do planner nesta versão.
+- Separar o armazenamento local por identificador autenticado do usuário, para evitar que duas contas no mesmo navegador compartilhem os mesmos registros.
+- Backup exportado deve pertencer ao usuário e a importação deve avisar que pode substituir os dados locais atuais.
+- Mostrar aviso claro: os dados ficam neste aparelho/navegador; entrar em outro aparelho não os transfere. Limpar os dados do navegador pode apagá-los se não houver backup.
+
+## Requisitos do pagamento
+
+- Cobrança Pix individual e identificável por compra.
+- Criar a cobrança exclusivamente no servidor.
+- Guardar o Access Token do Mercado Pago somente em variável secreta de backend.
+- Validar assinatura/autenticidade do webhook segundo a documentação atual do Mercado Pago.
+- Idempotência por evento e por pagamento, com reconciliação do estado consultado na API do provedor.
+- Tratar pagamentos pendentes, aprovados, recusados, expirados, reembolsados e contestados.
+- Não confiar em parâmetros de URL, estado do navegador ou dados fornecidos pelo cliente para conceder acesso.
+- Os botões **Adquirir Prancheta**, **Quero minha Prancheta** e **Comprar agora** usarão a mesma oferta, preço e fluxo.
+
+## Restrições para não gerar custos
+
+- Manter a organização Supabase no plano Free.
+- Não criar projetos ou branches de banco adicionais.
+- Não migrar para Pro/Team nem ativar add-ons pagos.
+- Não contratar SMTP, domínio, serviço de e-mail, armazenamento ou automação paga.
+- Não publicar cobrança real nem colocar Access Token de produção antes da revisão com a responsável.
+- Usar ambiente de teste do Mercado Pago durante desenvolvimento.
+- Antes de usar funções, banco ou tráfego em produção, conferir os limites incluídos no Free. Não configurar cobrança por excedente nem upgrade automático.
+
+## Bloqueios técnicos atuais
+
+- A restauração do projeto Supabase existente foi aceita, mas a última consulta ainda retornou `COMING_UP`. Não executar consultas ou migrações no banco até o estado `ACTIVE_HEALTHY`.
+- A lista de Edge Functions retornou vazia.
+- A implantação comercial ainda não tem autenticação conectada à interface, verificação de compra ou webhook.
+- O esquema real de compras e entitlements deve ser inspecionado no banco ativo antes de escrever qualquer consulta ou função; não inventar nomes de tabelas/RPCs.
+- Acesso à configuração do projeto Vercel não foi confirmado; nenhuma variável de ambiente foi criada.
+
+## Critérios mínimos antes de vender
+
+- Conta nova, login, logout e recuperação de senha testados.
+- Usuários diferentes não compartilham dados locais no mesmo aparelho.
+- Conta sem compra aprovada não abre o planner.
+- Compra de teste aprovada libera acesso uma única vez.
+- Webhook inválido, repetido ou fora de ordem não libera acesso indevido.
+- Pagamento pendente/recusado/expirado não libera acesso.
+- Reembolso/chargeback segue a política de acesso definida.
+- Backup exporta e restaura os dados do usuário.
+- Os três botões levam ao checkout correto.
+- Oferta, limitações do armazenamento local, termos, privacidade e suporte estão claros na página antes de aceitar pagamentos.
