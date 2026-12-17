@@ -107,3 +107,34 @@ A checagem de entitlement no navegador impede o fluxo normal de uso por contas s
 - O seed foi executado duas vezes; a consulta confirmou exatamente um produto e um mapeamento `planner_access`.
 - A aplicação ainda não foi compilada nem publicada neste branch. Não há teste de login real porque as variáveis do ambiente de hospedagem ainda não foram configuradas.
 - Não há Edge Functions no projeto Supabase; o checkout e o webhook do Mercado Pago continuam pendentes.
+
+
+## Backend Pix sandbox preparado
+
+- Migration `process_mercadopago_payment_event` aplicada ao Supabase de desenvolvimento como nova migration, sem reescrever as migrations anteriores. A função é `SECURITY DEFINER`, tem `search_path` fixo e EXECUTE concedido somente a `service_role`.
+- A migração confere pagamento, referência da compra, valor, moeda, método Pix, e-mail do pagador e modo de teste; processa o evento de forma idempotente; concede `planner_access` apenas após status aprovado; revoga acesso em reembolso, chargeback ou disputa.
+- Criadas no repositório as Edge Functions `create-pix-payment` (JWT obrigatório, apenas token `TEST-`) e `mercadopago-webhook` (JWT desligado, mas exige HMAC do Mercado Pago e consulta o pagamento à API antes de atualizar o banco).
+- A interface agora tem espaço para mostrar QR Code e Pix Copia e Cola, mas fica escondida/desativada por padrão. Ativar `VITE_CHECKOUT_ENABLED=true` somente após configurar as credenciais e testar tudo em sandbox.
+- Os CTAs da landing page agora levam ao fluxo do aplicativo. O usuário cria ou acessa a conta antes de iniciar o pagamento.
+- As funções ainda não foram publicadas e não têm secrets configurados; nenhum Pix foi criado.
+
+## Configuração pendente com a responsável
+
+No Supabase Edge Function Secrets, somente após a responsável obter as credenciais de teste:
+- `MERCADOPAGO_MODE=test`
+- `MERCADOPAGO_ACCESS_TOKEN=TEST-...`
+- `MERCADOPAGO_WEBHOOK_SECRET=...`
+
+Na Vercel, no ambiente Preview desta branch:
+- `VITE_SUPABASE_URL=https://wgqndgogxmkfnfifmxdh.supabase.co`
+- `VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`
+- `VITE_CHECKOUT_ENABLED=true` (somente durante os testes de sandbox).
+
+Não inserir Access Token, Webhook Secret ou Supabase secret key no GitHub, em variáveis `VITE_*` ou no código do navegador. O token de produção permanece fora do escopo atual.
+
+## Limitações antes de produção
+
+- O projeto está no plano Free. Monitorar limites de banco, armazenamento, Auth e invocações de Edge Functions; não ativar upgrade, add-ons ou cobrança por excedente.
+- O envio de confirmação de cadastro e recuperação de senha depende da configuração de e-mail do Supabase. O serviço padrão tem limites baixos; revisar a configuração e a política de envio antes de abrir para clientes.
+- O gate de entitlement no app é controle de acesso para o fluxo comercial, não DRM inviolável: o código e os dados locais são executados no dispositivo do comprador.
+- O ambiente atual é de desenvolvimento/teste. Não publicar nem anunciar vendas até revisar termos, privacidade, suporte, reembolso, e-mails e todos os testes de pagamento.
