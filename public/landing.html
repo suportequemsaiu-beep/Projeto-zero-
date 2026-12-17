@@ -10,17 +10,17 @@
   <title>Sua Prancheta Digital — Organização e criatividade</title>
   <style>
     :root {
-      --ink: #28312d;
-      --muted: #66716a;
-      --paper: #fbf8f2;
-      --white: #fffefa;
-      --coral: #e87962;
-      --coral-dark: #c85d4b;
-      --pink: #f3dce5;
-      --lavender: #e8e3f5;
-      --green: #e5eddf;
-      --blue: #e1edf2;
-      --gold: #d3a44d;
+      --ink: #24352f;
+      --muted: #66736c;
+      --paper: #f7f9f6;
+      --white: #ffffff;
+      --coral: #d9785f;
+      --coral-dark: #bd634f;
+      --pink: #e8edf0;
+      --lavender: #e4ece7;
+      --green: #e3eee6;
+      --blue: #e7edf1;
+      --gold: #c5a269;
       --line: rgba(40,49,45,.11);
       --shadow: 0 22px 60px rgba(65,53,39,.10);
     }
@@ -56,13 +56,13 @@
       font-size:14px; font-weight:750; transition:transform .18s ease, box-shadow .18s ease;
     }
     .button:hover { transform:translateY(-2px); }
-    .button-primary { background:var(--coral); color:white; box-shadow:0 10px 22px rgba(216,102,89,.22); }
-    .button-primary:hover { background:var(--coral-dark); }
+    .button-primary { background:#456958; color:white; box-shadow:0 10px 22px rgba(57,91,69,.20); }
+    .button-primary:hover { background:#365846; }
     .button-quiet { border:1px solid var(--line); background:rgba(255,254,250,.72); }
-    .hero { display:grid; grid-template-columns:1.03fr .97fr; align-items:center; gap:46px; padding:74px 0 80px; }
+    .hero { display:grid; grid-template-columns:1.03fr .97fr; align-items:center; gap:46px; padding:74px 34px 80px; border-radius:0 0 34px 34px; background:linear-gradient(125deg,#edf3ee 0%,#f4f6f1 55%,#f3f0eb 100%); }
     .eyebrow {
       display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px;
-      background:#f5e8dc; color:#865d45; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+      background:#e0ebe3; color:#466653; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
     }
     .eyebrow-dot { width:7px; height:7px; border-radius:50%; background:var(--coral); }
     h1 { max-width:620px; margin:20px 0 18px; font-size:clamp(42px,5.5vw,68px); line-height:1.04; letter-spacing:-.065em; font-weight:850; }
@@ -73,7 +73,7 @@
     .visual { position:relative; min-height:480px; display:grid; place-items:center; }
     .visual-halo {
       position:absolute; width:420px; height:420px; border-radius:50%;
-      background:radial-gradient(circle at 38% 36%,#fff1df 0,#f5e8de 44%,#e8e6f1 100%);
+      background:radial-gradient(circle at 38% 36%,#ffffff 0,#e5eee7 48%,#e7edf0 100%);
       filter:saturate(.9);
     }
     .planner-card {
@@ -85,12 +85,12 @@
     .planner-title { font-size:15px; font-weight:850; letter-spacing:-.03em; }
     .planner-date { color:#89918a; font-size:10px; }
     .planner-banner {
-      border-radius:18px; padding:16px 17px; background:linear-gradient(125deg,#f8e6e4,#f6eedf 55%,#e9e4f2);
+      border-radius:18px; padding:16px 17px; background:linear-gradient(125deg,#e5efe8,#f3f1e8 55%,#e8edf2);
       min-height:103px; position:relative; overflow:hidden;
     }
     .planner-banner strong { display:block; font-size:19px; letter-spacing:-.04em; max-width:180px; line-height:1.15; }
     .planner-banner small { display:block; margin-top:8px; color:#776b67; font-size:10px; }
-    .banner-spark { position:absolute; right:19px; top:11px; font-size:50px; color:#d28d73; opacity:.8; }
+    .banner-spark { position:absolute; right:19px; top:11px; font-size:50px; color:#71947c; opacity:.8; }
     .mini-label { margin:17px 0 9px; font-size:10px; font-weight:800; color:#879087; letter-spacing:.1em; text-transform:uppercase; }
     .task-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #f0eee7; font-size:11px; color:#4f5b54; }
     .task-check { width:17px; height:17px; display:grid; place-items:center; border-radius:6px; background:#e6efdf; color:#52734c; font-size:11px; font-weight:900; }
@@ -110,10 +110,10 @@
     .float-two { right:-4px; top:132px; transform:rotate(5deg); }
     .float-three { left:8px; bottom:58px; transform:rotate(4deg); }
     .float-four { right:12px; bottom:29px; transform:rotate(-4deg); }
-    .float-one .float-icon { background:#f8e8ee; }
-    .float-two .float-icon { background:#e7efdf; }
-    .float-three .float-icon { background:#e5edf3; }
-    .float-four .float-icon { background:#f6eadb; }
+    .float-one .float-icon { background:#f1e9ee; }
+    .float-two .float-icon { background:#e3eee6; }
+    .float-three .float-icon { background:#e7edf1; }
+    .float-four .float-icon { background:#f2ede3; }
     .section { padding:79px 0; }
     .section-white { background:var(--white); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
     .section-head { max-width:650px; margin:0 auto 38px; text-align:center; }
