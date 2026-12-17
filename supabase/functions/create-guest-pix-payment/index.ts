@@ -52,10 +52,11 @@ function pixResult(payment: Record<string,any>, purchaseId: string, token: strin
 Deno.serve(async (req: Request) => {
   const origin=req.headers.get("origin")??"";
   const allowed=allowedOrigins();
-  if(req.method==="OPTIONS") return origin&&allowed.includes(origin)
+  const originAllowed=Boolean(origin) && (allowed.includes(origin) || BRANCH_PREVIEW_ORIGIN.test(origin));
+  if(req.method==="OPTIONS") return originAllowed
     ? new Response("ok",{headers:headers(origin)}) : new Response(null,{status:403});
   if(req.method!=="POST") return response({error:"method_not_allowed"},405,origin||"*");
-  if(!origin||!originAllowed) return response({error:"origin_not_allowed"},403,"null");
+  if(!originAllowed) return response({error:"origin_not_allowed"},403,"null");
 
   try {
     const mode=Deno.env.get("MERCADOPAGO_MODE")??"";
