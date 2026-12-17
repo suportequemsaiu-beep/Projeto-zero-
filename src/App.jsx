@@ -5,6 +5,7 @@ import { CARS_CHARACTER_DATA_URL } from './car-character-data.js';
 import { DINOSAUR_WORLD_IMAGE_DATA_URL } from './dinosaur-world-image.js';
 import { PRINCESS_KINGDOM_IMAGE_DATA_URL } from './princess-kingdom-image.js';
 
+const CHECKOUT_ENABLED = import.meta.env.VITE_CHECKOUT_ENABLED === 'true';
 const STORAGE_KEY_PREFIX = 'projeto-zero:personal-beta:v1';
 const LEGACY_STORAGE_KEY = STORAGE_KEY_PREFIX;
 const getStorageKey = (userId) => `${STORAGE_KEY_PREFIX}:${userId}`;
@@ -3477,6 +3478,39 @@ function AuthConfigurationNotice() {
 }
 
 function AccessRequired({ email, loading, onRefresh, onSignOut, error }) {
+  const [payment, setPayment] = useState(null);
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
+  const [copyMessage, setCopyMessage] = useState('');
+
+  async function createPixPayment() {
+    if (!supabase || paymentLoading) return;
+    setPaymentLoading(true);
+    setPaymentError('');
+    setCopyMessage('');
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke('create-pix-payment', { body: {} });
+      if (invokeError) throw new Error('Não foi possível conectar ao pagamento. Tente novamente.');
+      if (data?.error) throw new Error(data.message || 'Não foi possível gerar o Pix.');
+      if (!data?.qr_code) throw new Error('O provedor não retornou o código Pix.');
+      setPayment(data);
+    } catch (err) {
+      setPaymentError(err?.message || 'Não foi possível gerar o Pix.');
+    } finally {
+      setPaymentLoading(false);
+    }
+  }
+
+  async function copyPixCode() {
+    if (!payment?.qr_code) return;
+    try {
+      await navigator.clipboard.writeText(payment.qr_code);
+      setCopyMessage('Código Pix copiado.');
+    } catch {
+      setCopyMessage('Não foi possível copiar automaticamente. Selecione e copie o código acima.');
+    }
+  }
+
   return (
     <main className="auth-shell">
       <section className="auth-card access-card">
@@ -3487,9 +3521,34 @@ function AccessRequired({ email, loading, onRefresh, onSignOut, error }) {
         <h2>O acesso ainda não foi liberado</h2>
         <p>Não encontramos uma compra aprovada vinculada a esta conta. A liberação acontece depois que o pagamento Pix for confirmado pelo sistema.</p>
         {error ? <p className="auth-error" role="alert">{error}</p> : null}
-        <button type="button" className="auth-primary-button" onClick={onRefresh} disabled={loading}>
-          {loading ? 'Verificando…' : 'Já paguei — verificar acesso'}
-        </button>
+
+        {CHECKOUT_ENABLED ? (
+          <div className="auth-pix-panel">
+            <p className="auth-pix-price">Sua Prancheta Digital · R$ 23,00</p>
+            <button type="button" className="auth-primary-button" onClick={createPixPayment} disabled={paymentLoading}>
+              {paymentLoading ? 'Preparando Pix…' : payment ? 'Atualizar código Pix' : 'Gerar Pix'}
+            </button>
+            {paymentError ? <p className="auth-error" role="alert">{paymentError}</p> : null}
+            {payment ? (
+              <div className="auth-pix-details">
+                {payment.qr_code_base64 ? (
+                  <img className="auth-pix-image" src={'data:image/png;base64,' + payment.qr_code_base64} alt="QR Code Pix para pagamento de teste" />
+                ) : null}
+                <label className="auth-pix-label" htmlFor="pix-copy-code">Pix Copia e Cola</label>
+                <textarea id="pix-copy-code" className="auth-pix-code" value={payment.qr_code} readOnly rows={4} />
+                <button type="button" className="auth-secondary-button" onClick={copyPixCode}>Copiar código Pix</button>
+                {copyMessage ? <p className="auth-message" role="status">{copyMessage}</p> : null}
+                {payment.expires_at ? <p className="auth-footnote">Válido até {new Date(payment.expires_at).toLocaleString('pt-BR')}.</p> : null}
+                <button type="button" className="auth-text-button" onClick={onRefresh} disabled={loading}>
+                  {loading ? 'Verificando…' : 'Já paguei — verificar acesso'}
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <p className="auth-footnote">A compra via Pix ainda está sendo preparada. Nenhum pagamento pode ser realizado por esta tela neste momento.</p>
+        )}
+
         <a className="auth-secondary-link" href="/landing.html">Voltar à apresentação</a>
         <button type="button" className="auth-text-button" onClick={onSignOut}>Sair da conta</button>
         <p className="auth-footnote">Seus dados do planner ficam salvos neste aparelho. Entrar em outro aparelho não transfere suas informações.</p>
