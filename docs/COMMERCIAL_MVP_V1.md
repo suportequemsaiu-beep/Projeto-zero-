@@ -8,21 +8,21 @@
 - Produto: **Sua Prancheta Digital**.
 - Preço inicial: **R$ 23,00**, pagamento único.
 - Meio de pagamento inicial: **somente Pix**.
-- Conta do comprador: cadastro e login com e-mail e senha.
+- Conta do comprador: cadastro depois da confirmação do Pix ou login em conta existente, sempre com o mesmo e-mail da compra.
 - Sem sincronização entre aparelhos na primeira versão.
 - Dados do planner permanecem no armazenamento local do aparelho/navegador.
 - Exportação e importação manual de backup devem continuar disponíveis.
-- Os três botões comerciais da landing page apontarão para o mesmo fluxo de compra, depois de o checkout estar pronto.
+- Os três botões comerciais da landing page levam para `/checkout`, sem exigir cadastro antes da compra.
 
 ## Experiência esperada do comprador
 
-1. A pessoa cria uma conta ou entra antes de iniciar a compra.
-2. O servidor cria uma compra pendente vinculada ao usuário autenticado e uma cobrança Pix individual.
-3. O cliente paga R$ 23,00.
-4. O servidor recebe e valida a notificação do Mercado Pago.
+1. A pessoa informa o e-mail do responsável pela compra na página de checkout.
+2. O servidor cria uma compra pendente vinculada ao e-mail, sem exigir conta prévia.
+3. O comprador paga R$ 23,00 via Pix.
+4. O webhook valida a assinatura e consulta o pagamento diretamente ao Mercado Pago.
 5. A confirmação é processada uma única vez, mesmo que o provedor repita a notificação.
-6. A compra aprovada concede o direito de acesso ao planner.
-7. A pessoa cria uma conta ou entra com o e-mail associado à compra.
+6. Somente o status aprovado marca a compra como paga e registra o direito de acesso pendente de vínculo.
+7. Depois da aprovação, a pessoa cria uma conta ou entra com o mesmo e-mail confirmado usado na compra; o servidor vincula a compra e libera o acesso.
 8. O app consulta o direito de acesso no servidor antes de abrir o planner.
 
 A página de retorno do pagamento, um print ou um comprovante enviado pelo comprador **nunca** podem liberar o acesso por conta própria.
@@ -117,7 +117,7 @@ A checagem de entitlement no navegador impede o fluxo normal de uso por contas s
 - A migração confere pagamento, referência da compra, valor, moeda, método Pix, e-mail do pagador e modo de teste; processa o evento de forma idempotente; concede `planner_access` apenas após status aprovado; revoga acesso em reembolso, chargeback ou disputa.
 - Criadas no repositório as Edge Functions `create-pix-payment` (JWT obrigatório, apenas token `TEST-`) e `mercadopago-webhook` (JWT desligado, mas exige HMAC do Mercado Pago e consulta o pagamento à API antes de atualizar o banco).
 - A interface agora tem espaço para mostrar QR Code e Pix Copia e Cola, mas fica escondida/desativada por padrão. Ativar `VITE_CHECKOUT_ENABLED=true` somente após configurar as credenciais e testar tudo em sandbox.
-- Os CTAs da landing page agora levam ao fluxo do aplicativo. O usuário cria ou acessa a conta antes de iniciar o pagamento.
+- Os três CTAs da landing page levam a `/checkout`. O comprador informa o e-mail e paga primeiro; a criação/entrada na conta acontece somente depois da aprovação do Pix.
 - As funções foram publicadas no Supabase de desenvolvimento. Nenhum secret do Mercado Pago foi configurado; nenhum Pix foi criado.
 
 ## Configuração pendente com a responsável
@@ -210,7 +210,7 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - A identidade visível do aplicativo, das exportações e da instalação PWA foi alinhada ao nome comercial **Sua Prancheta Digital**. As chaves internas de armazenamento foram preservadas para não perder dados já salvos.
 - A informação detalhada sobre armazenamento local permanece na área de Privacidade e uso e nas orientações de backup, em vez de ser repetida nas telas de login e conta identificada.
 
-- A landing page mostra o preço de R$ 23,00 como pagamento único, sem mensalidade. Os três CTAs agora abrem o fluxo de conta no Preview; a flag de checkout segue desligada, então nenhum pagamento pode ser iniciado.
+- A landing page mostra R$ 23,00 como pagamento único, sem mensalidade. Os três CTAs levam ao checkout de visitante (`/checkout`); o Pix permanece desativado no Preview até os testes com a responsável.
 - O cache do shell PWA foi atualizado para `projeto-zero-shell-v13` para que instalações existentes busquem o novo manifesto e os arquivos atualizados.
 
 
@@ -223,9 +223,9 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - A variável `VITE_CHECKOUT_ENABLED` permanece `false`; o projeto não recebeu configuração de produção e a página de compra continua sem gerar pagamentos.
 - O manifesto e o shell PWA usam o nome comercial. O cache do service worker foi elevado para `projeto-zero-shell-v13` para forçar atualização dos arquivos instalados.
 - O código contém exatamente 23 temas; o número divulgado na landing page confere com o catálogo da aplicação.
-- A landing page contém três CTAs para o fluxo de conta e mostra R$ 23,00 como pagamento único. No Preview, esses links ainda não equivalem a uma compra, pois o checkout está desligado.
+- A landing page contém três CTAs para o checkout de visitante e mostra R$ 23,00 como pagamento único. No Preview, a tela é apenas de preparação porque o Pix segue desativado.
 - O produto `SUA-PRANCHETA-DIGITAL-001` permanece em `draft`, com preço 23.00 BRL e intervalo `one_time`. A consulta de banco confirmou zero compras, zero tentativas de pagamento e zero eventos de pagamento.
-- As Edge Functions `create-pix-payment` (versão 3, JWT obrigatório) e `mercadopago-webhook` (versão 1, assinatura HMAC obrigatória no código) estão `ACTIVE`.
+- As Edge Functions `create-pix-payment` (versão 3), `create-guest-pix-payment` (versão 2), `get-guest-purchase-status` (versão 2) e `mercadopago-webhook` (versão 1, assinatura HMAC) estão `ACTIVE`.
 - As migrations novas de processamento Pix e prevenção de cobranças simultâneas constam no histórico do banco; as nove migrations antigas foram preservadas.
 - As verificações Supabase de performance e saúde não retornaram findings. O linter de segurança mantém um aviso de proteção contra senhas comprometidas desativada e quatro funções antigas `SECURITY DEFINER`; estas quatro foram inspecionadas anteriormente e não foram alteradas para evitar regressão.
 
