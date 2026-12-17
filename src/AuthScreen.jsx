@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from './supabaseClient.js';
 import './auth.css';
 
-export default function AuthScreen({ recoveryMode = false }) {
+export default function AuthScreen({ recoveryMode = false, onRecoveryComplete }) {
   const [mode, setMode] = useState(recoveryMode ? 'update' : 'login');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -73,9 +73,13 @@ export default function AuthScreen({ recoveryMode = false }) {
         }
         const { error: updateError } = await supabase.auth.updateUser({ password });
         if (updateError) throw updateError;
-        setMessage('Senha atualizada. Sua conta será verificada novamente.');
-        setMode('login');
+        setMessage('Senha atualizada com sucesso.');
         setPassword('');
+        if (recoveryMode && typeof onRecoveryComplete === 'function') {
+          onRecoveryComplete();
+        } else {
+          setMode('login');
+        }
       }
     } catch (submissionError) {
       setError(submissionError?.message || 'Não foi possível concluir. Tente novamente.');
