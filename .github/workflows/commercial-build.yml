@@ -44,4 +44,4 @@ jobs:
       - name: Install Node dependencies for npm specifiers
         run: npm install
       - name: Check functions
-        run: deno check supabase/functions/create-pix-payment/index.ts supabase/functions/mercadopago-webhook/index.ts
+        run: deno check supabase/functions/create-pix-payment/index.ts supabase/functions/mercadopago-webhook/index.ts supabase/functions/create-guest-pix-payment/index.ts supabase/functions/get-guest-purchase-status/index.ts
