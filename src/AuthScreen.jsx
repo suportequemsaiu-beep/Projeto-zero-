@@ -42,7 +42,10 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete })
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: normalizedEmail,
           password,
-          options: { data: { display_name: displayName.trim() || null } }
+          options: {
+            data: { display_name: displayName.trim() || null },
+            emailRedirectTo: window.location.origin + window.location.pathname
+          }
         });
 
         if (signUpError) throw signUpError;
