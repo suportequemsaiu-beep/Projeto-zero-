@@ -3481,7 +3481,7 @@ function AccessRequired({ email, loading, onRefresh, onSignOut, error }) {
         <h2>O acesso ainda não foi liberado</h2>
         <p>Não encontramos uma compra aprovada vinculada a esta conta. Para adquirir a Prancheta, continue para o pagamento. Depois da confirmação, entre novamente com este mesmo e-mail.</p>
         {error ? <p className="auth-error" role="alert">{error}</p> : null}
-        <a className="auth-primary-button" href="/checkout.html" style={{display:"grid",placeItems:"center",textDecoration:"none",marginTop:18}}>Continuar para o pagamento</a>
+        <a className="auth-primary-button" href="/checkout" style={{display:"grid",placeItems:"center",textDecoration:"none",marginTop:18}}>Continuar para o pagamento</a>
         <button type="button" className="auth-text-button" onClick={onRefresh} disabled={loading}>
           {loading ? 'Verificando…' : 'Já paguei — verificar acesso'}
         </button>
