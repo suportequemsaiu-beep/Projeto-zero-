@@ -44,7 +44,8 @@ Não colocar Access Tokens, webhook secrets, service-role keys ou outras credenc
 O GitHub Actions executa:
 
 1. Build do aplicativo web com `npm run build`.
-2. Verificação de tipos das Edge Functions de pagamento com Deno.
+2. Testes de regressão do checkout com `node --test`: rota, três CTAs, rewrite da Vercel e bloqueio do Pix por padrão.
+3. Verificação de tipos das Edge Functions de pagamento com Deno.
 
 Essas verificações não substituem os testes manuais de cadastro, recuperação de senha, uso em dispositivos reais e o teste ponta a ponta de pagamentos em sandbox.
 
