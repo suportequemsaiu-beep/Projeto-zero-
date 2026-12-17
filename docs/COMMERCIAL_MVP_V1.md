@@ -138,3 +138,8 @@ Não inserir Access Token, Webhook Secret ou Supabase secret key no GitHub, em v
 - O envio de confirmação de cadastro e recuperação de senha depende da configuração de e-mail do Supabase. O serviço padrão tem limites baixos; revisar a configuração e a política de envio antes de abrir para clientes.
 - O gate de entitlement no app é controle de acesso para o fluxo comercial, não DRM inviolável: o código e os dados locais são executados no dispositivo do comprador.
 - O ambiente atual é de desenvolvimento/teste. Não publicar nem anunciar vendas até revisar termos, privacidade, suporte, reembolso, e-mails e todos os testes de pagamento.
+
+
+## Dados locais da versão beta
+
+A primeira entrada com uma conta não migra automaticamente dados antigos. Quando houver dados da versão beta neste aparelho, a tela pede uma escolha explícita antes de associá-los a uma conta. A importação só ocorre depois da confirmação; se a pessoa escolher começar sem importar, o conteúdo antigo permanece na chave local compartilhada e não é anexado a essa conta.
