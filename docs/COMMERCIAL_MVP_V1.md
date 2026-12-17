@@ -193,3 +193,12 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - A Edge Function `create-pix-payment` está na versão 2 e responde com HTTP 409 e uma mensagem específica quando outra solicitação já reservou uma compra em andamento.
 - A existência do índice e a publicação da versão 2 foram verificadas. A concorrência ainda não foi simulada por um teste real de pagamento, pois o produto continua em `draft` e não há credenciais sandbox.
 - Nenhum pagamento ou tentativa de pagamento foi criado por essa mudança.
+
+
+## Reconciliação de Pix pendente (17/12/2026)
+
+- A Edge Function `create-pix-payment` está na versão 3.
+- A consulta de compras pendentes não expira mais após 30 minutos; isso mantém o fluxo alinhado ao índice único parcial que protege compras em `created` ou `pending`.
+- Quando o Mercado Pago confirma que o pagamento anterior foi `rejected`, `cancelled` ou `expired`, o backend atualiza a tentativa e encerra a compra anterior antes de permitir nova tentativa.
+- Quando o provedor ainda informa `pending`, está indisponível ou retorna estado não terminal, o backend mantém o bloqueio e não cria outra cobrança. Se o prazo do QR venceu mas o status ainda consta pendente, a interface recebe uma explicação para aguardar a reconciliação.
+- Os estados e detalhes possíveis foram conferidos na documentação oficial do Mercado Pago. A reconciliação ainda precisa de teste em sandbox; não há credenciais configuradas e não foi criada nenhuma cobrança.
