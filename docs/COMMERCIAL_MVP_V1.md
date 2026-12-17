@@ -77,3 +77,17 @@ A página de retorno do pagamento, um print ou um comprovante enviado pelo compr
 - Backup exporta e restaura os dados do usuário.
 - Os três botões levam ao checkout correto.
 - Oferta, limitações do armazenamento local, termos, privacidade e suporte estão claros na página antes de aceitar pagamentos.
+
+
+## Implementação parcial — autenticação e acesso (16/12/2026)
+
+- Projeto Supabase restaurado e ativo no plano Free da organização.
+- Banco inspecionado sem alterar as nove migrations já aplicadas.
+- Confirmados: trigger `auth.users` → `private.handle_new_auth_user()`, política de leitura própria em `public.entitlements` e privilégio SELECT para `authenticated`.
+- O código comercial usa Supabase Auth para cadastro, login, saída e recuperação de senha.
+- A consulta de acesso exige entitlement `planner_access` ativo e dentro do período válido, retornado por `public.entitlements` sob RLS.
+- Dados locais separados por identificador autenticado; os dados legados da beta são migrados uma única vez para a primeira conta usada no aparelho.
+- Produto de lançamento cadastrado como rascunho: SKU `SUA-PRANCHETA-DIGITAL-001`, R$ 23,00, BRL, pagamento único e entitlement `planner_access`.
+- Status do produto permanece `draft`; não aparece no catálogo público e não cria cobranças.
+- Pendências: variáveis de ambiente na hospedagem, teste de autenticação, Pix sandbox, webhook validado/idempotente e teste ponta a ponta.
+- Nenhum Access Token de produção foi configurado; nenhum pagamento real ou serviço pago foi ativado.
