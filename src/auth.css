@@ -37,8 +37,6 @@
 .auth-error,.auth-message { margin:0; padding:10px 12px; border-radius:12px; font-size:12px; line-height:1.5; }
 .auth-error { background:#fff0ef; color:#a84343; }
 .auth-message { background:#eef7f0; color:#426b4d; }
-.auth-local-notice { display:grid; gap:5px; margin-top:24px; padding:13px 14px; border-radius:15px; background:#f4f7f1; color:#627368; font-size:11px; line-height:1.5; }
-.auth-local-notice strong { color:#4a6552; }
 .auth-footnote { margin:18px 0 0; font-size:11px !important; }
 .auth-loading { text-align:center; color:#617268; }
 .auth-success-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; margin:8px 0 16px; background:#e9f4e9; color:#5c8663; font-size:20px; font-weight:900; }
