@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from './supabaseClient.js';
 import './auth.css';
 
-export default function AuthScreen({ recoveryMode = false, onRecoveryComplete }) {
-  const [mode, setMode] = useState(recoveryMode ? 'update' : 'login');
+export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, initialMode = 'login', allowSignup = false }) {
+  const [mode, setMode] = useState(recoveryMode ? 'update' : (allowSignup && initialMode === 'signup' ? 'signup' : 'login'));
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -111,7 +111,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete })
         <h1 id="auth-title">{title}</h1>
         <p className="auth-intro">
           {mode === 'signup'
-            ? 'Cadastre seu e-mail para continuar.'
+            ? 'Use o mesmo e-mail informado na compra. Depois de confirmar o endereço, sua conta receberá o acesso.'
             : mode === 'recovery'
               ? 'Informe o e-mail usado na sua conta.'
               : mode === 'update'
@@ -159,7 +159,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete })
           <div className="auth-mode-switch">
             {mode === 'login' ? (
               <>
-                <button type="button" className="auth-text-button" onClick={() => switchMode('signup')}>Criar uma conta</button>
+                {allowSignup ? <button type="button" className="auth-text-button" onClick={() => switchMode('signup')}>Criar uma conta</button> : null}
                 <button type="button" className="auth-text-button" onClick={() => switchMode('recovery')}>Esqueci minha senha</button>
               </>
             ) : (
