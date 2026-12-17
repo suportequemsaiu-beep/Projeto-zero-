@@ -5,6 +5,7 @@ import './checkout.css';
 
 const CHECKOUT_ENABLED = import.meta.env.VITE_CHECKOUT_ENABLED === 'true';
 const SESSION_KEY = 'sua-prancheta:guest-checkout:v1';
+const EMAIL_KEY = 'sua-prancheta-checkout-email';
 
 export default function CheckoutPage() {
   const [email, setEmail] = useState('');
@@ -22,6 +23,7 @@ export default function CheckoutPage() {
         const parsed = JSON.parse(saved);
         if (parsed?.purchase_id && parsed?.checkout_token) {
           setPayment(parsed);
+          if (parsed.buyer_email) setEmail(parsed.buyer_email);
           setPaymentStatus(parsed.status === 'paid' ? 'paid' : 'pending');
         }
       }
@@ -76,8 +78,9 @@ export default function CheckoutPage() {
       });
       if (invokeError) throw new Error('Não foi possível conectar ao pagamento. Tente novamente.');
       if (data?.error) throw new Error(data.message || 'Não foi possível iniciar o pagamento.');
-      setPayment(data);
+      setPayment({ ...data, buyer_email: normalized });
       setEmail(normalized);
+      sessionStorage.setItem(EMAIL_KEY, normalized);
       if (data.status === 'paid') {
         setPaymentStatus('paid');
         setMessage('Encontramos uma compra aprovada para este e-mail. Crie sua conta com o mesmo endereço.');
@@ -85,7 +88,7 @@ export default function CheckoutPage() {
         setPaymentStatus('pending');
         setMessage('Pix criado. Pague usando o QR Code ou o código Copia e Cola. O acesso só será liberado após a confirmação.');
       }
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...data, buyer_email: normalized }));
     } catch (err) {
       setError(err?.message || 'Não foi possível iniciar o pagamento.');
     } finally {
@@ -131,6 +134,7 @@ export default function CheckoutPage() {
             <strong>Pagamento confirmado!</strong><br />
             {message}
             <button className="checkout-primary" type="button" style={{marginTop:14}} onClick={createAccount}>Criar minha conta</button>
+            <a className="checkout-login-link" href="/?mode=login">Já tenho uma conta? Entrar</a>
           </div>
         ) : (
           <>
