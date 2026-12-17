@@ -162,6 +162,12 @@ Deno.serve(async (request: Request) => {
       })
       .select("id")
       .single();
+    if (purchaseError?.code === "23505") {
+      return reply({
+        error: "pending_purchase_exists",
+        message: "Já existe uma solicitação de Pix em andamento para esta conta. Aguarde alguns instantes e atualize a página.",
+      }, 409);
+    }
     if (purchaseError) throw purchaseError;
 
     const { error: itemError } = await admin.from("purchase_items").insert({
