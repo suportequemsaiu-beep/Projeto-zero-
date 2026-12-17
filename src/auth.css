@@ -103,3 +103,6 @@
   outline:3px solid rgba(109,151,117,.35);
   outline-offset:3px;
 }
+
+.auth-import-actions { display:grid; gap:10px; margin-top:18px; }
+.auth-import-actions .auth-secondary-button { min-height:44px; }
