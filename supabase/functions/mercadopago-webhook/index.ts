@@ -7,8 +7,11 @@ function json(body: Record<string, unknown>, status = 200) {
   });
 }
 function getSecretKey(): string {
+  const direct = Deno.env.get("SUPABASE_SECRET_KEY")
+    ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (direct) return direct;
   const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
-  return keys.default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  return keys.default ?? Object.values(keys)[0] ?? "";
 }
 function hex(bytes: ArrayBuffer): string {
   return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
