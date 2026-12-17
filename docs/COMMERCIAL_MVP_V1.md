@@ -96,3 +96,14 @@ A página de retorno do pagamento, um print ou um comprovante enviado pelo compr
 ## Nota de isolamento entre contas
 
 O componente principal é remontado ao trocar de usuário e o estado de acesso é associado ao UUID da sessão consultada. Isso evita reutilizar em outra conta o estado React da conta anterior. O armazenamento local usa uma chave por UUID; não há sincronização nem leitura de registros de outro usuário.
+
+
+## Limite importante do acesso na versão local
+
+A checagem de entitlement no navegador impede o fluxo normal de uso por contas sem compra e consulta o banco sob RLS. Porém, como o planner é entregue como JavaScript ao navegador e seus dados ficam no aparelho, isso não é proteção anticópia absoluta: um usuário tecnicamente experiente pode alterar código executado no próprio navegador. Não anunciar esse mecanismo como DRM ou garantia contra cópias. Para recursos que precisem de proteção forte, a regra deve ser aplicada em operações atendidas pelo servidor.
+
+## Estado de validação
+
+- O seed foi executado duas vezes; a consulta confirmou exatamente um produto e um mapeamento `planner_access`.
+- A aplicação ainda não foi compilada nem publicada neste branch. Não há teste de login real porque as variáveis do ambiente de hospedagem ainda não foram configuradas.
+- Não há Edge Functions no projeto Supabase; o checkout e o webhook do Mercado Pago continuam pendentes.
