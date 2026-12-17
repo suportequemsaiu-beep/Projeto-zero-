@@ -5,7 +5,7 @@ import './auth.css';
 export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, initialMode = 'login', allowSignup = false }) {
   const [mode, setMode] = useState(recoveryMode ? 'update' : (allowSignup && initialMode === 'signup' ? 'signup' : 'login'));
   const [displayName, setDisplayName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => { try { return sessionStorage.getItem('sua-prancheta-checkout-email') || ''; } catch { return ''; } });
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
