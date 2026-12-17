@@ -3693,7 +3693,12 @@ function App() {
   }
 
   if (authState.event === 'PASSWORD_RECOVERY' && authState.session) {
-    return <AuthScreen recoveryMode />;
+    return (
+      <AuthScreen
+        recoveryMode
+        onRecoveryComplete={() => setAuthState((current) => ({ ...current, event: 'PASSWORD_UPDATED' }))}
+      />
+    );
   }
 
   if (!authState.session) {
