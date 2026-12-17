@@ -209,3 +209,6 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - A experiência infantil deixa de exibir a seção Financeiro na navegação lateral e no menu móvel. O código e os dados antigos não foram apagados; a função fica fora do caminho principal enquanto o produto é direcionado a crianças.
 - A identidade visível do aplicativo, das exportações e da instalação PWA foi alinhada ao nome comercial **Sua Prancheta Digital**. As chaves internas de armazenamento foram preservadas para não perder dados já salvos.
 - A informação detalhada sobre armazenamento local permanece na área de Privacidade e uso e nas orientações de backup, em vez de ser repetida nas telas de login e conta identificada.
+
+- A landing page mostra o preço de R$ 23,00 como pagamento único, sem mensalidade. Os três CTAs agora abrem o fluxo de conta no Preview; a flag de checkout segue desligada, então nenhum pagamento pode ser iniciado.
+- O cache do shell PWA foi atualizado para `projeto-zero-shell-v13` para que instalações existentes busquem o novo manifesto e os arquivos atualizados.
