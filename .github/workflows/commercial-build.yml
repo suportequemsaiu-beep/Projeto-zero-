@@ -30,6 +30,8 @@ jobs:
         run: npm install
       - name: Build
         run: npm run build
+      - name: Checkout regression tests
+        run: node --test tests/commercial-checkout.test.js
 
   edge-functions:
     name: Type-check Supabase Edge Functions
