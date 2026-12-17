@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { supabase } from './supabaseClient.js';
 import AuthScreen from './AuthScreen.jsx';
+import CheckoutPage from './CheckoutPage.jsx';
 import { CARS_CHARACTER_DATA_URL } from './car-character-data.js';
 import { DINOSAUR_WORLD_IMAGE_DATA_URL } from './dinosaur-world-image.js';
 import { PRINCESS_KINGDOM_IMAGE_DATA_URL } from './princess-kingdom-image.js';
@@ -3576,6 +3577,7 @@ function App() {
   }, []);
 
   const userId = authState.session?.user?.id;
+  const emailConfirmedAt = authState.session?.user?.email_confirmed_at;
 
   useEffect(() => {
     setLegacyImportDecision(null);
@@ -3591,11 +3593,13 @@ function App() {
     setAccessState({ status: 'loading', error: '', userId });
 
     async function checkEntitlement() {
-      const { error: claimError } = await supabase.rpc('claim_paid_planner_purchases_for_current_user');
-      if (!alive) return;
-      if (claimError) {
-        setAccessState({ status: 'error', error: 'Não foi possível vincular sua compra à conta. Tente novamente.', userId });
-        return;
+      if (emailConfirmedAt) {
+        const { error: claimError } = await supabase.rpc('claim_paid_planner_purchases_for_current_user');
+        if (!alive) return;
+        if (claimError) {
+          setAccessState({ status: 'error', error: 'Não foi possível vincular sua compra à conta. Tente novamente.', userId });
+          return;
+        }
       }
 
       const { data, error } = await supabase
@@ -3626,13 +3630,14 @@ function App() {
     });
 
     return () => { alive = false; };
-  }, [userId, accessCheck]);
+  }, [userId, accessCheck, emailConfirmedAt]);
 
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
   }
 
+  if (window.location.pathname === '/checkout') return <CheckoutPage enabled={CHECKOUT_ENABLED} />;
   if (!supabase) return <AuthConfigurationNotice />;
   if (!authState.ready) {
     return <main className="auth-shell"><section className="auth-card auth-loading">Carregando sua conta…</section></main>;
