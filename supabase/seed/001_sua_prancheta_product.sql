@@ -17,7 +17,8 @@ with product as (
     'draft'
   )
   on conflict (sku) do update
-    set name = excluded.name,
+    set slug = excluded.slug,
+        name = excluded.name,
         description = excluded.description,
         current_price = excluded.current_price,
         currency = excluded.currency,
@@ -25,6 +26,12 @@ with product as (
   returning id
 )
 insert into public.product_entitlement_items (product_id, resource_type, theme_id)
-select id, 'planner_access', null
+select product.id, 'planner_access', null
 from product
-on conflict (product_id, resource_type, theme_id) do nothing;
+where not exists (
+  select 1
+  from public.product_entitlement_items existing
+  where existing.product_id = product.id
+    and existing.resource_type = 'planner_access'
+    and existing.theme_id is null
+);
