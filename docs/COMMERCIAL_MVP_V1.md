@@ -81,12 +81,12 @@ A página de retorno do pagamento, um print ou um comprovante enviado pelo compr
 
 ## Implementação parcial — autenticação e acesso (16/12/2026)
 
-- Projeto Supabase restaurado e ativo no plano Free da organização.
+- Projeto Supabase ativo (`ACTIVE_HEALTHY`) e organização no plano Free.
 - Banco inspecionado sem alterar as nove migrations já aplicadas.
 - Confirmados: trigger `auth.users` → `private.handle_new_auth_user()`, política de leitura própria em `public.entitlements` e privilégio SELECT para `authenticated`.
 - O código comercial usa Supabase Auth para cadastro, login, saída e recuperação de senha.
 - A consulta de acesso exige entitlement `planner_access` ativo e dentro do período válido, retornado por `public.entitlements` sob RLS.
-- Dados locais separados por identificador autenticado; os dados legados da beta são migrados uma única vez para a primeira conta usada no aparelho.
+- Dados locais separados por identificador autenticado; dados legados da beta só são vinculados após confirmação explícita da pessoa.
 - Produto de lançamento cadastrado como rascunho: SKU `SUA-PRANCHETA-DIGITAL-001`, R$ 23,00, BRL, pagamento único e entitlement `planner_access`.
 - Status do produto permanece `draft`; não aparece no catálogo público e não cria cobranças.
 - Pendências: variáveis de ambiente na hospedagem, teste de autenticação, Pix sandbox, webhook validado/idempotente e teste ponta a ponta.
@@ -105,8 +105,8 @@ A checagem de entitlement no navegador impede o fluxo normal de uso por contas s
 ## Estado de validação
 
 - O seed foi executado duas vezes; a consulta confirmou exatamente um produto e um mapeamento `planner_access`.
-- A aplicação ainda não foi compilada nem publicada neste branch. Não há teste de login real porque as variáveis do ambiente de hospedagem ainda não foram configuradas.
-- Não há Edge Functions no projeto Supabase; o checkout e o webhook do Mercado Pago continuam pendentes.
+- O build e o type-check passaram no GitHub Actions. Existe preview READY na Vercel; ainda não houve teste manual de cadastro, confirmação de e-mail e recuperação de senha.
+- As duas Edge Functions estão publicadas e ACTIVE no projeto de desenvolvimento. O checkout segue desativado e as credenciais Mercado Pago de sandbox ainda não foram configuradas.
 
 
 ## Backend Pix sandbox preparado
@@ -116,7 +116,7 @@ A checagem de entitlement no navegador impede o fluxo normal de uso por contas s
 - Criadas no repositório as Edge Functions `create-pix-payment` (JWT obrigatório, apenas token `TEST-`) e `mercadopago-webhook` (JWT desligado, mas exige HMAC do Mercado Pago e consulta o pagamento à API antes de atualizar o banco).
 - A interface agora tem espaço para mostrar QR Code e Pix Copia e Cola, mas fica escondida/desativada por padrão. Ativar `VITE_CHECKOUT_ENABLED=true` somente após configurar as credenciais e testar tudo em sandbox.
 - Os CTAs da landing page agora levam ao fluxo do aplicativo. O usuário cria ou acessa a conta antes de iniciar o pagamento.
-- As funções ainda não foram publicadas e não têm secrets configurados; nenhum Pix foi criado.
+- As funções foram publicadas no Supabase de desenvolvimento. Nenhum secret do Mercado Pago foi configurado; nenhum Pix foi criado.
 
 ## Configuração pendente com a responsável
 
@@ -125,10 +125,12 @@ No Supabase Edge Function Secrets, somente após a responsável obter as credenc
 - `MERCADOPAGO_ACCESS_TOKEN=TEST-...`
 - `MERCADOPAGO_WEBHOOK_SECRET=...`
 
-Na Vercel, no ambiente Preview desta branch:
-- `VITE_SUPABASE_URL=https://wgqndgogxmkfnfifmxdh.supabase.co`
-- `VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`
-- `VITE_CHECKOUT_ENABLED=true` (somente durante os testes de sandbox).
+Na Vercel, no ambiente Preview da branch comercial, já estão configurados:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_CHECKOUT_ENABLED=false`
+
+A flag deve permanecer `false` até a responsável configurar as credenciais de sandbox e todos os testes serem aprovados.
 
 Não inserir Access Token, Webhook Secret ou Supabase secret key no GitHub, em variáveis `VITE_*` ou no código do navegador. O token de produção permanece fora do escopo atual.
 
@@ -151,5 +153,32 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - As Edge Functions `create-pix-payment` e `mercadopago-webhook` estão publicadas e ACTIVE no Supabase de desenvolvimento. A primeira exige JWT; a segunda exige a assinatura HMAC do Mercado Pago.
 - A criação de Pix exige `MERCADOPAGO_MODE=test`, token com prefixo `TEST-`, conta autenticada e e-mail confirmado, além do produto publicado. O produto continua em `draft`; portanto a função não cria pagamento agora.
 - As credenciais Mercado Pago ainda não foram configuradas. Nenhum pagamento de teste ou real foi solicitado.
-- O projeto Vercel está associado a uma equipe no plano Hobby, mas as operações de leitura/deployment retornaram 403 (sem permissão). Variáveis de ambiente e preview deployment não foram configurados.
+- O projeto Vercel está no plano Hobby. As variáveis públicas de Supabase e a flag de checkout desligada foram configuradas somente para o Preview da branch comercial. O preview foi publicado e está READY.
 - O checkout do front-end continua desligado por padrão (`VITE_CHECKOUT_ENABLED=false`).
+
+
+## Estado atual e próximo passo manual
+
+**Ambiente publicado para testes (não produção):**
+- Preview Vercel: `https://projeto-zero-beta-pessoal-i6jhrjnc8-simplicioj960-3121.vercel.app`
+- Branch: `commercial/login-pix-v1`
+- As três variáveis de Preview foram verificadas. `VITE_CHECKOUT_ENABLED=false`.
+- Supabase: `ACTIVE_HEALTHY`, organização `Free`; duas Edge Functions `ACTIVE`.
+- Produto ainda `draft`; consulta confirmou zero compras, zero tentativas de pagamento, zero eventos de pagamento e zero entitlements desse produto.
+
+**Configuração manual necessária no Supabase Auth:**
+- Em Authentication → URL Configuration, adicionar o padrão de Preview `https://*-simplicioj960-3121.vercel.app/**` à lista de Redirect URLs permitidas.
+- Não definir o endereço temporário de Preview como URL oficial de produção. A URL oficial deve ser escolhida quando o domínio definitivo for definido.
+- Confirmar que os e-mails de cadastro e recuperação retornam ao Preview; a aplicação usa o endereço atual do site como `emailRedirectTo`/ `redirectTo`. A lista de destinos permitidos e a Site URL controlam os redirecionamentos do Supabase Auth.
+
+**Configuração do Mercado Pago pela responsável, somente em sandbox:**
+- Adicionar no Supabase Edge Function Secrets: `MERCADOPAGO_MODE=test`, `MERCADOPAGO_ACCESS_TOKEN=TEST-...` e `MERCADOPAGO_WEBHOOK_SECRET=...`.
+- As credenciais não devem ser enviadas por chat, colocadas no GitHub ou armazenadas em variáveis `VITE_*`.
+- Depois, fazer testes com contas de sandbox próprias do provedor. Não publicar o produto, ativar o checkout ou usar credenciais de produção até concluir os testes.
+
+**Revisão de segurança do Supabase:**
+- O linter sinaliza quatro funções antigas de notas/sincronização por serem `SECURITY DEFINER` executáveis por usuários autenticados. Elas foram inspecionadas: usam `auth.uid()`, validam propriedade do registro/dispositivo e têm `search_path` vazio; não foram bloqueadas para não quebrar recursos existentes. A função nova de processamento de pagamento é executável somente por `service_role`.
+- A proteção contra senhas vazadas está desativada. A documentação atual do Supabase indica que esse recurso exige plano Pro ou superior; mantivemos o plano Free, sem upgrade ou cobrança.
+- Não há alertas de performance ou saúde no resultado atual do Supabase Issues.
+
+**Critérios ainda não concluídos:** confirmar o fluxo de e-mail, testar contas diferentes no mesmo aparelho, testar sandbox ponta a ponta, verificar reembolso/disputa e revisar termos, privacidade, suporte e política de reembolso para público infantil com a responsável.
