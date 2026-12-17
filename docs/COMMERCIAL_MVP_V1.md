@@ -143,3 +143,13 @@ Não inserir Access Token, Webhook Secret ou Supabase secret key no GitHub, em v
 ## Dados locais da versão beta
 
 A primeira entrada com uma conta não migra automaticamente dados antigos. Quando houver dados da versão beta neste aparelho, a tela pede uma escolha explícita antes de associá-los a uma conta. A importação só ocorre depois da confirmação; se a pessoa escolher começar sem importar, o conteúdo antigo permanece na chave local compartilhada e não é anexado a essa conta.
+
+
+## Situação verificada em 17/12/2026
+
+- O workflow `Commercial branch validation` passou nos dois jobs: `npm run build` e `deno check` das duas funções.
+- As Edge Functions `create-pix-payment` e `mercadopago-webhook` estão publicadas e ACTIVE no Supabase de desenvolvimento. A primeira exige JWT; a segunda exige a assinatura HMAC do Mercado Pago.
+- A criação de Pix exige `MERCADOPAGO_MODE=test`, token com prefixo `TEST-`, conta autenticada e e-mail confirmado, além do produto publicado. O produto continua em `draft`; portanto a função não cria pagamento agora.
+- As credenciais Mercado Pago ainda não foram configuradas. Nenhum pagamento de teste ou real foi solicitado.
+- O projeto Vercel está associado a uma equipe no plano Hobby, mas as operações de leitura/deployment retornaram 403 (sem permissão). Variáveis de ambiente e preview deployment não foram configurados.
+- O checkout do front-end continua desligado por padrão (`VITE_CHECKOUT_ENABLED=false`).
