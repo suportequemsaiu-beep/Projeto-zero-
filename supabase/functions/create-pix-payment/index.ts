@@ -11,8 +11,11 @@ function reply(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 function getSecretKey(): string {
+  const direct = Deno.env.get("SUPABASE_SECRET_KEY")
+    ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (direct) return direct;
   const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
-  return keys.default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  return keys.default ?? Object.values(keys)[0] ?? "";
 }
 function getPublishableKey(): string {
   const keys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
@@ -138,7 +141,7 @@ Deno.serve(async (request: Request) => {
     if (productError) throw productError;
 
     const price = Number(product?.current_price);
-    if (!product || !["draft", "published"].includes(product.status)
+    if (!product || product.status !== "published"
       || price !== 23 || product.currency !== "BRL" || product.billing_interval !== "one_time") {
       return reply({ error: "product_unavailable", message: "A oferta ainda não está disponível." }, 503);
     }
