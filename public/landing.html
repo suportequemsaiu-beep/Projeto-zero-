@@ -85,6 +85,7 @@
     .button:hover { transform: translateY(-2px); background: #365a43; box-shadow: 0 10px 0 rgba(66,107,82,.1); }
     .button-light { background: white; color: var(--green-dark); box-shadow: none; }
     .button-light:hover { background: #f8fff8; }
+    .button-placeholder { cursor: default; pointer-events: none; }
     .hero {
       position: relative;
       display: grid;
@@ -425,7 +426,7 @@
 <body>
   <header class="wrap topbar">
     <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">✦</span><span>Sua Prancheta Digital</span></a>
-    <a class="button" href="https://projeto-zero-beta-pessoal.vercel.app" target="_blank" rel="noopener">Acessar a Prancheta ↗</a>
+    <span class="button button-placeholder" aria-hidden="true">Quero minha Prancheta</span>
   </header>
 
   <main id="inicio">
@@ -435,7 +436,7 @@
         <h1>Organize, imagine e crie do <em>seu jeito!</em></h1>
         <p>Agenda e tarefas para acompanhar a rotina. Um caderno digital para desenhar, colorir, escrever e inventar. Tudo com 23 temas para escolher.</p>
         <div class="hero-actions">
-          <a class="button" href="https://projeto-zero-beta-pessoal.vercel.app" target="_blank" rel="noopener">Conhecer a Prancheta ↗</a>
+          <span class="button button-placeholder" aria-hidden="true">Quero minha Prancheta</span>
           <a class="text-link" href="#temas">Ver os temas</a>
         </div>
         <div class="facts">
@@ -524,14 +525,14 @@
         <p class="section-label">Diário e caderno criativo</p>
         <h2 class="section-title">Um cantinho para desenhar, pintar e inventar.</h2>
         <p class="section-copy">O caderno reúne espaço para escrever, desenhar, colorir e montar páginas com imagens e ideias. Um lugar para a criatividade fazer parte do dia.</p>
-        <a class="button" href="https://projeto-zero-beta-pessoal.vercel.app" target="_blank" rel="noopener">Explorar a Prancheta ↗</a>
+        <span class="button button-placeholder" aria-hidden="true">Quero minha Prancheta</span>
       </div>
     </section>
 
     <section class="wrap final">
       <h2>Sua rotina. Suas ideias. Sua Prancheta!</h2>
       <p>Conheça a Prancheta Digital e descubra tudo o que dá para organizar e criar.</p>
-      <a class="button" href="https://projeto-zero-beta-pessoal.vercel.app" target="_blank" rel="noopener">Acessar a Prancheta ↗</a>
+      <span class="button button-placeholder" aria-hidden="true">Comprar agora</span>
     </section>
   </main>
 
