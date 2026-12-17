@@ -1,0 +1,173 @@
+import { useEffect, useState } from 'react';
+import { supabase } from './supabaseClient.js';
+import './auth.css';
+
+export default function AuthScreen({ recoveryMode = false }) {
+  const [mode, setMode] = useState(recoveryMode ? 'update' : 'login');
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    if (recoveryMode) setMode('update');
+  }, [recoveryMode]);
+
+  function switchMode(nextMode) {
+    setMode(nextMode);
+    setError('');
+    setMessage('');
+    setPassword('');
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (loading) return;
+
+    setLoading(true);
+    setError('');
+    setMessage('');
+
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+
+      if (mode === 'signup') {
+        if (password.length < 8) {
+          setError('Use uma senha com pelo menos 8 caracteres.');
+          return;
+        }
+
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: normalizedEmail,
+          password,
+          options: { data: { display_name: displayName.trim() || null } }
+        });
+
+        if (signUpError) throw signUpError;
+
+        if (data.session) {
+          setMessage('Conta criada. Conferindo se existe uma compra aprovada.');
+        } else {
+          setMessage('Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre na sua conta.');
+          setMode('login');
+          setPassword('');
+        }
+      } else if (mode === 'login') {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password
+        });
+        if (signInError) throw signInError;
+      } else if (mode === 'recovery') {
+        const { error: recoveryError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+        if (recoveryError) throw recoveryError;
+        setMessage('Se esse e-mail estiver cadastrado, você receberá as instruções para redefinir a senha.');
+      } else if (mode === 'update') {
+        if (password.length < 8) {
+          setError('Use uma senha com pelo menos 8 caracteres.');
+          return;
+        }
+        const { error: updateError } = await supabase.auth.updateUser({ password });
+        if (updateError) throw updateError;
+        setMessage('Senha atualizada. Sua conta será verificada novamente.');
+        setMode('login');
+        setPassword('');
+      }
+    } catch (submissionError) {
+      setError(submissionError?.message || 'Não foi possível concluir. Tente novamente.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const isRecovery = mode === 'recovery' || mode === 'update';
+  const title = mode === 'signup'
+    ? 'Crie sua conta'
+    : mode === 'recovery'
+      ? 'Recuperar senha'
+      : mode === 'update'
+        ? 'Escolha uma nova senha'
+        : 'Entre na sua conta';
+
+  return (
+    <main className="auth-shell">
+      <section className="auth-card" aria-labelledby="auth-title">
+        <div className="auth-brand">
+          <span className="auth-brand-mark" aria-hidden="true">P</span>
+          <span>Sua Prancheta Digital</span>
+        </div>
+        <p className="auth-kicker">Organização e criatividade em um só lugar</p>
+        <h1 id="auth-title">{title}</h1>
+        <p className="auth-intro">
+          {mode === 'signup'
+            ? 'Cadastre seu e-mail para continuar.'
+            : mode === 'recovery'
+              ? 'Informe o e-mail usado na sua conta.'
+              : mode === 'update'
+                ? 'Digite uma senha nova para proteger sua conta.'
+                : 'Entre para verificar sua compra e acessar a Prancheta.'}
+        </p>
+
+        <form className="auth-form" onSubmit={handleSubmit}>
+          {mode === 'signup' ? (
+            <label>
+              Nome (opcional)
+              <input type="text" value={displayName} onChange={(event) => setDisplayName(event.target.value)}
+                autoComplete="name" maxLength={80} placeholder="Como podemos chamar você?" />
+            </label>
+          ) : null}
+
+          {mode !== 'update' ? (
+            <label>
+              E-mail
+              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email" autoCapitalize="none" inputMode="email"
+                maxLength={320} placeholder="seuemail@exemplo.com" required />
+            </label>
+          ) : null}
+
+          {mode !== 'recovery' ? (
+            <label>
+              {mode === 'update' ? 'Nova senha' : 'Senha'}
+              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)}
+                autoComplete={mode === 'signup' || mode === 'update' ? 'new-password' : 'current-password'}
+                minLength={mode === 'login' ? undefined : 8} maxLength={128}
+                placeholder={mode === 'login' ? 'Sua senha' : 'Pelo menos 8 caracteres'} required />
+            </label>
+          ) : null}
+
+          {error ? <p className="auth-error" role="alert">{error}</p> : null}
+          {message ? <p className="auth-message" role="status">{message}</p> : null}
+
+          <button className="auth-primary-button" type="submit" disabled={loading}>
+            {loading ? 'Aguarde…' : mode === 'signup' ? 'Criar conta' : mode === 'recovery' ? 'Enviar instruções' : mode === 'update' ? 'Salvar nova senha' : 'Entrar'}
+          </button>
+        </form>
+
+        {!isRecovery ? (
+          <div className="auth-mode-switch">
+            {mode === 'login' ? (
+              <>
+                <button type="button" className="auth-text-button" onClick={() => switchMode('signup')}>Criar uma conta</button>
+                <button type="button" className="auth-text-button" onClick={() => switchMode('recovery')}>Esqueci minha senha</button>
+              </>
+            ) : (
+              <button type="button" className="auth-text-button" onClick={() => switchMode('login')}>Já tenho uma conta</button>
+            )}
+          </div>
+        ) : (
+          <button type="button" className="auth-text-button auth-back-button" onClick={() => switchMode('login')}>Voltar para entrar</button>
+        )}
+
+        <div className="auth-local-notice">
+          <strong>Seus dados ficam neste aparelho.</strong>
+          <span>A conta valida sua compra, mas não sincroniza agenda, tarefas ou desenhos entre dispositivos. Use o backup para guardar suas informações.</span>
+        </div>
+      </section>
+    </main>
+  );
+}
