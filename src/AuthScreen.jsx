@@ -170,10 +170,6 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete })
           <button type="button" className="auth-text-button auth-back-button" onClick={() => switchMode('login')}>Voltar para entrar</button>
         )}
 
-        <div className="auth-local-notice">
-          <strong>Seus dados ficam neste aparelho.</strong>
-          <span>A conta valida sua compra, mas não sincroniza agenda, tarefas ou desenhos entre dispositivos. Use o backup para guardar suas informações.</span>
-        </div>
       </section>
     </main>
   );
