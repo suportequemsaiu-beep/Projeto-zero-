@@ -38,3 +38,22 @@ test('Vercel rewrites /checkout to the React app entry point', () => {
     )
   );
 });
+
+const guestPayment = read('../supabase/functions/create-guest-pix-payment/index.ts');
+const paymentWebhook = read('../supabase/functions/mercadopago-webhook/index.ts');
+const legacyPayment = read('../supabase/functions/create-pix-payment/index.ts');
+const guestStatus = read('../supabase/functions/get-guest-purchase-status/index.ts');
+
+test('Mercado Pago functions accept the current Test credential format only in test mode', () => {
+  assert.match(guestPayment, /mode!=="test"\|\|!mpToken\.startsWith\("APP_USR-"\)/);
+  assert.match(paymentWebhook, /MERCADOPAGO_MODE\) !== "test"/);
+  assert.match(paymentWebhook, /accessToken\.startsWith\("APP_USR-"\)/);
+  assert.match(legacyPayment, /accessToken\.startsWith\("APP_USR-"\)/);
+  assert.match(guestPayment, /mode!=="test"/);
+  assert.match(paymentWebhook, /payment\.live_mode !== false/);
+});
+
+test('guest checkout CORS recognizes the renamed Vercel preview hostname', () => {
+  assert.match(guestPayment, /sua-prancheta-digital\)-git-commerc/);
+  assert.match(guestStatus, /sua-prancheta-digital\)-git-commerc/);
+});
