@@ -6,10 +6,10 @@ const BRANCH_PREVIEW_ORIGIN =
 const DEPLOYMENT_PREVIEW_ORIGIN =
   /^https:\/\/sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 
-// Draft versions are recorded only in the disabled Preview environment.
-// Replace after the responsible adult approves and publishes the final documents.
-const TERMS_VERSION = "draft-2026-12-18";
-const PRIVACY_VERSION = "draft-2026-12-18";
+// Preview defaults remain explicitly marked as drafts. Production must receive
+// final, adult-approved document versions through server-side secrets.
+const TERMS_VERSION = Deno.env.get("TERMS_VERSION") ?? "draft-2026-12-18";
+const PRIVACY_VERSION = Deno.env.get("PRIVACY_VERSION") ?? "draft-2026-12-18";
 
 const headers = (origin: string) => ({
   "Content-Type": "application/json",
@@ -261,10 +261,13 @@ async function finishOrder(
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") ?? "";
+  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "";
   const origins = allowedOrigins();
-  const originAllowed = Boolean(origin) &&
-    (origins.includes(origin) || BRANCH_PREVIEW_ORIGIN.test(origin) ||
-      DEPLOYMENT_PREVIEW_ORIGIN.test(origin));
+  // Production accepts only explicitly configured canonical origins.
+  // Flexible Vercel preview patterns are allowed only in test mode.
+  const previewOriginAllowed = mode === "test" &&
+    (BRANCH_PREVIEW_ORIGIN.test(origin) || DEPLOYMENT_PREVIEW_ORIGIN.test(origin));
+  const originAllowed = Boolean(origin) && (origins.includes(origin) || previewOriginAllowed);
 
   if (req.method === "OPTIONS") {
     return originAllowed
@@ -279,12 +282,22 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "";
     const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN") ?? "";
-    if (mode !== "test" || !accessToken.startsWith("APP_USR-")) {
+    const checkoutEnabled = Deno.env.get("CHECKOUT_ENABLED") === "true";
+    const livePaymentsEnabled = Deno.env.get("MERCADOPAGO_LIVE_ENABLED") === "true";
+    const supportedMode = mode === "test" || mode === "production";
+    const productionReady = mode !== "production" || (
+      livePaymentsEnabled && checkoutEnabled &&
+      !TERMS_VERSION.startsWith("draft-") &&
+      !PRIVACY_VERSION.startsWith("draft-")
+    );
+    if (
+      !supportedMode || !checkoutEnabled || !accessToken.startsWith("APP_USR-") ||
+      !productionReady
+    ) {
       return response({
         error: "checkout_not_configured",
-        message: "O pagamento via Pix continua desativado enquanto o ambiente de teste não for configurado. Nenhuma cobrança foi criada.",
+        message: "O checkout permanece bloqueado. A ativação exige configuração explícita do ambiente, dos documentos finais e das credenciais pelo adulto titular. Nenhuma cobrança foi criada.",
       }, 503, origin);
     }
 
