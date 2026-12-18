@@ -115,7 +115,7 @@ A checagem de entitlement no navegador impede o fluxo normal de uso por contas s
 
 - Migration `process_mercadopago_payment_event` aplicada ao Supabase de desenvolvimento como nova migration, sem reescrever as migrations anteriores. A função é `SECURITY DEFINER`, tem `search_path` fixo e EXECUTE concedido somente a `service_role`.
 - A migração confere pagamento, referência da compra, valor, moeda, método Pix, e-mail do pagador e modo de teste; processa o evento de forma idempotente; concede `planner_access` apenas após status aprovado; revoga acesso em reembolso, chargeback ou disputa.
-- Criadas no repositório as Edge Functions `create-pix-payment` (JWT obrigatório, apenas token `TEST-`) e `mercadopago-webhook` (JWT desligado, mas exige HMAC do Mercado Pago e consulta o pagamento à API antes de atualizar o banco).
+- Criadas no repositório as Edge Functions `create-pix-payment` (JWT obrigatório, apenas token `APP_USR-`) e `mercadopago-webhook` (JWT desligado, mas exige HMAC do Mercado Pago e consulta o pagamento à API antes de atualizar o banco).
 - A interface agora tem espaço para mostrar QR Code e Pix Copia e Cola, mas fica escondida/desativada por padrão. Ativar `VITE_CHECKOUT_ENABLED=true` somente após configurar as credenciais e testar tudo em sandbox.
 - Os três CTAs da landing page levam a `/checkout`. O comprador informa o e-mail e paga primeiro; a criação/entrada na conta acontece somente depois da aprovação do Pix.
 - As funções foram publicadas no Supabase de desenvolvimento. Nenhum secret do Mercado Pago foi configurado; nenhum Pix foi criado.
@@ -124,7 +124,7 @@ A checagem de entitlement no navegador impede o fluxo normal de uso por contas s
 
 No Supabase Edge Function Secrets, somente após a responsável obter as credenciais de teste:
 - `MERCADOPAGO_MODE=test`
-- `MERCADOPAGO_ACCESS_TOKEN=TEST-...`
+- `MERCADOPAGO_ACCESS_TOKEN=APP_USR-...`
 - `MERCADOPAGO_WEBHOOK_SECRET=...`
 
 Na Vercel, no ambiente Preview da branch comercial, já estão configurados:
@@ -153,7 +153,7 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 
 - O workflow `Commercial branch validation` passou nos dois jobs: `npm run build` e `deno check` das duas funções.
 - As Edge Functions `create-pix-payment` e `mercadopago-webhook` estão publicadas e ACTIVE no Supabase de desenvolvimento. A primeira exige JWT; a segunda exige a assinatura HMAC do Mercado Pago.
-- A criação de Pix exige `MERCADOPAGO_MODE=test`, token com prefixo `TEST-`, conta autenticada e e-mail confirmado, além do produto publicado. O produto continua em `draft`; portanto a função não cria pagamento agora.
+- O endpoint legado `create-pix-payment` exige conta autenticada e e-mail confirmado. O endpoint atual de visitante `create-guest-pix-payment` permite criar Pix apenas com `MERCADOPAGO_MODE=test`, token de teste com prefixo `APP_USR-` e produto em `draft` (modo sandbox). O webhook também exige `MERCADOPAGO_MODE=test`, token `APP_USR-`, assinatura HMAC válida e rejeita notificações de pagamentos com `live_mode` diferente de `false`.
 - As credenciais Mercado Pago ainda não foram configuradas. Nenhum pagamento de teste ou real foi solicitado.
 - O projeto Vercel está no plano Hobby. As variáveis públicas de Supabase e a flag de checkout desligada foram configuradas somente para o Preview da branch comercial. O preview foi publicado e está READY.
 - O checkout do front-end continua desligado por padrão (`VITE_CHECKOUT_ENABLED=false`).
@@ -174,7 +174,7 @@ A primeira entrada com uma conta não migra automaticamente dados antigos. Quand
 - O usuário informou que concluiu os testes manuais de cadastro, confirmação/retorno de e-mail, login e recuperação. A tela de conta identificada sem compra aprovada foi observada e corresponde ao bloqueio esperado.
 
 **Configuração do Mercado Pago pela responsável, somente em sandbox:**
-- Adicionar no Supabase Edge Function Secrets: `MERCADOPAGO_MODE=test`, `MERCADOPAGO_ACCESS_TOKEN=TEST-...` e `MERCADOPAGO_WEBHOOK_SECRET=...`.
+- Adicionar no Supabase Edge Function Secrets: `MERCADOPAGO_MODE=test`, `MERCADOPAGO_ACCESS_TOKEN=APP_USR-...` e `MERCADOPAGO_WEBHOOK_SECRET=...`.
 - As credenciais não devem ser enviadas por chat, colocadas no GitHub ou armazenadas em variáveis `VITE_*`.
 - Depois, fazer testes com contas de sandbox próprias do provedor. Não publicar o produto, ativar o checkout ou usar credenciais de produção até concluir os testes.
 
@@ -244,3 +244,11 @@ O status `draft` do produto e `VITE_CHECKOUT_ENABLED=false` são intencionais e 
 
 
 - Correção da auditoria do tema Carros (17/12/2026): a imagem ativa foi aberta e conferida, e o registro de risco referente ao McQueen foi retirado. A arte ativa corresponde ao carro próprio informado pelo usuário.
+
+## Correção de compatibilidade de credenciais e domínio (18/12/2026)
+
+- A documentação atual do Mercado Pago para Checkout Transparente via API Payments informa que credenciais de teste são obtidas com o seletor no ambiente Teste e que o Access Token de teste começa com APP_USR. O código foi atualizado para aceitar esse formato, mantendo a exigência de MERCADOPAGO_MODE=test. Antes de copiar, conferir visualmente que o seletor mostra Teste; nunca usar credenciais do ambiente Produção nesta etapa.
+- As Edge Functions de checkout convidado e consulta de compra foram atualizadas para reconhecer o padrão de domínio Preview após a renomeação do projeto para sua-prancheta-digital, mantendo o padrão antigo apenas para compatibilidade com previews já existentes.
+- A URL pública exata deve ser confirmada em Vercel > Project > Settings > Domains. Não presumir que o domínio sugerido está disponível.
+- O teste automatizado agora verifica o formato de credencial, o gate de sandbox e o padrão de CORS do domínio renomeado.
+- Mesmo após configurar as credenciais, manter VITE_CHECKOUT_ENABLED=false até que o responsável conclua e revise a preparação do webhook, as variáveis secretas e o ambiente Preview. Nenhuma configuração de produção está autorizada.
