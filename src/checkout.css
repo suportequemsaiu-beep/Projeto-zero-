@@ -37,3 +37,9 @@
 .checkout-footer { margin-top:20px; text-align:center; }
 .checkout-footer a { color:#69816e; font-size:12px; font-weight:850; text-decoration:none; }
 @media(max-width:380px){.checkout-product{grid-template-columns:1fr}.checkout-price{text-align:left}.checkout-price-note{text-align:left}}
+
+
+.checkout-consent { display:grid; grid-template-columns:20px minmax(0,1fr); align-items:start; gap:10px; color:#66766c; font-size:11px; line-height:1.55; font-weight:600; }
+.checkout-consent input { width:18px; height:18px; min-height:18px; margin:1px 0 0; accent-color:#64836d; }
+.checkout-consent a,.checkout-footer a { color:#557b60; font-weight:800; text-decoration:underline; text-underline-offset:2px; }
+.checkout-footer p { margin:9px 0 0; color:#7a897f; font-size:10px; line-height:1.7; }
