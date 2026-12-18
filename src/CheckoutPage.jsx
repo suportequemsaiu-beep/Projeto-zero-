@@ -132,7 +132,6 @@ export default function CheckoutPage() {
             <p className="checkout-price-note">Pagamento único</p>
           </div>
         </div>
-        <p className="checkout-data-note">Os registros ficam salvos neste aparelho e navegador, sem sincronização ou backup automático na nuvem.</p>
 
         {paymentStatus === 'paid' ? (
           <div className="checkout-status" role="status">
