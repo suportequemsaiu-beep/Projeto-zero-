@@ -136,3 +136,13 @@ test('legal and customer-support pages are linked from the landing page and chec
     assert.ok(checkout.includes('/' + page));
   }
 });
+
+
+test('buyer-facing offer discloses local-only storage and uses a generic racing theme name', () => {
+  assert.match(landing, /Seus registros ficam no seu aparelho/);
+  assert.match(landing, /Não há sincronização automática/);
+  assert.match(checkout, /Não há sincronização entre aparelhos nem backup automático na nuvem/);
+  assert.match(app, /name: 'Pista de Corrida'/);
+  assert.doesNotMatch(landing, /Fórmula 1/);
+  assert.doesNotMatch(app, /name: 'Fórmula 1'/);
+});
