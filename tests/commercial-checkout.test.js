@@ -32,7 +32,10 @@ test('Pix checkout remains disabled unless explicitly enabled', () => {
   assert.match(checkout, /disabled=\{!CHECKOUT_ENABLED \|\| loading\}/);
   assert.match(checkout, /Pix em preparação/);
   assert.match(checkout, /if \(!CHECKOUT_ENABLED \|\| !supabase \|\| loading\) return;/);
-  assert.match(guestPayment, /mode !== "test"/);
+  assert.match(guestPayment, /mode === "test" \|\| mode === "production"/);
+  assert.match(guestPayment, /CHECKOUT_ENABLED/);
+  assert.match(guestPayment, /MERCADOPAGO_LIVE_ENABLED/);
+  assert.match(guestPayment, /TERMS_VERSION\.startsWith\("draft-"/);
 });
 
 test('all three landing-page CTAs point to the same checkout route', () => {
@@ -61,7 +64,10 @@ test('Orders webhook verifies the signed order and fetches its authoritative sta
   assert.match(paymentWebhook, /notificationType !== "order"/);
   assert.match(paymentWebhook, /verifySignature\(signature, requestId, dataId, webhookSecret\)/);
   assert.match(paymentWebhook, /api\.mercadopago\.com\/v1\/orders\//);
-  assert.match(paymentWebhook, /notification\.live_mode !== false/);
+  assert.match(paymentWebhook, /notification\.live_mode !== expectedLiveMode/);
+  assert.match(paymentWebhook, /mode === "production"/);
+  assert.match(paymentWebhook, /MERCADOPAGO_LIVE_ENABLED/);
+  assert.match(paymentWebhook, /sandbox_smoke_test_not_allowed_in_production/);
   assert.match(paymentWebhook, /process_mercadopago_order_event/);
   assert.doesNotMatch(paymentWebhook, /api\.mercadopago\.com\/v1\/payments\//);
 });
@@ -71,6 +77,10 @@ test('order processing validates Pix, amount, Brazilian country and sandbox mode
   assert.match(ordersResponseContractMigration, /p_payment_method_type is distinct from 'bank_transfer'/);
   assert.match(ordersResponseContractMigration, /p_country_code is distinct from 'BRA'/);
   assert.match(ordersResponseContractMigration, /p_live_mode is distinct from false/);
+  const productionOrdersMigration = read("../supabase/migrations/20261218222000_allow_production_order_events.sql");
+  assert.match(productionOrdersMigration, /if p_live_mode is null then/);
+  assert.match(productionOrdersMigration, /to service_role/);
+  assert.doesNotMatch(productionOrdersMigration, /grant execute[\s\S]*to public|grant execute[\s\S]*to anon|grant execute[\s\S]*to authenticated/);
   assert.match(ordersResponseContractMigration, /p_total_amount is distinct from v_purchase.total_amount/);
   assert.match(ordersResponseContractMigration, /on conflict do nothing/);
   assert.doesNotMatch(ordersResponseContractMigration, /p_currency|p_payer_email/);
