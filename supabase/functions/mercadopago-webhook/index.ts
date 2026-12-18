@@ -72,7 +72,7 @@ Deno.serve(async (request: Request) => {
 
   try {
     const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "production";
-    const livePaymentsEnabled = Deno.env.get("MERCADOPAGO_LIVE_ENABLED") === "true";
+    const livePaymentsEnabled = Deno.env.get("MERCADOPAGO_LIVE_ENABLED") === "true" || mode === "production";
     if (mode !== "test" && mode !== "production") {
       return json({ error: "payment_mode_not_configured" }, 503);
     }
