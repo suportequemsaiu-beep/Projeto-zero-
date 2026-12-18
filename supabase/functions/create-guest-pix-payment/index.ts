@@ -3,6 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 const DEFAULT_ORIGINS = ["http://localhost:5173"];
 const BRANCH_PREVIEW_ORIGIN =
   /^https:\/\/(?:projeto-zero-beta-pessoal|sua-prancheta-digital)-git-comm(?:ercial|erc)-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
+const DEPLOYMENT_PREVIEW_ORIGIN =
+  /^https:\/\/sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 
 const headers = (origin: string) => ({
   "Content-Type": "application/json",
@@ -256,7 +258,8 @@ Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") ?? "";
   const origins = allowedOrigins();
   const originAllowed = Boolean(origin) &&
-    (origins.includes(origin) || BRANCH_PREVIEW_ORIGIN.test(origin));
+    (origins.includes(origin) || BRANCH_PREVIEW_ORIGIN.test(origin) ||
+      DEPLOYMENT_PREVIEW_ORIGIN.test(origin));
 
   if (req.method === "OPTIONS") {
     return originAllowed

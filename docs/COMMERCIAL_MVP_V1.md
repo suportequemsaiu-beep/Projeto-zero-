@@ -252,7 +252,7 @@ O status `draft` do produto e `VITE_CHECKOUT_ENABLED=false` são intencionais e 
 - O webhook valida a assinatura HMAC, consulta novamente a ordem no Mercado Pago e confere a referência externa, o ID da ordem, o valor, o país brasileiro e o meio de pagamento. A validação usa os campos documentados na resposta da Orders API; não depende de um campo `currency` ou de `payer.email` no objeto retornado pela consulta.
 - A migration `20261218202025_mercadopago_orders_api.sql` cria a função inicial `process_mercadopago_order_event`. A migration `20261218202922_mercadopago_orders_response_contract.sql` ajusta sua assinatura ao contrato documentado da resposta Orders API. A migration `20261218203030_mercadopago_orders_preserve_status_reference.sql` mantém a referência de consulta para que a interface mostre o estado de ordens encerradas. A função é restrita a `service_role` e processa eventos idempotentemente; só concede `planner_access` quando a ordem e o pagamento estão em `processed`.
 - O endpoint legado `create-pix-payment`, baseado na antiga Payments API, foi aposentado com resposta HTTP 410. O fluxo comercial usa `create-guest-pix-payment`.
-- Os padrões CORS do Preview reconhecem o hostname comercial atual e o alias anterior.
+- O CORS das funções reconhece o alias da branch e os domínios aleatórios de deploy do Preview da Vercel, limitados ao sufixo do projeto.
 
 ### Configuração manual ainda necessária pela responsável
 

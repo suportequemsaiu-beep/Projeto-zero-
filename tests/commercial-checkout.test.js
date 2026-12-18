@@ -82,7 +82,11 @@ test('the retired legacy payment function cannot create a Payments API charge', 
   assert.doesNotMatch(legacyPayment, /api\.mercadopago\.com\/v1\/payments/);
 });
 
-test('guest checkout CORS recognizes both Vercel commercial preview aliases', () => {
+test('guest checkout CORS recognizes branch aliases and unique Vercel deployment URLs', () => {
   assert.match(guestPayment, /git-comm/);
   assert.match(guestStatus, /git-comm/);
+  assert.match(guestPayment, /DEPLOYMENT_PREVIEW_ORIGIN/);
+  assert.match(guestStatus, /DEPLOYMENT_PREVIEW_ORIGIN/);
+  assert.ok(guestPayment.includes("sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121"));
+  assert.ok(guestStatus.includes("sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121"));
 });

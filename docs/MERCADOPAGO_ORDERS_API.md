@@ -42,7 +42,11 @@ Na conta do projeto de desenvolvimento, a responsável deve cadastrar em **Edge 
 
 Não enviar esses valores pelo chat. Não inserir em `VITE_*`, GitHub, repositório, frontend ou capturas de tela. A configuração deve ser feita pela responsável na própria conta.
 
-## 5. Controles de segurança
+## 5. CORS do Preview
+
+As Edge Functions aceitam a URL de desenvolvimento local, o alias da branch comercial e os domínios aleatórios de Preview emitidos para o projeto Vercel. O padrão de host é limitado a `sua-prancheta-digital-<id>-simplicioj960-3121.vercel.app`; não é usado um curinga aberto para qualquer site.
+
+## 6. Controles de segurança
 
 - O backend exige `MERCADOPAGO_MODE=test` e token com prefixo `APP_USR-`.
 - O webhook exige assinatura HMAC válida e `live_mode=false`.
@@ -50,6 +54,6 @@ Não enviar esses valores pelo chat. Não inserir em `VITE_*`, GitHub, repositó
 - O endpoint legado `create-pix-payment`, baseado em `/v1/payments`, está aposentado.
 - O produto continua em `draft` e o frontend mantém `VITE_CHECKOUT_ENABLED=false`.
 
-## 6. O que ainda não foi validado
+## 7. O que ainda não foi validado
 
 Build, teste de tipos e testes de regressão não substituem um teste de integração ponta a ponta. Ainda é necessário que a responsável configure o webhook e os secrets e, depois, autorize expressamente um teste de sandbox. Nenhum pagamento real deve ser criado e nada deve ser promovido para Produção nesta etapa.

@@ -3,13 +3,15 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 const DEFAULT_ORIGINS = ["http://localhost:5173"];
 const BRANCH_PREVIEW_ORIGIN =
   /^https:\/\/(?:projeto-zero-beta-pessoal|sua-prancheta-digital)-git-comm(?:ercial|erc)-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
+const DEPLOYMENT_PREVIEW_ORIGIN =
+  /^https:\/\/sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 
 function allowed(origin: string) {
   const configured = Deno.env.get("CHECKOUT_ALLOWED_ORIGINS");
   const list = configured
     ? configured.split(",").map((value) => value.trim()).filter(Boolean)
     : DEFAULT_ORIGINS;
-  return list.includes(origin) || BRANCH_PREVIEW_ORIGIN.test(origin);
+  return list.includes(origin) || BRANCH_PREVIEW_ORIGIN.test(origin) || DEPLOYMENT_PREVIEW_ORIGIN.test(origin);
 }
 
 function headers(origin: string) {
