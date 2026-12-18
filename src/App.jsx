@@ -46,7 +46,7 @@ const THEMES = [
   { id: 'princess-kingdom', name: 'Reino das Princesas', note: 'Princesas, vestidos, coroas e castelos encantados', swatches: ['#f8e7f2', '#c28bb7', '#8c75b7'] },
   { id: 'cars-adventure', name: 'Mundo dos Carros', note: 'Carros com personalidade, estradas e aventuras', swatches: ['#f7e4d9', '#dc5544', '#317ca8'] },
   { id: 'astronaut', name: 'Astronauta', note: 'Missões espaciais, foguetes e exploração', swatches: ['#e7f0f6', '#477baf', '#e17d52'] },
-  { id: 'formula-one', name: 'Fórmula 1', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] },
+  { id: 'formula-one', name: 'Pista de Corrida', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] },
   { id: 'christmas', name: 'Natal Encantado', note: 'Papai Noel, renas, trenó, globo de neve e uma vila iluminada', swatches: ['#eaf2f4', '#a52f3a', '#285b47'] }
 ];
 
