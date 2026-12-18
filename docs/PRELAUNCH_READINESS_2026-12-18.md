@@ -51,7 +51,7 @@ A versão comercial está tecnicamente preparada em ambiente de teste, mas **nã
 - Migration `record_guardian_commerce_consent` aplicada somente ao Supabase de desenvolvimento; as três colunas foram verificadas no catálogo do banco.
 - A Edge Function `create-guest-pix-payment` foi atualizada para a versão 8 no ambiente de desenvolvimento.
 - A apresentação, checkout e tela de cadastro passaram a apontar para páginas de Termos, Privacidade, Reembolso e Suporte.
-- As quatro páginas foram criadas como **rascunhos visivelmente marcados** e incluem campos pendentes de identificação do fornecedor; não são documentos finais.
+- As quatro páginas foram criadas como **rascunhos visivelmente marcados**. Os campos individuais de identificação do fornecedor foram retirados temporariamente das páginas públicas a pedido do usuário; a identificação completa continua pendente para a versão final. Não são documentos finais.
 - A nota de privacidade dentro do aplicativo foi atualizada para esclarecer armazenamento local, ausência de sincronização/backup automático e uso do e-mail do adulto na conta e compra.
 - GitHub Actions, execução 98, passou nos dois jobs: build + testes de regressão, e verificação de tipos das Edge Functions.
 - O Preview do commit `266d78bd889821d71575b57021a5c3b81649469e` está `READY`; as páginas legais e o checkout retornaram HTTP 200.
@@ -122,7 +122,7 @@ O usuário informou que os itens de revisão de privacidade/documentos e os dire
 - As credenciais e a assinatura secreta de produção do Mercado Pago ainda não foram configuradas no Supabase. Sem elas, o endpoint de criação não pode gerar Pix; o webhook não pode validar eventos reais.
 - A validação sandbox aprovada ponta a ponta ainda não foi executada no novo ambiente. O produto continua `draft`; nenhum pedido, pagamento ou entitlement de produção foi criado.
 - O branch comercial permanece separado de `main`; o deployment validado está em Preview, não como site comercial de produção.
-- Termos, Privacidade, Reembolso e Suporte ainda exibem aviso de revisão e campos do fornecedor que não foram preenchidos. O e-mail público foi inserido. Não remover avisos nem apresentar os documentos como finais enquanto a identificação exigida pelo regime aplicável não estiver resolvida.
+- Termos, Privacidade, Reembolso e Suporte continuam exibindo aviso de rascunho. Os campos individuais de identificação do fornecedor foram retirados temporariamente das páginas públicas a pedido do usuário; o e-mail público de atendimento foi mantido. A identificação completa segue pendente e deverá ser incluída pelo titular antes de qualquer venda. Não remover os avisos nem apresentar os documentos como finais enquanto a identificação exigida pelo regime aplicável não estiver resolvida.
 - O Decreto nº 7.962/2013, art. 2º, determina divulgação em local de destaque de identificação do fornecedor (CPF/CNPJ quando aplicável) e endereço físico e eletrônico. A publicação só com e-mail, mantendo demais dados disponíveis apenas após solicitação, não foi validada como suficiente para contratação online.
 - A auditoria de Supabase concluiu; permanecem 5 alertas de segurança para funções `SECURITY DEFINER` acessíveis a usuários autenticados. As permissões foram ajustadas para corresponder às permissões de produção do banco de desenvolvimento; não foram ampliadas.
 
