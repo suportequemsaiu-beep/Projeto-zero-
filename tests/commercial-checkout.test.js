@@ -90,3 +90,28 @@ test('guest checkout CORS recognizes branch aliases and unique Vercel deployment
   assert.ok(guestPayment.includes("sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121"));
   assert.ok(guestStatus.includes("sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121"));
 });
+
+const sandboxSmokeTest = read('../supabase/functions/mercadopago-sandbox-smoke-test/index.ts');
+
+test('Pix sandbox smoke test follows the official fixed-value request without touching commerce records', () => {
+  assert.match(sandboxSmokeTest, /MERCADOPAGO_MODE/);
+  assert.match(sandboxSmokeTest, /startsWith\("APP_USR"\)/);
+  assert.match(sandboxSmokeTest, /total_amount:\s*TEST_AMOUNT/);
+  assert.match(sandboxSmokeTest, /const TEST_AMOUNT = "50\.00"/);
+  assert.match(sandboxSmokeTest, /first_name:\s*"APRO"/);
+  assert.match(sandboxSmokeTest, /EXTERNAL_REFERENCE/);
+  assert.match(sandboxSmokeTest, /X-Idempotency-Key/);
+  assert.match(sandboxSmokeTest, /api\.mercadopago\.com\/v1\/orders/);
+  assert.doesNotMatch(sandboxSmokeTest, /createClient|\.from\(["']purchases|payment_attempts|entitlements/);
+  assert.match(paymentWebhook, /sua-prancheta-sandbox-smoke-v1/);
+  assert.match(paymentWebhook, /sandbox_smoke_test:\s*true/);
+});
+
+test('the fixed-value sandbox webhook never enters the purchase entitlement processor', () => {
+  const smokeBranch = paymentWebhook.slice(
+    paymentWebhook.indexOf('if (isSandboxSmokeTest)'),
+    paymentWebhook.indexOf('const payloadHash')
+  );
+  assert.match(smokeBranch, /return json\(/);
+  assert.doesNotMatch(smokeBranch, /process_mercadopago_order_event|\.from\(/);
+});
