@@ -71,8 +71,13 @@ Deno.serve(async (request: Request) => {
   }
 
   try {
-    if (Deno.env.get("MERCADOPAGO_MODE") !== "test") {
-      return json({ error: "sandbox_only" }, 503);
+    const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "";
+    const livePaymentsEnabled = Deno.env.get("MERCADOPAGO_LIVE_ENABLED") === "true";
+    if (mode !== "test" && mode !== "production") {
+      return json({ error: "payment_mode_not_configured" }, 503);
+    }
+    if (mode === "production" && !livePaymentsEnabled) {
+      return json({ error: "live_payments_not_enabled" }, 503);
     }
 
     const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN") ?? "";
@@ -102,8 +107,9 @@ Deno.serve(async (request: Request) => {
       return json({ received: true, ignored: true });
     }
 
-    if (notification.live_mode !== false) {
-      return json({ error: "live_order_rejected" }, 400);
+    const expectedLiveMode = mode === "production";
+    if (notification.live_mode !== expectedLiveMode) {
+      return json({ error: "notification_mode_mismatch" }, 400);
     }
 
     const url = new URL(request.url);
@@ -168,6 +174,9 @@ Deno.serve(async (request: Request) => {
     // The official Pix sandbox smoke test uses a fixed BRL 50 order.
     // A matching signed webhook is acknowledged without writing purchase
     // records, changing entitlements, or granting product access.
+    if (isSandboxSmokeTest && mode !== "test") {
+      return json({ error: "sandbox_smoke_test_not_allowed_in_production" }, 400);
+    }
     if (isSandboxSmokeTest) {
       return json({
         received: true,
