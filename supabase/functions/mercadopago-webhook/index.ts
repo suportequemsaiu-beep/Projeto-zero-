@@ -71,7 +71,7 @@ Deno.serve(async (request: Request) => {
   }
 
   try {
-    const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "";
+    const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "production";
     const livePaymentsEnabled = Deno.env.get("MERCADOPAGO_LIVE_ENABLED") === "true";
     if (mode !== "test" && mode !== "production") {
       return json({ error: "payment_mode_not_configured" }, 503);
@@ -80,17 +80,23 @@ Deno.serve(async (request: Request) => {
       return json({ error: "live_payments_not_enabled" }, 503);
     }
 
-    const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN") ?? "";
-    const webhookSecret = Deno.env.get("MERCADOPAGO_WEBHOOK_SECRET") ?? "";
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const secretKey = getSecretKey();
-    if (
-      !accessToken.startsWith("APP_USR-") ||
-      !webhookSecret ||
-      !supabaseUrl ||
-      !secretKey
-    ) {
+    if (!supabaseUrl || !secretKey) {
       return json({ error: "server_not_configured" }, 503);
+    }
+    const admin = createClient(supabaseUrl, secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: paymentConfig, error: paymentConfigError } = await admin.rpc("get_checkout_secrets");
+    const accessToken = typeof paymentConfig?.MERCADOPAGO_ACCESS_TOKEN === "string"
+      ? paymentConfig.MERCADOPAGO_ACCESS_TOKEN
+      : "";
+    const webhookSecret = typeof paymentConfig?.MERCADOPAGO_WEBHOOK_SECRET === "string"
+      ? paymentConfig.MERCADOPAGO_WEBHOOK_SECRET
+      : "";
+    if (paymentConfigError || !accessToken.startsWith("APP_USR-") || !webhookSecret) {
+      return json({ error: "payment_credentials_unavailable" }, 503);
     }
 
     const rawBody = await request.text();
@@ -196,9 +202,6 @@ Deno.serve(async (request: Request) => {
         `order:${order.id}:${order.last_updated_date ?? ""}:${order.status}:${payment?.status ?? "none"}`,
     );
 
-    const admin = createClient(supabaseUrl, secretKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
     const { data: result, error } = await admin.rpc(
       "process_mercadopago_order_event",
       {
