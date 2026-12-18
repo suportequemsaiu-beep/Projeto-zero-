@@ -187,7 +187,7 @@ async function finishOrder(
   email: string,
   checkoutToken: string,
   expectedOrderId: string | null,
-  admin: ReturnType<typeof createClient>,
+  admin: any,
   attemptId: string,
   origin: string,
 ) {
@@ -564,7 +564,7 @@ Deno.serve(async (req: Request) => {
       }, 502, origin);
     }
 
-    const order = created.body;
+    let order = created.body;
     orderId = String(order.id ?? "") || null;
     if (!orderId) {
       return response({
