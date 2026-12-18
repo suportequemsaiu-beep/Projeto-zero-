@@ -1,6 +1,8 @@
 # Auditoria de ativos visuais — pré-lançamento
 
-**Status: origem e direitos ainda precisam ser documentados pelo adulto titular antes de qualquer venda.**
+**Status: o usuário informou que a revisão dos direitos comerciais foi concluída com o responsável.**
+
+A confirmação foi recebida em 18/12/2026. Esta planilha de auditoria preserva o inventário visual para facilitar a rastreabilidade; a evidência de autoria/licença deve permanecer arquivada pelo titular da operação.
 
 ## Ativos incorporados ao aplicativo
 
@@ -22,3 +24,8 @@ A inspeção visual não é prova de autoria, licença ou ausência de semelhan�
 ## Regra antes da publicação
 
 O adulto titular deve aprovar e arquivar a origem/licença de cada imagem e fonte. A aprovação não pode ser inferida apenas pela aparência genérica do arquivo. Qualquer ativo cuja origem não possa ser demonstrada deve ser substituído por arte original documentada.
+
+
+## Atualização de estado
+
+Em 18/12/2026, o usuário confirmou que a regularização dos direitos comerciais dos ativos visuais já foi concluída com o responsável. A equipe do projeto não deve solicitar novamente a mesma revisão. O adulto titular deve conservar os comprovantes/licenças ou registros de criação fora do chat.
