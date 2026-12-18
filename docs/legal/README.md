@@ -38,3 +38,18 @@ https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm
 ## Publicação
 
 As páginas HTML desta pasta pública estão marcadas em destaque como **RASCUNHO DE PRÉ-LANÇAMENTO**. Não remover esse aviso nem alterar as versões dos documentos até que todos os dados e revisões acima estejam concluídos e aprovados pelo adulto titular.
+
+
+## Requisitos específicos para público infantil e informações da oferta
+
+- A LGPD, art. 14, determina que o tratamento de dados pessoais de crianças e adolescentes observe seu melhor interesse. O § 5º exige esforços razoáveis para verificar que o consentimento foi dado pelo responsável; o § 6º exige informações simples, claras e acessíveis. Uma caixa marcada pelo visitante, isoladamente, não comprova a identidade ou o vínculo do responsável.
+- O Enunciado CD/ANPD nº 1/2023 admite as bases legais dos arts. 7º e 11 da LGPD para crianças e adolescentes, desde que o melhor interesse prevaleça no caso concreto. Isso não elimina a necessidade de identificar e documentar a base legal adequada.
+- O Decreto nº 7.962/2013 exige informações visíveis sobre identificação do fornecedor, contatos, características essenciais, preço, condições e limitações da oferta; também exige atendimento eletrônico adequado e resposta às demandas em até cinco dias.
+- A oferta deve destacar que o conteúdo é salvo localmente no navegador/aparelho, sem sincronização ou backup automático; a exportação manual deve ser descrita sem prometer recuperação automática.
+- A conta comercial e a relação com o provedor de pagamento devem pertencer e ser administradas pelo adulto titular da operação. A declaração de idade no formulário do comprador não substitui essa titularidade nem uma verificação adequada do responsável pela criança.
+
+Fontes oficiais consultadas em 18/12/2026:
+- LGPD, art. 14: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm
+- Enunciado CD/ANPD nº 1/2023: https://bibliotecadigital.mj.gov.br/bitstream/1/10215/2/Enunciado_ANPD_2023_1.html
+- Decreto nº 7.962/2013, arts. 2º, 4º e 5º: https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm
+- CDC, art. 49: https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm
