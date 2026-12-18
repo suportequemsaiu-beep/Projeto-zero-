@@ -43,3 +43,8 @@
 .checkout-consent input { width:18px; height:18px; min-height:18px; margin:1px 0 0; accent-color:#64836d; }
 .checkout-consent a,.checkout-footer a { color:#557b60; font-weight:800; text-decoration:underline; text-underline-offset:2px; }
 .checkout-footer p { margin:9px 0 0; color:#7a897f; font-size:10px; line-height:1.7; }
+
+
+.checkout-storage-note { margin:16px 0 18px; padding:13px 15px; border:1px solid #e5e6d9; border-radius:14px; background:#f8f8f1; }
+.checkout-storage-note strong { display:block; margin-bottom:5px; color:#4d6955; font-size:12px; }
+.checkout-storage-note p { margin:0; color:#68766d; font-size:11px; line-height:1.6; }
