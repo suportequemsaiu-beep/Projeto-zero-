@@ -73,3 +73,32 @@ A versão comercial está tecnicamente preparada em ambiente de teste, mas **nã
 - Nenhuma cobrança real iniciada e nenhum serviço pago contratado.
 - A branch comercial não foi mesclada em `main` e não foi promovida para produção.
 - Os documentos legais continuam com aviso de rascunho e placeholders; não remover os avisos nem apresentar as páginas como políticas finais.
+
+
+## Atualização após confirmação do responsável — 18/12/2026
+
+O usuário informou que os itens de revisão de privacidade/documentos e os direitos comerciais das artes (itens 2 e 3 da lista anterior) já foram concluídos com o adulto responsável. Esta auditoria registra essa confirmação e não solicita que esses mesmos itens sejam refeitos. O titular deve manter os registros de revisão/licenças arquivados para sua própria documentação.
+
+### Preparação técnica adicional para produção
+
+- O código-fonte agora prevê os modos `test` e `production`, mas produção exige simultaneamente `MERCADOPAGO_MODE=production`, `MERCADOPAGO_LIVE_ENABLED=true`, `CHECKOUT_ENABLED=true`, versões finais de Termos e Privacidade, credencial do backend e origem exata cadastrada.
+- A função de criação de Pix nega a solicitação por padrão quando `CHECKOUT_ENABLED` não é exatamente `true`; produção também é bloqueada se qualquer versão legal ainda começar com `draft-`.
+- Em produção, CORS aceita somente origens canônicas explicitamente cadastradas; padrões flexíveis de domínios Preview são aceitos somente em teste.
+- O webhook confere `notification.live_mode` com o modo configurado. O teste isolado do sandbox é recusado em modo de produção.
+- A migration `20261218222000_allow_production_order_events.sql` prepara a função idempotente do banco para aceitar eventos de ambos os modos, mas rejeita `live_mode` nulo e mantém execução somente por `service_role`. Ela ainda não foi aplicada em nenhum banco.
+- Essas alterações estão apenas no código da branch e no Preview. Não foram implantadas nas Edge Functions do Supabase e não há produção criada ou configurada.
+
+### O que ainda depende de ações fora do código
+
+1. **Projeto Supabase separado:** ainda não há ambiente de produção. Não foi criado, porque a criação pode alterar a cobrança e exige escolher explicitamente a organização de destino. A organização conectada atualmente aparece no plano Free e há somente um projeto de desenvolvimento listado.
+2. **Credenciais Mercado Pago:** o adulto titular precisa ativar o ambiente Produção em sua própria conta, preencher os dados do negócio e aceitar os termos do provedor. O Access Token e a chave secreta do webhook devem ser inseridos diretamente nos secrets do Supabase de produção, nunca compartilhados no chat. O Mercado Pago informa que a ativação de produção exige preencher setor de atuação e site do negócio.
+3. **Domínio oficial:** ainda não existe domínio próprio verificado neste projeto; o endereço final deve ser definido antes de preencher `CHECKOUT_ALLOWED_ORIGINS` e ativar produção.
+4. **Teste ponta a ponta:** não foi simulado pagamento real. O teste de compra aprovada/entitlement deve ocorrer primeiro em sandbox com um pagador de teste do Mercado Pago e aprovação do adulto titular. O webhook e a reconciliação de pagamento não foram implantados em produção.
+
+### Travas obrigatórias
+
+- A variável de frontend `VITE_CHECKOUT_ENABLED` permanece `false`.
+- O produto continua `draft`.
+- Não há credenciais de produção nem projeto Supabase de produção.
+- Não houve cobrança real nem contratação de serviço pago.
+- Não mesclar a branch comercial nem publicar em produção até a implantação separada, validação ponta a ponta e aprovação do adulto titular.
