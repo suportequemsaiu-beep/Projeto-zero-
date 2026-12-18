@@ -6,6 +6,11 @@ const BRANCH_PREVIEW_ORIGIN =
 const DEPLOYMENT_PREVIEW_ORIGIN =
   /^https:\/\/sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 
+// Draft versions are recorded only in the disabled Preview environment.
+// Replace after the responsible adult approves and publishes the final documents.
+const TERMS_VERSION = "draft-2026-12-18";
+const PRIVACY_VERSION = "draft-2026-12-18";
+
 const headers = (origin: string) => ({
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": origin,
@@ -290,6 +295,13 @@ Deno.serve(async (req: Request) => {
       return response({ error: "invalid_json" }, 400, origin);
     }
 
+    if (body.guardian_consent !== true) {
+      return response({
+        error: "guardian_consent_required",
+        message: "A compra deve ser realizada por um adulto responsável que aceite os documentos da oferta.",
+      }, 400, origin);
+    }
+    const guardianConsentAt = new Date().toISOString();
     const email = String(body.email ?? "").trim().toLowerCase();
     if (
       email.length < 3 ||
@@ -330,7 +342,13 @@ Deno.serve(async (req: Request) => {
       }
       const pair = await tokenPair();
       const { error } = await admin.from("purchases")
-        .update({ checkout_token_hash: pair.hash, updated_at: new Date().toISOString() })
+        .update({
+          checkout_token_hash: pair.hash,
+          buyer_guardian_attested_at: guardianConsentAt,
+          buyer_terms_version: TERMS_VERSION,
+          buyer_privacy_version: PRIVACY_VERSION,
+          updated_at: guardianConsentAt,
+        })
         .eq("id", purchase.id)
         .is("user_id", null);
       if (error) throw error;
@@ -399,7 +417,13 @@ Deno.serve(async (req: Request) => {
       const pair = await tokenPair();
       checkoutToken = pair.token;
       const { error: tokenError } = await admin.from("purchases")
-        .update({ checkout_token_hash: pair.hash, updated_at: new Date().toISOString() })
+        .update({
+          checkout_token_hash: pair.hash,
+          buyer_guardian_attested_at: guardianConsentAt,
+          buyer_terms_version: TERMS_VERSION,
+          buyer_privacy_version: PRIVACY_VERSION,
+          updated_at: guardianConsentAt,
+        })
         .eq("id", purchaseId);
       if (tokenError) throw tokenError;
 
@@ -485,6 +509,9 @@ Deno.serve(async (req: Request) => {
         provider: "mercado_pago",
         idempotency_key: idempotency,
         checkout_token_hash: pair.hash,
+        buyer_guardian_attested_at: guardianConsentAt,
+        buyer_terms_version: TERMS_VERSION,
+        buyer_privacy_version: PRIVACY_VERSION,
         status: "created",
         currency: "BRL",
         subtotal_amount: 23,
