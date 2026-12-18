@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 const ORIGINS=["http://localhost:5173"];
-const BRANCH_PREVIEW_ORIGIN=/^https:\/\/projeto-zero-beta-pessoal-git-commerc-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
+const BRANCH_PREVIEW_ORIGIN=/^https:\/\/(?:projeto-zero-beta-pessoal|sua-prancheta-digital)-git-commerc-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 function allowed(origin:string){const v=Deno.env.get("CHECKOUT_ALLOWED_ORIGINS");const list=v?v.split(",").map(x=>x.trim()).filter(Boolean):ORIGINS;return list.includes(origin)||BRANCH_PREVIEW_ORIGIN.test(origin);}
 function h(origin:string){return {"Content-Type":"application/json","Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"content-type, apikey, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};}
 function reply(body:Record<string,unknown>,status:number,origin:string){return new Response(JSON.stringify(body),{status,headers:h(origin)});}
