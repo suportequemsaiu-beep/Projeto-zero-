@@ -110,3 +110,22 @@ O usuário informou que os itens de revisão de privacidade/documentos e os dire
 - E-mail inserido na apresentação, checkout, Termos, Privacidade, Reembolso e Suporte da branch comercial.
 - O endereço residencial não foi inserido nem publicado.
 - Os documentos continuam identificados como rascunhos enquanto os demais dados obrigatórios do fornecedor e a revisão final não estiverem resolvidos. O checkout continua desativado.
+
+
+## Atualização operacional — 18/12/2026 (produção isolada)
+
+- Projeto Supabase de produção criado e ativo na região São Paulo: `pdlvtnumhdsxymuyycli`.
+- Estrutura de banco copiada sem dados pessoais ou dados de usuários: 68 tabelas públicas, todas com RLS; 69 políticas; 58 funções; 90 gatilhos; 106 índices secundários; constraints e permissões reproduzidas.
+- Funções `create-guest-pix-payment`, `get-guest-purchase-status` e `mercadopago-webhook` implantadas na produção (versão 1, status ACTIVE).
+- Produto `SUA-PRANCHETA-DIGITAL-001` cadastrado em produção: R$ 23,00, BRL, pagamento único, status `draft`.
+- Variáveis Vercel Production `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` apontam para o Supabase de produção. `VITE_CHECKOUT_ENABLED=false` foi mantida deliberadamente.
+- As credenciais e a assinatura secreta de produção do Mercado Pago ainda não foram configuradas no Supabase. Sem elas, o endpoint de criação não pode gerar Pix; o webhook não pode validar eventos reais.
+- A validação sandbox aprovada ponta a ponta ainda não foi executada no novo ambiente. O produto continua `draft`; nenhum pedido, pagamento ou entitlement de produção foi criado.
+- O branch comercial permanece separado de `main`; o deployment validado está em Preview, não como site comercial de produção.
+- Termos, Privacidade, Reembolso e Suporte ainda exibem aviso de revisão e campos do fornecedor que não foram preenchidos. O e-mail público foi inserido. Não remover avisos nem apresentar os documentos como finais enquanto a identificação exigida pelo regime aplicável não estiver resolvida.
+- O Decreto nº 7.962/2013, art. 2º, determina divulgação em local de destaque de identificação do fornecedor (CPF/CNPJ quando aplicável) e endereço físico e eletrônico. A publicação só com e-mail, mantendo demais dados disponíveis apenas após solicitação, não foi validada como suficiente para contratação online.
+- A auditoria de Supabase concluiu; permanecem 5 alertas de segurança para funções `SECURITY DEFINER` acessíveis a usuários autenticados. As permissões foram ajustadas para corresponder às permissões de produção do banco de desenvolvimento; não foram ampliadas.
+
+### Regra de encerramento do trabalho
+
+Consultar `docs/LAUNCH_PRIORITY_REMINDER.md` antes de encerrar cada trabalho. Priorizar concluir tarefas executáveis, registrar bloqueios externos com clareza e nunca declarar pronto sem validação real.
