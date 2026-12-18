@@ -10,9 +10,9 @@
 4. Aplicar em ordem todas as migrations versionadas da pasta `supabase/migrations/`, incluindo `20261218222000_allow_production_order_events.sql`. Não copiar dados de teste nem reaproveitar o banco de desenvolvimento.
 5. Verificar as tabelas, RLS, políticas, funções, índices e catálogo de produto antes de publicar.
 
-## 2. Secrets do backend (Supabase > Edge Functions > Secrets)
+## 2. Credenciais do backend (Supabase Vault)
 
-Cadastrar diretamente no projeto de produção, nunca no GitHub, navegador, Vercel `VITE_*` ou chat:
+As chaves `MERCADOPAGO_ACCESS_TOKEN` e `MERCADOPAGO_WEBHOOK_SECRET` ficam no Supabase Vault, criptografadas e acessíveis apenas à função interna `public.get_checkout_secrets()` pelo papel `service_role`. Não gravar segredos no GitHub, navegador, Vercel `VITE_*` ou chat. Os flags operacionais continuam no backend e devem permanecer desligados até aprovação:
 
 | Secret | Valor / regra |
 |---|---|
@@ -79,14 +79,14 @@ O endpoint de sandbox deve continuar usando credenciais e ambiente de teste. O p
 - As Edge Functions atualmente implantadas continuam em sandbox; as alterações com suporte ao modo Production estão somente no código da branch.
 - O Preview Vercel permanece sem checkout.
 - Produto em `draft`.
-- Nenhuma credencial real cadastrada, projeto de produção criado ou cobrança real iniciada.
+- Credenciais do provedor guardadas no Vault; checkout desativado; nenhuma cobrança real iniciada.
 
 
 ## Estado atual da preparação (18/12/2026)
 
 O projeto separado de produção já existe: `pdlvtnumhdsxymuyycli` (sa-east-1). A estrutura do banco foi aplicada e verificada, o produto foi cadastrado como `draft`, e as três Edge Functions de checkout/status/webhook foram implantadas. A Vercel Production já tem URL/chave publicável deste projeto, mas `VITE_CHECKOUT_ENABLED=false` permanece.
 
-Ainda não há credenciais de produção do Mercado Pago nem assinatura de webhook neste projeto. O adulto titular deverá ativar o ambiente de produção em sua conta Mercado Pago, copiar o Access Token e a assinatura secreta diretamente para Supabase > Edge Functions > Secrets, sem enviá-los por chat ou GitHub. Configurar também `MERCADOPAGO_MODE=production`, `MERCADOPAGO_LIVE_ENABLED=false`, `CHECKOUT_ENABLED=false`, `CHECKOUT_ALLOWED_ORIGINS` com a origem exata do domínio comercial, e versões finais de Termos/Privacidade. Só habilitar flags depois da validação e aprovação.
+As credenciais de produção já foram armazenadas no Supabase Vault. A função `public.get_checkout_secrets()` só pode ser executada por `service_role`; `anon` e `authenticated` não têm permissão. As três Edge Functions foram atualizadas para ler essas chaves no Vault. O modo padrão é produção, mas `MERCADOPAGO_LIVE_ENABLED` e `CHECKOUT_ENABLED` continuam efetivamente `false`; a Vercel Production mantém `VITE_CHECKOUT_ENABLED=false`. A origem atualmente associada ao projeto é `https://projeto-zero-beta-pessoal.vercel.app`.
 
 O webhook de Orders deve apontar para:
 
