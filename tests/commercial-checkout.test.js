@@ -46,7 +46,7 @@ const guestStatus = read('../supabase/functions/get-guest-purchase-status/index.
 
 test('Mercado Pago functions accept the current Test credential format only in test mode', () => {
   assert.match(guestPayment, /mode!=="test"\|\|!mpToken\.startsWith\("APP_USR-"\)/);
-  assert.match(paymentWebhook, /MERCADOPAGO_MODE\) !== "test"/);
+  assert.match(paymentWebhook, /Deno\.env\.get\("MERCADOPAGO_MODE"\) !== "test"/);
   assert.match(paymentWebhook, /accessToken\.startsWith\("APP_USR-"\)/);
   assert.match(legacyPayment, /accessToken\.startsWith\("APP_USR-"\)/);
   assert.match(guestPayment, /mode!=="test"/);
