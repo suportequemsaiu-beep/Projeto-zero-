@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
-const DEFAULT_ORIGINS = ["http://localhost:5173"];
+const DEFAULT_ORIGINS = ["http://localhost:5173","https://projeto-zero-beta-pessoal.vercel.app"];
 const BRANCH_PREVIEW_ORIGIN =
   /^https:\/\/(?:projeto-zero-beta-pessoal|sua-prancheta-digital)-git-comm(?:ercial|erc)-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 const DEPLOYMENT_PREVIEW_ORIGIN =
@@ -11,7 +11,7 @@ function allowed(origin: string) {
   const list = configured
     ? configured.split(",").map((value) => value.trim()).filter(Boolean)
     : DEFAULT_ORIGINS;
-  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "";
+  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "production";
   return list.includes(origin) || (mode === "test" && (
     BRANCH_PREVIEW_ORIGIN.test(origin) || DEPLOYMENT_PREVIEW_ORIGIN.test(origin)
   ));
