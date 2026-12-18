@@ -11,7 +11,9 @@ const guestPayment = read('../supabase/functions/create-guest-pix-payment/index.
 const paymentWebhook = read('../supabase/functions/mercadopago-webhook/index.ts');
 const legacyPayment = read('../supabase/functions/create-pix-payment/index.ts');
 const guestStatus = read('../supabase/functions/get-guest-purchase-status/index.ts');
-const ordersMigration = read('../supabase/migrations/20261218160000_mercadopago_orders_api.sql');
+const ordersMigration = read('../supabase/migrations/20261218202025_mercadopago_orders_api.sql');
+const ordersResponseContractMigration = read('../supabase/migrations/20261218202922_mercadopago_orders_response_contract.sql');
+const ordersStatusReferenceMigration = read('../supabase/migrations/20261218203030_mercadopago_orders_preserve_status_reference.sql');
 
 test('the /checkout route renders CheckoutPage without an undefined flag', () => {
   assert.match(
@@ -63,13 +65,16 @@ test('Orders webhook verifies the signed order and fetches its authoritative sta
   assert.doesNotMatch(paymentWebhook, /api\.mercadopago\.com\/v1\/payments\//);
 });
 
-test('order processing validates Pix, value, buyer, BRL and Brazilian account', () => {
-  assert.match(ordersMigration, /p_payment_method_id is distinct from 'pix'/);
-  assert.match(ordersMigration, /p_payment_method_type is distinct from 'bank_transfer'/);
-  assert.match(ordersMigration, /p_currency is distinct from 'BRL'/);
-  assert.match(ordersMigration, /p_country_code is distinct from 'BRA'/);
-  assert.match(ordersMigration, /p_live_mode is distinct from false/);
-  assert.match(ordersMigration, /on conflict do nothing/);
+test('order processing validates Pix, amount, Brazilian country and sandbox mode', () => {
+  assert.match(ordersResponseContractMigration, /p_payment_method_id is distinct from 'pix'/);
+  assert.match(ordersResponseContractMigration, /p_payment_method_type is distinct from 'bank_transfer'/);
+  assert.match(ordersResponseContractMigration, /p_country_code is distinct from 'BRA'/);
+  assert.match(ordersResponseContractMigration, /p_live_mode is distinct from false/);
+  assert.match(ordersResponseContractMigration, /p_total_amount is distinct from v_purchase.total_amount/);
+  assert.match(ordersResponseContractMigration, /on conflict do nothing/);
+  assert.doesNotMatch(ordersResponseContractMigration, /p_currency|p_payer_email/);
+  assert.match(ordersStatusReferenceMigration, /set status = 'cancelled',\s+updated_at/);
+  assert.doesNotMatch(ordersStatusReferenceMigration, /checkout_token_hash = null/);
 });
 
 test('the retired legacy payment function cannot create a Payments API charge', () => {

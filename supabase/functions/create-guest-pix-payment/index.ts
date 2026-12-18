@@ -52,7 +52,6 @@ function validateOrder(
   order: Record<string, any>,
   expectedOrderId: string | null,
   purchaseId: string,
-  email: string,
 ) {
   if (expectedOrderId && String(order.id ?? "") !== expectedOrderId) {
     return "O Mercado Pago retornou uma ordem diferente da solicitada.";
@@ -60,17 +59,11 @@ function validateOrder(
   if (String(order.external_reference ?? "") !== purchaseId) {
     return "A referência da ordem não corresponde à compra.";
   }
-  if (order.country_code !== "BRA" || order.currency !== "BRL") {
-    return "A ordem não pertence ao ambiente brasileiro em reais.";
+  if (order.country_code !== "BRA") {
+    return "A ordem não pertence a uma aplicação brasileira.";
   }
   if (cents(order.total_amount) !== 2300) {
     return "O valor retornado pelo Mercado Pago não corresponde ao produto.";
-  }
-  if (
-    typeof order.payer?.email !== "string" ||
-    order.payer.email.trim().toLowerCase() !== email
-  ) {
-    return "O e-mail do pagador não corresponde ao e-mail informado na compra.";
   }
   const payments = order.transactions?.payments;
   const payment = findPixPayment(order);
@@ -184,14 +177,13 @@ async function emailHash(email: string, secret: string) {
 async function finishOrder(
   order: Record<string, any>,
   purchaseId: string,
-  email: string,
   checkoutToken: string,
   expectedOrderId: string | null,
   admin: any,
   attemptId: string,
   origin: string,
 ) {
-  const mismatch = validateOrder(order, expectedOrderId, purchaseId, email);
+  const mismatch = validateOrder(order, expectedOrderId, purchaseId);
   if (mismatch) return response({ error: "order_validation_failed", message: mismatch }, 409, origin);
 
   const payment = findPixPayment(order);
@@ -211,7 +203,6 @@ async function finishOrder(
     const { error: purchaseError } = await admin.from("purchases")
       .update({
         status: "cancelled",
-        checkout_token_hash: null,
         updated_at: new Date().toISOString(),
       })
       .eq("id", purchaseId)
@@ -465,14 +456,13 @@ Deno.serve(async (req: Request) => {
         if (saveOrderError) throw saveOrderError;
       }
 
-      if (orderId && (!order.payer?.email || !findPixPayment(order))) {
+      if (!findPixPayment(order)) {
         const refreshed = await fetchOrder(orderId, accessToken);
         if (refreshed.ok) order = refreshed.body;
       }
       return await finishOrder(
         order,
         purchaseId,
-        email,
         checkoutToken,
         orderId,
         admin,
@@ -582,7 +572,7 @@ Deno.serve(async (req: Request) => {
       .eq("id", purchaseId);
     if (saveOrderError) throw saveOrderError;
 
-    if (!order.payer?.email || !findPixPayment(order)) {
+    if (!findPixPayment(order)) {
       const refreshed = await fetchOrder(orderId, accessToken);
       if (refreshed.ok) order = refreshed.body;
     }
@@ -590,7 +580,6 @@ Deno.serve(async (req: Request) => {
     return await finishOrder(
       order,
       purchaseId,
-      email,
       checkoutToken,
       orderId,
       admin,

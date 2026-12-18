@@ -247,26 +247,26 @@ O status `draft` do produto e `VITE_CHECKOUT_ENABLED=false` são intencionais e 
 
 ## Integração Mercado Pago pela Orders API (18/12/2026)
 
-- A aplicação foi criada no Mercado Pago com **Checkout Transparente** e **API de Orders**. A integração do projeto foi alinhada à mesma API: criação por `POST /v1/orders`, consulta por `GET /v1/orders/{id}` e processamento de notificações do tipo `order`.
-- O fluxo de visitante cria uma ordem Pix com método `pix` / `bank_transfer`, valor fixo de R$ 23,00, e chave de idempotência. A retomada de uma tentativa usa a mesma ordem ou a mesma chave de idempotência para evitar duplicidade.
-- O webhook valida a assinatura HMAC, consulta novamente a ordem no Mercado Pago e confere referência, valor, país, moeda, e-mail e meio de pagamento antes de chamar a função de banco.
-- A migration `20261218160000_mercadopago_orders_api.sql` cria a função `process_mercadopago_order_event`, restrita a `service_role`, com processamento idempotente. O processamento só concede `planner_access` quando a ordem e a transação estão em `processed`; falhas, cancelamentos, reembolsos e chargebacks seguem estados separados.
-- O endpoint legado `create-pix-payment`, que usava a antiga Payments API, foi aposentado com resposta HTTP 410. O fluxo comercial usa a função de visitante `create-guest-pix-payment`.
-- Os padrões CORS do Preview foram atualizados para aceitar o hostname comercial novo e o hostname temporário anterior.
+- A aplicação foi criada no Mercado Pago com **Checkout Transparente** e **API de Orders**. A integração usa `POST /v1/orders`, consulta por `GET /v1/orders/{id}) e notificações do tipo `order`.
+- O fluxo de visitante cria uma ordem Pix com método `pix` / `bank_transfer`, valor fixo de R$ 23,00, vencimento de 30 minutos e chave de idempotência. A retomada de uma tentativa reutiliza a mesma ordem ou a mesma chave de idempotência para evitar duplicidade.
+- O webhook valida a assinatura HMAC, consulta novamente a ordem no Mercado Pago e confere a referência externa, o ID da ordem, o valor, o país brasileiro e o meio de pagamento. A validação usa os campos documentados na resposta da Orders API; não depende de um campo `currency` ou de `payer.email` no objeto retornado pela consulta.
+- A migration `20261218202025_mercadopago_orders_api.sql` cria a função inicial `process_mercadopago_order_event`. A migration `20261218202922_mercadopago_orders_response_contract.sql` ajusta sua assinatura ao contrato documentado da resposta Orders API. A migration `20261218203030_mercadopago_orders_preserve_status_reference.sql` mantém a referência de consulta para que a interface mostre o estado de ordens encerradas. A função é restrita a `service_role` e processa eventos idempotentemente; só concede `planner_access` quando a ordem e o pagamento estão em `processed`.
+- O endpoint legado `create-pix-payment`, baseado na antiga Payments API, foi aposentado com resposta HTTP 410. O fluxo comercial usa `create-guest-pix-payment`.
+- Os padrões CORS do Preview reconhecem o hostname comercial atual e o alias anterior.
 
 ### Configuração manual ainda necessária pela responsável
 
-1. No painel da aplicação Mercado Pago, selecionar o ambiente **Teste** e configurar Webhooks para o tópico **Order** (a interface pode apresentar o nome localizado “Order/Orders”).
+1. No painel da aplicação Mercado Pago, selecionar o ambiente **Teste** e configurar Webhooks para o tópico **Order**.
 2. Usar como URL de notificação: `https://wgqndgogxmkfnfifmxdh.supabase.co/functions/v1/mercadopago-webhook`.
-3. Copiar a assinatura secreta gerada diretamente para **Supabase > Edge Functions > Secrets**, sem enviar o valor pelo chat.
-4. Na mesma área do Supabase, configurar `MERCADOPAGO_MODE=test`, o Access Token obtido no ambiente Teste como `MERCADOPAGO_ACCESS_TOKEN` e a assinatura do webhook como `MERCADOPAGO_WEBHOOK_SECRET`.
+3. Depois de salvar, copiar a assinatura secreta mostrada e inseri-la diretamente em **Supabase > Edge Functions > Secrets**.
+4. Na mesma área do Supabase, cadastrar `MERCADOPAGO_MODE=test`, o Access Token obtido no ambiente Teste como `MERCADOPAGO_ACCESS_TOKEN` e a assinatura do webhook como `MERCADOPAGO_WEBHOOK_SECRET`.
 
 O Access Token e a assinatura secreta devem ficar somente nos secrets do backend. Nunca devem ir para o GitHub, variáveis `VITE_*`, código do navegador, capturas de tela ou mensagens de chat.
 
 ### Estado de segurança
 
-- `VITE_CHECKOUT_ENABLED=false` deve permanecer assim.
+- `VITE_CHECKOUT_ENABLED=false) deve permanecer assim.
 - O produto permanece `draft`; a branch é somente Preview e não deve ser mesclada em `main` nem promovida para produção.
 - Nenhum pagamento real foi autorizado. Não usar credenciais de Produção, não ativar o checkout e não executar compras. A validação ponta a ponta em sandbox ainda está pendente.
-- A tela do Mercado Pago “Já fiz isso” só deve ser marcada depois de a implementação e a configuração de webhook terem sido verificadas; não é um botão que instala o SDK automaticamente.
-- Build, testes automatizados e teste de pagamento em sandbox são etapas distintas. O teste ponta a ponta ainda depende da responsável configurar os secrets e autorizar uma validação que não use dinheiro real.
+- A tela do Mercado Pago “Já fiz isso” só deve ser marcada depois da implementação e da configuração do webhook terem sido verificadas; não instala o SDK automaticamente.
+- Build e testes automatizados não substituem um teste de integração ponta a ponta. Ele ainda depende das configurações da responsável e de autorização expressa para um teste de sandbox sem dinheiro real.

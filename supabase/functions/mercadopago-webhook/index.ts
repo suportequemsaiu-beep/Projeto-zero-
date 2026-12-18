@@ -138,9 +138,7 @@ Deno.serve(async (request: Request) => {
     if (
       String(order.id ?? "") !== dataId ||
       order.country_code !== "BRA" ||
-      order.currency !== "BRL" ||
       cents(order.total_amount) !== 2300 ||
-      typeof order.payer?.email !== "string" ||
       !order.external_reference
     ) {
       return json({ error: "order_validation_failed" }, 400);
@@ -187,12 +185,10 @@ Deno.serve(async (request: Request) => {
         p_payment_status: payment?.status ? String(payment.status) : null,
         p_total_amount: Number(order.total_amount),
         p_payment_amount: payment?.amount == null ? null : Number(payment.amount),
-        p_currency: String(order.currency ?? ""),
         p_country_code: String(order.country_code ?? ""),
         p_payment_method_id: payment?.payment_method?.id ?? null,
         p_payment_method_type: payment?.payment_method?.type ?? null,
         p_external_reference: String(order.external_reference ?? ""),
-        p_payer_email: String(order.payer.email ?? ""),
         p_live_mode: notification.live_mode,
       },
     );
