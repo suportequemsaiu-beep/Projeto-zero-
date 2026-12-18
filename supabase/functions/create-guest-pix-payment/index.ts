@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
-const DEFAULT_ORIGINS = ["http://localhost:5173"];
+const DEFAULT_ORIGINS = ["http://localhost:5173","https://projeto-zero-beta-pessoal.vercel.app"];
 const BRANCH_PREVIEW_ORIGIN =
   /^https:\/\/(?:projeto-zero-beta-pessoal|sua-prancheta-digital)-git-comm(?:ercial|erc)-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 const DEPLOYMENT_PREVIEW_ORIGIN =
@@ -261,7 +261,7 @@ async function finishOrder(
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") ?? "";
-  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "";
+  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "production";
   const origins = allowedOrigins();
   // Production accepts only explicitly configured canonical origins.
   // Flexible Vercel preview patterns are allowed only in test mode.
@@ -282,7 +282,6 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN") ?? "";
     const checkoutEnabled = Deno.env.get("CHECKOUT_ENABLED") === "true";
     const livePaymentsEnabled = Deno.env.get("MERCADOPAGO_LIVE_ENABLED") === "true";
     const supportedMode = mode === "test" || mode === "production";
@@ -291,10 +290,7 @@ Deno.serve(async (req: Request) => {
       !TERMS_VERSION.startsWith("draft-") &&
       !PRIVACY_VERSION.startsWith("draft-")
     );
-    if (
-      !supportedMode || !checkoutEnabled || !accessToken.startsWith("APP_USR-") ||
-      !productionReady
-    ) {
+    if (!supportedMode || !checkoutEnabled || !productionReady) {
       return response({
         error: "checkout_not_configured",
         message: "O checkout permanece bloqueado. A ativação exige configuração explícita do ambiente, dos documentos finais e das credenciais pelo adulto titular. Nenhuma cobrança foi criada.",
@@ -335,6 +331,13 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(supabaseUrl, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    const { data: paymentConfig, error: paymentConfigError } = await admin.rpc("get_checkout_secrets");
+    const accessToken = typeof paymentConfig?.MERCADOPAGO_ACCESS_TOKEN === "string"
+      ? paymentConfig.MERCADOPAGO_ACCESS_TOKEN
+      : "";
+    if (paymentConfigError || !accessToken.startsWith("APP_USR-")) {
+      return response({ error: "payment_credentials_unavailable" }, 503, origin);
+    }
 
     const { data: paidRows, error: paidError } = await admin.from("purchases")
       .select("id,user_id,total_amount,currency")
