@@ -7,6 +7,10 @@ const app = read('../src/App.jsx');
 const checkout = read('../src/CheckoutPage.jsx');
 const authScreen = read('../src/AuthScreen.jsx');
 const landing = read('../public/landing.html');
+const terms = read('../public/termos.html');
+const privacy = read('../public/privacidade.html');
+const refunds = read('../public/reembolso.html');
+const support = read('../public/suporte.html');
 const vercel = JSON.parse(read('../vercel.json'));
 const guestPayment = read('../supabase/functions/create-guest-pix-payment/index.ts');
 const paymentWebhook = read('../supabase/functions/mercadopago-webhook/index.ts');
@@ -155,4 +159,14 @@ test('buyer-facing offer discloses local-only storage and uses a generic racing 
   assert.match(app, /name: 'Pista de Corrida'/);
   assert.doesNotMatch(landing, /Fórmula 1/);
   assert.doesNotMatch(app, /name: 'Fórmula 1'/);
+});
+
+
+test('the public customer-support email appears on buyer-facing pages', () => {
+  const email = 'simplicioj960@gmail.com';
+  for (const page of [landing, terms, privacy, refunds, support, checkout]) {
+    assert.ok(page.includes(email), 'missing public support email');
+    assert.ok(page.includes('mailto:' + email), 'missing clickable mailto link');
+  }
+  assert.doesNotMatch(support, /\\[PREENCHER DIAS E HORÁRIOS\\]|\\[DEFINIR PRAZO REALISTA\\]/);
 });
