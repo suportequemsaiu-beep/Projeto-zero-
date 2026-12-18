@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
 const DEFAULT_ORIGINS = ["http://localhost:5173"];
-const BRANCH_PREVIEW_ORIGIN = /^https:\/\/projeto-zero-beta-pessoal-git-commerc-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
+const BRANCH_PREVIEW_ORIGIN = /^https:\/\/(?:projeto-zero-beta-pessoal|sua-prancheta-digital)-git-commerc-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 const headers = (origin: string) => ({
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": origin,
@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
   try {
     const mode=Deno.env.get("MERCADOPAGO_MODE")??"";
     const mpToken=Deno.env.get("MERCADOPAGO_ACCESS_TOKEN")??"";
-    if(mode!=="test"||!mpToken.startsWith("TEST-")) return response({error:"checkout_not_configured",message:"O pagamento via Pix ainda está sendo preparado. Nenhuma cobrança foi criada."},503,origin);
+    if(mode!=="test"||!mpToken.startsWith("APP_USR-")) return response({error:"checkout_not_configured",message:"O pagamento via Pix ainda está sendo preparado. Nenhuma cobrança foi criada."},503,origin);
     let body:Record<string,unknown>;
     try{body=await req.json();}catch{return response({error:"invalid_json"},400,origin);}
     const email=String(body.email??"").trim().toLowerCase();
