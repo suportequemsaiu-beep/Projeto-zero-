@@ -1,0 +1,49 @@
+name: Commercial branch validation
+
+on:
+  push:
+    branches:
+      - commercial/login-pix-v1
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commercial-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-build:
+    name: Build the web app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build
+        run: npm run build
+      - name: Checkout regression tests
+        run: node --test tests/commercial-checkout.test.js
+
+  edge-functions:
+    name: Type-check Supabase Edge Functions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Install Node dependencies for npm specifiers
+        run: npm install
+      - name: Check functions
+        run: deno check supabase/functions/create-pix-payment/index.ts supabase/functions/mercadopago-webhook/index.ts supabase/functions/create-guest-pix-payment/index.ts supabase/functions/get-guest-purchase-status/index.ts

@@ -1,9 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { supabase } from './supabaseClient.js';
+import AuthScreen from './AuthScreen.jsx';
+import CheckoutPage from './CheckoutPage.jsx';
 import { CARS_CHARACTER_DATA_URL } from './car-character-data.js';
 import { DINOSAUR_WORLD_IMAGE_DATA_URL } from './dinosaur-world-image.js';
 import { PRINCESS_KINGDOM_IMAGE_DATA_URL } from './princess-kingdom-image.js';
 
-const STORAGE_KEY = 'projeto-zero:personal-beta:v1';
+const STORAGE_KEY_PREFIX = 'projeto-zero:personal-beta:v1';
+const LEGACY_STORAGE_KEY = STORAGE_KEY_PREFIX;
+const getStorageKey = (userId) => `${STORAGE_KEY_PREFIX}:${userId}`;
 const TODAY = toLocalIsoDate(new Date());
 
 const NAV_ITEMS = [
@@ -41,7 +46,7 @@ const THEMES = [
   { id: 'princess-kingdom', name: 'Reino das Princesas', note: 'Princesas, vestidos, coroas e castelos encantados', swatches: ['#f8e7f2', '#c28bb7', '#8c75b7'] },
   { id: 'cars-adventure', name: 'Mundo dos Carros', note: 'Carros com personalidade, estradas e aventuras', swatches: ['#f7e4d9', '#dc5544', '#317ca8'] },
   { id: 'astronaut', name: 'Astronauta', note: 'Missões espaciais, foguetes e exploração', swatches: ['#e7f0f6', '#477baf', '#e17d52'] },
-  { id: 'formula-one', name: 'Fórmula 1', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] },
+  { id: 'formula-one', name: 'Pista de Corrida', note: 'Autódromos, boxes e velocidade', swatches: ['#252a31', '#e34c4b', '#e2c16c'] },
   { id: 'christmas', name: 'Natal Encantado', note: 'Papai Noel, renas, trenó, globo de neve e uma vila iluminada', swatches: ['#eaf2f4', '#a52f3a', '#285b47'] }
 ];
 
@@ -201,25 +206,31 @@ async function verifyParentPin(pin, record) {
   return difference === 0;
 }
 
-function readStoredData() {
+function normalizeStoredData(parsed) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Formato de dados locais inválido.');
+  }
+  return {
+    ...INITIAL_DATA,
+    ...parsed,
+    theme: normalizeTheme(parsed.theme),
+    tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+    events: Array.isArray(parsed.events) ? parsed.events : [],
+    habits: Array.isArray(parsed.habits) ? parsed.habits : [],
+    goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+    notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+    diaryEntries: normalizeDiaryCollection(parsed.diaryEntries),
+    notebooks: normalizeNotebookCollection(parsed.notebooks),
+    transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+    budgets: Array.isArray(parsed.budgets) ? parsed.budgets : []
+  };
+}
+
+function readStoredData(userId) {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(getStorageKey(userId));
     if (!saved) return INITIAL_DATA;
-    const parsed = JSON.parse(saved);
-    return {
-      ...INITIAL_DATA,
-      ...parsed,
-      theme: normalizeTheme(parsed.theme),
-      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-      events: Array.isArray(parsed.events) ? parsed.events : [],
-      habits: Array.isArray(parsed.habits) ? parsed.habits : [],
-      goals: Array.isArray(parsed.goals) ? parsed.goals : [],
-      notes: Array.isArray(parsed.notes) ? parsed.notes : [],
-      diaryEntries: normalizeDiaryCollection(parsed.diaryEntries),
-      notebooks: normalizeNotebookCollection(parsed.notebooks),
-      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-      budgets: Array.isArray(parsed.budgets) ? parsed.budgets : []
-    };
+    return normalizeStoredData(JSON.parse(saved));
   } catch (error) {
     console.error('Não foi possível ler os dados salvos:', error);
     return INITIAL_DATA;
@@ -750,7 +761,7 @@ function exportNotebookPdf(title, pages) {
     return '<section class="print-sheet paper-' + paper + '">' +
       '<header><div><small>' + escapePrintHtml(title) + '</small><h1>' + escapePrintHtml(page.title || ('Página ' + (index + 1))) + '</h1></div><time>' + escapePrintHtml(date ? formatDate(date, { day:'2-digit', month:'long', year:'numeric' }) : '') + '</time></header>' +
       '<div class="print-body">' + body + '</div>' + images +
-      '<footer>Projeto Zero · ' + (index + 1) + ' / ' + pages.length + '</footer></section>';
+      '<footer>Sua Prancheta Digital · ' + (index + 1) + ' / ' + pages.length + '</footer></section>';
   }).join('');
   if (!pageHtml) {
     alert('Não há páginas para exportar.');
@@ -1175,8 +1186,8 @@ function FinanceCategoryIcon({ value }) {
   return <svg {...shared}><path d="M12 4v16M4 12h16" /></svg>;
 }
 
-function App() {
-  const [data, setData] = useState(readStoredData);
+function PlannerApp({ user, onSignOut }) {
+  const [data, setData] = useState(() => readStoredData(user.id));
   const [clock, setClock] = useState(() => new Date());
   const [activeView, setActiveView] = useState('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -1279,13 +1290,13 @@ function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(getStorageKey(user.id), JSON.stringify(data));
       setSavedLabel('Salvo neste aparelho');
     } catch (error) {
       console.error('Falha ao salvar os dados locais:', error);
       setSavedLabel('Não foi possível salvar');
     }
-  }, [data]);
+  }, [data, user.id]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('Notification' in window)) return undefined;
@@ -1792,7 +1803,7 @@ function App() {
 
   const exportData = () => {
     const payload = {
-      product: 'Projeto Zero',
+      product: 'Sua Prancheta Digital',
       formatVersion: 2,
       exportedAt: new Date().toISOString(),
       data
@@ -1801,7 +1812,7 @@ function App() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'projeto-zero-backup-' + TODAY + '.json';
+    link.download = 'sua-prancheta-digital-backup-' + TODAY + '.json';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -1827,7 +1838,7 @@ function App() {
   };
 
   const resetData = () => {
-    const confirmed = window.confirm('Isso apagará todos os dados locais do Projeto Zero neste aparelho. Exporte um backup antes. Deseja continuar?');
+    const confirmed = window.confirm('Isso apagará todos os dados locais do Sua Prancheta Digital neste aparelho. Exporte um backup antes. Deseja continuar?');
     if (!confirmed) return;
     setData(INITIAL_DATA);
     setActiveView('overview');
@@ -2767,7 +2778,7 @@ function App() {
           <button className="button button-secondary" onClick={exportData}>Exportar backup</button>
           <div><strong>Restaurar backup</strong><p>Substitui os dados atuais pelos dados de um arquivo JSON exportado anteriormente.</p></div>
           <label className="button button-secondary file-button">Escolher arquivo<input type="file" accept="application/json,.json" onChange={importData} /></label>
-          <div className="data-danger"><strong>Apagar dados deste aparelho</strong><p>Remove os registros salvos localmente no Projeto Zero.</p></div>
+          <div className="data-danger"><strong>Apagar dados deste aparelho</strong><p>Remove os registros salvos localmente no Sua Prancheta Digital.</p></div>
           <button className="button button-danger" onClick={resetData}>Apagar dados</button>
         </div>
       </Panel>
@@ -2780,10 +2791,10 @@ function App() {
           <button type="button" className="button button-secondary" onClick={enableNotifications} disabled={notificationPermission === 'granted' || notificationPermission === 'unsupported' || notificationPermission === 'denied'}>{notificationPermission === 'granted' ? 'Ativado' : notificationPermission === 'denied' ? 'Permissão bloqueada' : 'Ativar lembretes'}</button>
         </div>
       </Panel>
-      <Panel title="Instalação" description="Adicione o Projeto Zero à tela inicial do aparelho.">
-        <div className="install-row"><div><strong>{isInstalled ? 'Aplicativo instalado' : 'Instalar no aparelho'}</strong><p>{isInstalled ? 'O Projeto Zero está em modo de aplicativo.' : 'A instalação depende do navegador e da hospedagem em HTTPS.'}</p></div><button className="button button-primary" onClick={installApp} disabled={isInstalled}>{isInstalled ? 'Instalado' : 'Instalar'}</button></div>
+      <Panel title="Instalação" description="Adicione o Sua Prancheta Digital à tela inicial do aparelho.">
+        <div className="install-row"><div><strong>{isInstalled ? 'Aplicativo instalado' : 'Instalar no aparelho'}</strong><p>{isInstalled ? 'O Sua Prancheta Digital está em modo de aplicativo.' : 'A instalação depende do navegador e da hospedagem em HTTPS.'}</p></div><button className="button button-primary" onClick={installApp} disabled={isInstalled}>{isInstalled ? 'Instalado' : 'Instalar'}</button></div>
       </Panel>
-      <div className="privacy-note"><strong>Privacidade e uso</strong><p>As tarefas, a agenda, o diário, os cadernos e as imagens adicionadas são guardados no armazenamento local deste navegador, sem conta ou sincronização com uma conta do Projeto Zero. Quem tiver acesso ao mesmo perfil do navegador ou ao aparelho poderá ver esses registros. O site é hospedado pela Vercel e carrega fontes e imagens de servidores externos, incluindo Google Fonts e outros servidores externos; esses pedidos podem transmitir dados técnicos de conexão, como endereço IP e informações do navegador. O conteúdo escrito pela criança e as imagens pessoais adicionadas não são enviados a esses servidores pelo funcionamento normal do planner. A criança não precisa informar nome completo, endereço ou escola. Antes de comercializar, publique uma política de privacidade completa e valide os fornecedores, os avisos aos responsáveis e as regras aplicáveis à faixa etária.</p></div>
+      <div className="privacy-note"><strong>Privacidade e uso</strong><p>O conteúdo do planner — como tarefas, agenda, diário, cadernos e imagens adicionadas — fica salvo neste aparelho e neste perfil do navegador. Não há sincronização nem backup automático na nuvem; quem tiver acesso ao aparelho ou ao mesmo perfil do navegador poderá ver esses registros, e limpar os dados do navegador pode apagá-los. A conta usa o e-mail do adulto responsável para autenticação e controle de acesso; dados da compra e do Pix são processados no backend e pelo Mercado Pago. O conteúdo escrito pela criança e as imagens pessoais não são enviados ao backend pelo funcionamento normal do planner. A criança não precisa informar nome completo, endereço ou escola. Fontes e alguns recursos visuais podem ser carregados de fornecedores externos e transmitir dados técnicos de conexão. <a href="/privacidade.html">Consulte a política de privacidade</a> (rascunho em revisão no Preview).</p></div>
 
         </>
       )}
@@ -3358,8 +3369,8 @@ function App() {
       <div className="christmas-screen-snowfall" aria-hidden="true" />
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark"><span>Z</span></div>
-          <div><strong>Projeto Zero</strong><small>seu cantinho criativo</small></div>
+          <div className="brand-mark"><span>P</span></div>
+          <div><strong>Sua Prancheta Digital</strong><small>seu cantinho criativo</small></div>
         </div>
         <div className="sidebar-label">MEU ESPAÇO</div>
         <nav className="main-nav" aria-label="Navegação principal">
@@ -3370,10 +3381,13 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-parent-area"><button type="button" className={activeView === 'parents' ? 'active' : ''} onClick={() => setActiveView('parents')}><span aria-hidden="true">⚙</span><span>Área dos responsáveis</span></button></div>
-        <div className="sidebar-finance-area"><button type="button" className={activeView === 'finance' ? 'active' : ''} onClick={() => setActiveView('finance')}><span aria-hidden="true">R$</span><span>Financeiro</span></button></div>
         <div className="sidebar-bottom">
           <span className="local-indicator"></span>
           <div><strong>{savedLabel}</strong><small>neste aparelho</small></div>
+        </div>
+        <div className="sidebar-account">
+          <span className="sidebar-account-email" title={user.email || ''}>{user.email || 'Conta conectada'}</span>
+          <button type="button" className="sidebar-account-logout" onClick={onSignOut}>Sair</button>
         </div>
       </aside>
 
@@ -3381,10 +3395,11 @@ function App() {
         <header className="finance-mobile-header mobile-page-header">
           <button type="button" className="finance-mobile-back" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Abrir menu">☰</button>
           <div className="finance-mobile-brand">
-            <span className="brand-mark">Z</span>
-            <span><strong>Projeto Zero</strong><small>{currentNav.label}</small></span>
+            <span className="brand-mark">P</span>
+            <span><strong>Sua Prancheta Digital</strong><small>{currentNav.label}</small></span>
           </div>
           <button type="button" className="finance-mobile-home" onClick={() => setActiveView('overview')} aria-label="Início">⌂</button>
+          <button type="button" className="finance-mobile-home mobile-account-logout" onClick={onSignOut} aria-label="Sair da conta">↪</button>
         </header>
         <div className="theme-atmosphere" aria-hidden="true">
           {themeScenery}
@@ -3410,18 +3425,17 @@ function App() {
         </header>
         <div className="page-content">
           <div className="page-heading">
-            <div><span className="eyebrow">PROJETO ZERO</span><h1>{currentNav.label}</h1><p>{activeView === 'overview' ? 'Seu cantinho para organizar, criar e guardar suas ideias.' : activeView === 'parents' ? 'Configurações e ferramentas para adultos.' : activeView === 'finance' ? 'Acompanhe receitas, despesas e limites do seu planejamento.' : 'Escolha, explore e faça no seu ritmo.'}</p></div>
+            <div><span className="eyebrow">SUA PRANCHETA DIGITAL</span><h1>{currentNav.label}</h1><p>{activeView === 'overview' ? 'Seu cantinho para organizar, criar e guardar suas ideias.' : activeView === 'parents' ? 'Configurações e ferramentas para adultos.' : activeView === 'finance' ? 'Acompanhe receitas, despesas e limites do seu planejamento.' : 'Escolha, explore e faça no seu ritmo.'}</p></div>
             <ThemeMotif className="page-heading-motif" />
           </div>
           {renderView()}
         </div>
-        <footer className="app-footer"><span>Projeto Zero · versão de teste pessoal</span><span>Seus dados ficam neste aparelho</span></footer>
+        <footer className="app-footer"><span>Sua Prancheta Digital</span></footer>
         {mobileMenuOpen && <div className="mobile-menu-drawer" role="dialog" aria-label="Todas as seções">
           <div className="mobile-menu-title"><strong>Meu espaço</strong><button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Fechar menu">×</button></div>
           {NAV_ITEMS.map((item) => <button type="button" key={item.id} className={activeView === item.id ? 'active' : ''} onClick={() => { setActiveView(item.id); setMobileMenuOpen(false); setMobileRadialOpen(false); }}><span>{item.icon}</span>{item.label}<span className="mobile-menu-arrow">›</span></button>)}
           <div className="mobile-menu-parent-divider"></div>
           <button type="button" className={'mobile-menu-parent-link' + (activeView === 'parents' ? ' active' : '')} onClick={() => { setActiveView('parents'); setMobileMenuOpen(false); setMobileRadialOpen(false); }}><span>⚙</span>Área dos responsáveis<span className="mobile-menu-arrow">›</span></button>
-          <button type="button" className={'mobile-menu-finance-link' + (activeView === 'finance' ? ' active' : '')} onClick={() => { setActiveView('finance'); setMobileMenuOpen(false); setMobileRadialOpen(false); }}><span>R$</span>Financeiro<span className="mobile-menu-arrow">›</span></button>
         </div>}
         {mobileRadialOpen && <button type="button" className="mobile-radial-backdrop" aria-label="Fechar menu Mais" onClick={() => setMobileRadialOpen(false)} />}
         <div className={'mobile-radial-menu' + (mobileRadialOpen ? ' is-open' : '')} role="menu" aria-label="Mais opções" aria-hidden={!mobileRadialOpen}>
@@ -3440,6 +3454,249 @@ function App() {
         </nav>
     </div>
   );
+}
+
+
+function AuthConfigurationNotice() {
+  return (
+    <main className="auth-shell">
+      <section className="auth-card">
+        <div className="auth-brand"><span className="auth-brand-mark">P</span><span>Sua Prancheta Digital</span></div>
+        <h1>Configuração necessária</h1>
+        <p>A autenticação ainda não foi configurada neste ambiente. O administrador precisa definir VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY na hospedagem.</p>
+        <p className="auth-footnote">Nenhuma chave privada deve ser colocada no aplicativo ou no GitHub.</p>
+      </section>
+    </main>
+  );
+}
+
+function AccessRequired({ email, loading, onRefresh, onSignOut, error }) {
+  return (
+    <main className="auth-shell">
+      <section className="auth-card access-card">
+        <div className="auth-brand"><span className="auth-brand-mark">P</span><span>Sua Prancheta Digital</span></div>
+        <div className="auth-success-mark" aria-hidden="true">✓</div>
+        <h1>Conta identificada</h1>
+        <p className="auth-account-email">{email}</p>
+        <h2>O acesso ainda não foi liberado</h2>
+        <p>Não encontramos uma compra aprovada vinculada a esta conta. Para adquirir a Prancheta, continue para o pagamento. Depois da confirmação, entre novamente com este mesmo e-mail.</p>
+        {error ? <p className="auth-error" role="alert">{error}</p> : null}
+        <a className="auth-primary-button" href="/checkout" style={{display:"grid",placeItems:"center",textDecoration:"none",marginTop:18}}>Continuar para o pagamento</a>
+        <button type="button" className="auth-text-button" onClick={onRefresh} disabled={loading}>
+          {loading ? 'Verificando…' : 'Já paguei — verificar acesso'}
+        </button>
+        <a className="auth-secondary-link" href="/landing.html">Voltar à apresentação</a>
+        <button type="button" className="auth-text-button" onClick={onSignOut}>Sair da conta</button>
+      </section>
+    </main>
+  );
+}
+
+function LegacyDataImport({ userId, onDone }) {
+  const [error, setError] = useState('');
+
+  function importLegacyData() {
+    setError('');
+    try {
+      const destinationKey = getStorageKey(userId);
+      if (localStorage.getItem(destinationKey)) {
+        throw new Error('Esta conta já possui dados salvos. Os dados antigos foram preservados.');
+      }
+      const legacySaved = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (!legacySaved) {
+        onDone();
+        return;
+      }
+      const importedData = normalizeStoredData(JSON.parse(legacySaved));
+      localStorage.setItem(destinationKey, JSON.stringify(importedData));
+      // Remove the shared legacy key only after the account-specific copy succeeds.
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      onDone();
+    } catch (importError) {
+      setError(importError?.message || 'Não foi possível importar os dados antigos.');
+    }
+  }
+
+  return (
+    <main className="auth-shell">
+      <section className="auth-card access-card">
+        <div className="auth-brand"><span className="auth-brand-mark">P</span><span>Sua Prancheta Digital</span></div>
+        <h1>Dados anteriores neste aparelho</h1>
+        <p>Encontramos dados da versão anterior da Prancheta salvos neste dispositivo.</p>
+        <p>Importe somente se esses dados forem seus. A importação copia agenda, tarefas, rotinas, metas e caderno para esta conta neste aparelho. Ela não envia nem sincroniza seus dados com outros dispositivos.</p>
+        {error ? <p className="auth-error" role="alert">{error}</p> : null}
+        <div className="auth-import-actions">
+          <button type="button" className="auth-primary-button" onClick={importLegacyData}>Importar meus dados</button>
+          <button type="button" className="auth-secondary-button" onClick={onDone}>Começar sem importar</button>
+        </div>
+        <p className="auth-footnote">Se começar sem importar, os dados antigos não serão apagados, mas esta conta começará vazia. Eles não serão associados automaticamente a outra conta.</p>
+      </section>
+    </main>
+  );
+}
+
+function App() {
+  const [authState, setAuthState] = useState({ ready: false, session: null, event: 'INITIAL_SESSION' });
+  const [accessState, setAccessState] = useState({ status: 'loading', error: '', userId: null });
+  const [accessCheck, setAccessCheck] = useState(0);
+  const [legacyImportDecision, setLegacyImportDecision] = useState(null);
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthState({ ready: true, session: null, event: 'NOT_CONFIGURED' });
+      return undefined;
+    }
+
+    let alive = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!alive) return;
+      setAuthState({ ready: true, session, event });
+    });
+
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error) {
+          setAuthState({ ready: true, session: null, event: 'SESSION_ERROR' });
+          return;
+        }
+        setAuthState((current) => ({
+          ready: true,
+          session: current.event !== 'INITIAL_SESSION' ? current.session : data.session,
+          event: current.event
+        }));
+      })
+      .catch(() => {
+        if (alive) setAuthState({ ready: true, session: null, event: 'SESSION_ERROR' });
+      });
+
+    return () => {
+      alive = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const userId = authState.session?.user?.id;
+  const emailConfirmedAt = authState.session?.user?.email_confirmed_at;
+
+  useEffect(() => {
+    setLegacyImportDecision(null);
+  }, [userId]);
+
+  useEffect(() => {
+    if (!supabase || !userId) {
+      setAccessState({ status: 'loading', error: '', userId: null });
+      return undefined;
+    }
+
+    let alive = true;
+    setAccessState({ status: 'loading', error: '', userId });
+
+    async function checkEntitlement() {
+      if (emailConfirmedAt) {
+        const { error: claimError } = await supabase.rpc('claim_paid_planner_purchases_for_current_user');
+        if (!alive) return;
+        if (claimError) {
+          setAccessState({ status: 'error', error: 'Não foi possível vincular sua compra à conta. Tente novamente.', userId });
+          return;
+        }
+      }
+
+      const { data, error } = await supabase
+        .from('entitlements')
+        .select('starts_at,ends_at')
+        .eq('user_id', userId)
+        .eq('resource_type', 'planner_access')
+        .eq('status', 'active');
+
+      if (!alive) return;
+      if (error) {
+        setAccessState({ status: 'error', error: 'Não foi possível confirmar seu acesso. Tente novamente.', userId });
+        return;
+      }
+
+      const now = Date.now();
+      const hasAccess = (data || []).some((item) => {
+        const startsAt = new Date(item.starts_at).getTime();
+        const endsAt = item.ends_at ? new Date(item.ends_at).getTime() : null;
+        return Number.isFinite(startsAt) && startsAt <= now && (endsAt === null || endsAt > now);
+      });
+
+      setAccessState({ status: hasAccess ? 'granted' : 'denied', error: '', userId });
+    }
+
+    checkEntitlement().catch(() => {
+      if (alive) setAccessState({ status: 'error', error: 'Não foi possível confirmar seu acesso. Tente novamente.', userId });
+    });
+
+    return () => { alive = false; };
+  }, [userId, accessCheck, emailConfirmedAt]);
+
+  async function signOut() {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+  }
+
+  if (window.location.pathname === '/checkout') return <CheckoutPage />;
+  if (!supabase) return <AuthConfigurationNotice />;
+  if (!authState.ready) {
+    return <main className="auth-shell"><section className="auth-card auth-loading">Carregando sua conta…</section></main>;
+  }
+
+  if (authState.event === 'PASSWORD_RECOVERY' && authState.session) {
+    return (
+      <AuthScreen
+        recoveryMode
+        onRecoveryComplete={() => setAuthState((current) => ({ ...current, event: 'PASSWORD_UPDATED' }))}
+      />
+    );
+  }
+
+  if (!authState.session) {
+    const signupRoute = new URLSearchParams(window.location.search).get('mode') === 'signup';
+    return <AuthScreen initialMode={signupRoute ? 'signup' : 'login'} allowSignup={signupRoute} />;
+  }
+
+  if (accessState.userId !== userId || accessState.status === 'loading') {
+    return <main className="auth-shell"><section className="auth-card auth-loading">Conferindo o acesso à sua Prancheta…</section></main>;
+  }
+
+  if (accessState.status === 'error') {
+    return (
+      <AccessRequired
+        email={authState.session.user.email}
+        loading={false}
+        error={accessState.error}
+        onRefresh={() => setAccessCheck((value) => value + 1)}
+        onSignOut={signOut}
+      />
+    );
+  }
+
+  if (accessState.status !== 'granted') {
+    return (
+      <AccessRequired
+        email={authState.session.user.email}
+        loading={false}
+        onRefresh={() => setAccessCheck((value) => value + 1)}
+        onSignOut={signOut}
+      />
+    );
+  }
+
+  let legacyImportAvailable = false;
+  try {
+    legacyImportAvailable = Boolean(localStorage.getItem(LEGACY_STORAGE_KEY))
+      && !localStorage.getItem(getStorageKey(userId));
+  } catch {
+    legacyImportAvailable = false;
+  }
+
+  if (legacyImportAvailable && legacyImportDecision !== userId) {
+    return <LegacyDataImport key={userId} userId={userId} onDone={() => setLegacyImportDecision(userId)} />;
+  }
+
+  return <PlannerApp key={authState.session.user.id} user={authState.session.user} onSignOut={signOut} />;
 }
 
 export default App;

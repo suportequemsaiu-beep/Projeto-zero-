@@ -11095,3 +11095,55 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     animation:none !important;
   }
 }
+.auth-shell {
+  min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px;
+  background: radial-gradient(circle at 12% 12%, rgba(245,215,226,.8), transparent 35%),
+    radial-gradient(circle at 88% 90%, rgba(217,238,224,.85), transparent 38%),
+    linear-gradient(145deg, #fbf7ef, #f2f1e9 55%, #f7edf1);
+  color: #3e5148;
+}
+.auth-card {
+  width: min(100%, 430px); padding: clamp(24px, 6vw, 38px);
+  border: 1px solid rgba(255,255,255,.9); border-radius: 30px;
+  background: rgba(255,255,255,.92); box-shadow: 0 24px 70px rgba(85,90,77,.13);
+}
+.auth-brand { display:flex; align-items:center; gap:11px; margin-bottom:24px; color:#526d5b; font-size:16px; font-weight:850; }
+.auth-brand-mark {
+  display:grid; place-items:center; width:38px; height:38px; border-radius:14px 11px 15px 10px;
+  background:linear-gradient(140deg,#d8eddf,#f2d7e2); color:#53745d; font-weight:950;
+}
+.auth-kicker { margin:0 0 8px; color:#a2768b; font-size:11px; font-weight:800; letter-spacing:.04em; }
+.auth-card h1 { margin:0; color:#40584a; font-size:clamp(25px,6vw,31px); line-height:1.15; letter-spacing:-.04em; }
+.auth-card h2 { margin:16px 0 7px; color:#40584a; font-size:18px; }
+.auth-intro,.auth-card > p { color:#6a786e; font-size:14px; line-height:1.6; }
+.auth-form { display:grid; gap:16px; margin-top:24px; }
+.auth-form label { display:grid; gap:7px; color:#53675b; font-size:12px; font-weight:800; }
+.auth-form input {
+  width:100%; min-height:47px; padding:12px 14px; border:1px solid #e5e6dd; border-radius:14px;
+  outline:none; background:#fffefa; color:#38483f; font:inherit; font-size:14px;
+}
+.auth-form input:focus { border-color:#a8c8b0; box-shadow:0 0 0 3px rgba(168,200,176,.2); }
+.auth-primary-button {
+  width:100%; min-height:48px; margin-top:4px; border:0; border-radius:999px;
+  background:#64836d; color:white; font:inherit; font-size:14px; font-weight:850; cursor:pointer;
+}
+.auth-primary-button:disabled { opacity:.6; cursor:wait; }
+.auth-mode-switch { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; margin-top:18px; }
+.auth-text-button { padding:7px 0; border:0; background:transparent; color:#65816d; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
+.auth-back-button { margin-top:14px; }
+.auth-error,.auth-message { margin:0; padding:10px 12px; border-radius:12px; font-size:12px; line-height:1.5; }
+.auth-error { background:#fff0ef; color:#a84343; }
+.auth-message { background:#eef7f0; color:#426b4d; }
+.auth-local-notice { display:grid; gap:5px; margin-top:24px; padding:13px 14px; border-radius:15px; background:#f4f7f1; color:#627368; font-size:11px; line-height:1.5; }
+.auth-local-notice strong { color:#4a6552; }
+.auth-footnote { margin:18px 0 0; font-size:11px !important; }
+.auth-loading { text-align:center; color:#617268; }
+.auth-success-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; margin:8px 0 16px; background:#e9f4e9; color:#5c8663; font-size:20px; font-weight:900; }
+.auth-account-email { margin:5px 0 0; font-size:12px !important; overflow-wrap:anywhere; }
+.access-card .auth-primary-button { margin-top:18px; }
+.auth-secondary-link { display:block; margin-top:16px; color:#69816e; text-align:center; text-decoration:none; font-size:12px; font-weight:800; }
+.auth-secondary-link:hover { text-decoration:underline; }
+.sidebar-account { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 13px 13px; border-top:1px solid rgba(110,120,105,.12); }
+.sidebar-account-email { min-width:0; overflow:hidden; color:#77877c; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.sidebar-account-logout { flex:none; padding:5px 9px; border:1px solid rgba(110,130,110,.2); border-radius:999px; background:rgba(255,255,255,.7); color:#64786a; font:inherit; font-size:10px; font-weight:800; cursor:pointer; }
+@media (max-width:760px) { .sidebar-account { display:none; } .mobile-account-logout { margin-left:-4px; } }

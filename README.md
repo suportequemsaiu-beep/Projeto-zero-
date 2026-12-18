@@ -1,37 +1,66 @@
-# Projeto Zero
+# Sua Prancheta Digital
 
-Aplicação PWA de organização pessoal e controle financeiro.
+Aplicativo PWA infantil de organização e criatividade. Reúne agenda, tarefas, rotinas, conquistas, diário, caderno de desenho, páginas para colorir e uma coleção de 23 temas.
 
-## Documentação de referência
+## Estado desta branch
 
-Consulte primeiro o relatório mais recente de estado técnico e, em seguida, os documentos de produto:
+Esta é a branch de preparação comercial: `commercial/login-pix-v1`.
 
-1. [Reconciliação do banco de dados — 1º de dezembro de 2026](docs/source/DB_STATE_RECONCILIATION_2026-12-01.md)
-2. [Documento Mestre v1.0 — exportação textual](docs/source/PROJECT_MASTER_V1.md)
-3. [Dicionário Técnico v0.7](docs/source/TECHNICAL_DICTIONARY_V0_7.md)
-4. [Revisão Integrada v0.7](docs/source/INTEGRATED_REVIEW_V0_7.md)
-5. [Checklist de Revisão v0.7](docs/source/REVIEW_CHECKLIST_V0_7.md)
-6. [Decisões Pendentes v0.6](docs/source/PENDING_DECISIONS_V0_6.md)
-7. [Prontidão para beta e anúncios — 1º de dezembro de 2026](docs/source/LAUNCH_READINESS_2026-12-01.md)
+- Produto: **Sua Prancheta Digital**.
+- Preço planejado: **R$ 23,00**, pagamento único via Pix.
+- Autenticação: Supabase Auth.
+- Persistência do planner: local no navegador/aparelho, separada por identificador de conta.
+- Pagamento: Mercado Pago Checkout Transparente pela Orders API, preparada para ambiente de teste; checkout permanece desligado.
+- Produto no Supabase: `draft`; nenhuma venda ou cobrança deve ser criada nesta etapa.
+- A branch é um Preview de validação. Não promover para produção nem mesclar em `main` sem revisão e autorização da responsável.
 
-O relatório de 1º de dezembro registra uma verificação posterior no Supabase. Declarações nos documentos v0.7 sobre migrations ainda não executadas descrevem o estado histórico daquela revisão.
+Consulte [o documento de escopo comercial e prontidão](docs/COMMERCIAL_MVP_V1.md) e o [guia da integração Mercado Pago Orders API](docs/MERCADOPAGO_ORDERS_API.md) para ver decisões, configuração e bloqueios antes da venda.
 
-## Escopo e separação de projetos
+## Executar localmente
 
-- **Projeto Zero** é o produto principal.
-- **01** é um módulo interno do Projeto Zero.
-- **Quem Saiu / suportequemsaiu** é um projeto independente e não pertence a este repositório.
-- **Curadoria ML** também é independente e está fora do escopo.
+Requisitos: Node.js 20.19 ou superior e npm.
 
-## Atenção sobre o banco de dados
+```bash
+npm install
+npm run dev
+```
 
-O banco de desenvolvimento correto é o projeto Supabase com ref `wgqndgogxmkfnfifmxdh`. O conjunto separado de migrations 001–009 foi comparado com o histórico do banco e corresponde exatamente aos arquivos registrados. As migrations 001–008 do pacote Banco de Dados v0.7 são equivalentes em conteúdo SQL executável após normalização de comentários e espaços; a migration 009 é um ajuste posterior.
+Para gerar e testar a versão de produção local:
 
-Consulte o relatório de reconciliação antes de qualquer trabalho de banco. Não reescrever migrations já aplicadas: correções futuras devem ser novas migrations. Nenhuma credencial, arquivo `.env` ou chave privada deve ser versionada neste repositório.
+```bash
+npm run build
+npm run preview
+```
 
+A autenticação requer as variáveis públicas do Supabase no ambiente Vite:
 
-## Beta pessoal
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-A branch `prototype/personal-beta` contém a primeira versão executável do planner para teste pessoal local-first. Consulte [docs/PERSONAL_BETA.md](docs/PERSONAL_BETA.md) para escopo, limitações e instruções de execução.
+Não colocar Access Tokens, webhook secrets, service-role keys ou outras credenciais privadas em variáveis `VITE_*`, no repositório ou no navegador.
 
-Esta beta guarda dados no navegador e não usa o Supabase. Não inserir credenciais nem dados sensíveis. A branch é separada da `main`; não mesclar até revisar o build e testar os fluxos.
+## Validação automática
+
+O GitHub Actions executa:
+
+1. Build do aplicativo web com `npm run build`.
+2. Testes de regressão do checkout com `node --test`: rota, três CTAs, rewrite da Vercel e bloqueio do Pix por padrão.
+3. Verificação de tipos das Edge Functions de pagamento com Deno.
+
+Essas verificações não substituem os testes manuais de cadastro, recuperação de senha, uso em dispositivos reais e o teste ponta a ponta de pagamentos em sandbox.
+
+## Documentação
+
+- [Escopo comercial, estado técnico e checklist de prontidão](docs/COMMERCIAL_MVP_V1.md)
+- [Guia da integração Mercado Pago Orders API](docs/MERCADOPAGO_ORDERS_API.md)
+- [Histórico e reconciliação do banco de desenvolvimento](docs/source/DB_STATE_RECONCILIATION_2026-12-01.md)
+- [Documentação histórica do Projeto Zero](docs/source/PROJECT_MASTER_V1.md)
+
+O nome interno do repositório e do projeto Supabase pode continuar como **Projeto Zero**. O nome apresentado ao público nesta branch é **Sua Prancheta Digital**.
+
+## Segurança e custos
+
+- Manter Supabase e Vercel nos planos atuais; não ativar upgrades ou recursos pagos.
+- Usar somente credenciais de sandbox durante a validação.
+- Não publicar o produto, habilitar checkout ou configurar chaves de produção antes da revisão com a responsável.
+- Nunca incluir dados pessoais de crianças ou credenciais em issues, commits, logs ou screenshots.
