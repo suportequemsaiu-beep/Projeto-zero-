@@ -80,3 +80,18 @@ O endpoint de sandbox deve continuar usando credenciais e ambiente de teste. O p
 - O Preview Vercel permanece sem checkout.
 - Produto em `draft`.
 - Nenhuma credencial real cadastrada, projeto de produção criado ou cobrança real iniciada.
+
+
+## Estado atual da preparação (18/12/2026)
+
+O projeto separado de produção já existe: `pdlvtnumhdsxymuyycli` (sa-east-1). A estrutura do banco foi aplicada e verificada, o produto foi cadastrado como `draft`, e as três Edge Functions de checkout/status/webhook foram implantadas. A Vercel Production já tem URL/chave publicável deste projeto, mas `VITE_CHECKOUT_ENABLED=false` permanece.
+
+Ainda não há credenciais de produção do Mercado Pago nem assinatura de webhook neste projeto. O adulto titular deverá ativar o ambiente de produção em sua conta Mercado Pago, copiar o Access Token e a assinatura secreta diretamente para Supabase > Edge Functions > Secrets, sem enviá-los por chat ou GitHub. Configurar também `MERCADOPAGO_MODE=production`, `MERCADOPAGO_LIVE_ENABLED=false`, `CHECKOUT_ENABLED=false`, `CHECKOUT_ALLOWED_ORIGINS` com a origem exata do domínio comercial, e versões finais de Termos/Privacidade. Só habilitar flags depois da validação e aprovação.
+
+O webhook de Orders deve apontar para:
+
+```
+https://pdlvtnumhdsxymuyycli.supabase.co/functions/v1/mercadopago-webhook
+```
+
+Selecionar o evento `Order` em Produção, salvar e copiar a assinatura secreta gerada diretamente para o secret do backend. Confirmar a recepção via simulação do Mercado Pago antes de qualquer pagamento real.
