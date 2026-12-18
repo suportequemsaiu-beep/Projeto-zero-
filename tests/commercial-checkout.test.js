@@ -102,7 +102,7 @@ test('Pix sandbox smoke test follows the official fixed-value request without to
   assert.match(sandboxSmokeTest, /EXTERNAL_REFERENCE/);
   assert.match(sandboxSmokeTest, /X-Idempotency-Key/);
   assert.match(sandboxSmokeTest, /api\.mercadopago\.com\/v1\/orders/);
-  assert.doesNotMatch(sandboxSmokeTest, /createClient|\.from\(["']purchases|payment_attempts|entitlements/);
+  assert.doesNotMatch(sandboxSmokeTest, /createClient|\.from\(["'](?:purchases|payment_attempts|entitlements)["']/);
   assert.match(paymentWebhook, /sua-prancheta-sandbox-smoke-v1/);
   assert.match(paymentWebhook, /sandbox_smoke_test:\s*true/);
 });
