@@ -6,7 +6,6 @@ import './checkout.css';
 const CHECKOUT_ENABLED = import.meta.env.VITE_CHECKOUT_ENABLED === 'true';
 const SESSION_KEY = 'sua-prancheta:guest-checkout:v1';
 const EMAIL_KEY = 'sua-prancheta-checkout-email';
-const LEGAL_DRAFT_VERSION = 'draft-2026-12-18';
 
 export default function CheckoutPage() {
   const [email, setEmail] = useState('');
@@ -65,7 +64,7 @@ export default function CheckoutPage() {
     event.preventDefault();
     if (!CHECKOUT_ENABLED || !supabase || loading) return;
     if (!guardianConsent) {
-      setError('Confirme que você é o adulto responsável e leu os documentos da compra.');
+      setError('Confirme que você é o adulto responsável pela compra.');
       return;
     }
     const normalized = email.trim().toLowerCase();
@@ -80,7 +79,7 @@ export default function CheckoutPage() {
     setPaymentStatus('idle');
     try {
       const { data, error: invokeError } = await supabase.functions.invoke('create-guest-pix-payment', {
-        body: { email: normalized, guardian_consent: guardianConsent, legal_draft_version: LEGAL_DRAFT_VERSION }
+        body: { email: normalized, guardian_consent: guardianConsent }
       });
       if (invokeError) throw new Error('Não foi possível conectar ao pagamento. Tente novamente.');
       if (data?.error) throw new Error(data.message || 'Não foi possível iniciar o pagamento.');
@@ -154,7 +153,7 @@ export default function CheckoutPage() {
               </label>
               <label className="checkout-consent">
                 <input type="checkbox" checked={guardianConsent} onChange={(event) => setGuardianConsent(event.target.checked)} disabled={!CHECKOUT_ENABLED || loading} required />
-                <span>Confirmo que sou maior de 18 anos e pai, mãe ou responsável legal pela criança que utilizará a Prancheta. Li os <a href="/termos.html">Termos de Uso</a>, a <a href="/privacidade.html">Política de Privacidade</a> e a <a href="/reembolso.html">Política de Reembolso</a> (documentos ainda em revisão no Preview).</span>
+                <span>Confirmo que sou maior de 18 anos e pai, mãe ou responsável legal pela criança que utilizará a Prancheta.</span>
               </label>
               <button className="checkout-primary" type="submit" disabled={!CHECKOUT_ENABLED || loading}>
                 {loading ? 'Preparando Pix…' : CHECKOUT_ENABLED ? 'Continuar para o Pix' : 'Pix em preparação'}
@@ -185,7 +184,7 @@ export default function CheckoutPage() {
         )}
 
         <p className="checkout-muted">Use o mesmo e-mail do pagamento ao criar a conta. O acesso é liberado somente depois da confirmação do Pix.</p>
-        <div className="checkout-footer"><a href="/landing.html">Voltar à apresentação do produto</a><p><a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a> · <a href="/reembolso.html">Reembolso</a> · <a href="/suporte.html">Suporte</a></p><p className="checkout-muted">Atendimento: <a href="mailto:simplicioj960@gmail.com">simplicioj960@gmail.com</a></p></div>
+        <div className="checkout-footer"><a href="/landing.html">Voltar à apresentação do produto</a><p className="checkout-muted">Atendimento: <a href="mailto:simplicioj960@gmail.com">simplicioj960@gmail.com</a></p></div>
       </section>
     </main>
   );

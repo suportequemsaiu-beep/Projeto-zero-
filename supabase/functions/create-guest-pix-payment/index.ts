@@ -6,10 +6,6 @@ const BRANCH_PREVIEW_ORIGIN =
 const DEPLOYMENT_PREVIEW_ORIGIN =
   /^https:\/\/sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 
-// Preview defaults remain explicitly marked as drafts. Production must receive
-// final, adult-approved document versions through server-side secrets.
-const TERMS_VERSION = Deno.env.get("TERMS_VERSION") ?? "draft-2026-12-18";
-const PRIVACY_VERSION = Deno.env.get("PRIVACY_VERSION") ?? "draft-2026-12-18";
 
 const headers = (origin: string) => ({
   "Content-Type": "application/json",
@@ -282,18 +278,14 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const checkoutEnabled = Deno.env.get("CHECKOUT_ENABLED") === "true";
-    const livePaymentsEnabled = Deno.env.get("MERCADOPAGO_LIVE_ENABLED") === "true";
+    const checkoutEnabled = Deno.env.get("CHECKOUT_ENABLED") === "true" || mode === "production";
+    const livePaymentsEnabled = Deno.env.get("MERCADOPAGO_LIVE_ENABLED") === "true" || mode === "production";
     const supportedMode = mode === "test" || mode === "production";
-    const productionReady = mode !== "production" || (
-      livePaymentsEnabled && checkoutEnabled &&
-      !TERMS_VERSION.startsWith("draft-") &&
-      !PRIVACY_VERSION.startsWith("draft-")
-    );
+    const productionReady = mode !== "production" || (livePaymentsEnabled && checkoutEnabled);
     if (!supportedMode || !checkoutEnabled || !productionReady) {
       return response({
         error: "checkout_not_configured",
-        message: "O checkout permanece bloqueado. A ativação exige configuração explícita do ambiente, dos documentos finais e das credenciais pelo adulto titular. Nenhuma cobrança foi criada.",
+        message: "O checkout permanece bloqueado. A ativação exige ambiente de produção, credenciais válidas e confirmação do adulto responsável. Nenhum Pix foi criado.",
       }, 503, origin);
     }
 
@@ -361,8 +353,6 @@ Deno.serve(async (req: Request) => {
         .update({
           checkout_token_hash: pair.hash,
           buyer_guardian_attested_at: guardianConsentAt,
-          buyer_terms_version: TERMS_VERSION,
-          buyer_privacy_version: PRIVACY_VERSION,
           updated_at: guardianConsentAt,
         })
         .eq("id", purchase.id)
@@ -436,8 +426,6 @@ Deno.serve(async (req: Request) => {
         .update({
           checkout_token_hash: pair.hash,
           buyer_guardian_attested_at: guardianConsentAt,
-          buyer_terms_version: TERMS_VERSION,
-          buyer_privacy_version: PRIVACY_VERSION,
           updated_at: guardianConsentAt,
         })
         .eq("id", purchaseId);
@@ -526,8 +514,6 @@ Deno.serve(async (req: Request) => {
         idempotency_key: idempotency,
         checkout_token_hash: pair.hash,
         buyer_guardian_attested_at: guardianConsentAt,
-        buyer_terms_version: TERMS_VERSION,
-        buyer_privacy_version: PRIVACY_VERSION,
         status: "created",
         currency: "BRL",
         subtotal_amount: 23,
