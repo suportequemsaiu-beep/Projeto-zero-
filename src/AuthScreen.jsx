@@ -5,6 +5,7 @@ import './auth.css';
 export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, initialMode = 'login', allowSignup = false }) {
   const [mode, setMode] = useState(recoveryMode ? 'update' : (allowSignup && initialMode === 'signup' ? 'signup' : 'login'));
   const [displayName, setDisplayName] = useState('');
+  const [guardianConfirmed, setGuardianConfirmed] = useState(false);
   const [email, setEmail] = useState(() => { try { return sessionStorage.getItem('sua-prancheta-checkout-email') || ''; } catch { return ''; } });
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -20,6 +21,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
     setError('');
     setMessage('');
     setPassword('');
+    setGuardianConfirmed(false);
   }
 
   async function handleSubmit(event) {
@@ -34,6 +36,10 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
       const normalizedEmail = email.trim().toLowerCase();
 
       if (mode === 'signup') {
+        if (!guardianConfirmed) {
+          setError('A criação da conta deve ser feita por pai, mãe ou responsável legal maior de 18 anos.');
+          return;
+        }
         if (password.length < 8) {
           setError('Use uma senha com pelo menos 8 caracteres.');
           return;
@@ -43,7 +49,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
           email: normalizedEmail,
           password,
           options: {
-            data: { display_name: displayName.trim() || null },
+            data: { display_name: displayName.trim() || null, guardian_confirmed: true, legal_documents_version: 'draft-2026-12-18' },
             emailRedirectTo: window.location.origin + window.location.pathname
           }
         });
@@ -128,6 +134,13 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
             </label>
           ) : null}
 
+          {mode === 'signup' ? (
+            <label className="auth-consent">
+              <input type="checkbox" checked={guardianConfirmed} onChange={(event) => setGuardianConfirmed(event.target.checked)} required />
+              <span>Confirmo que sou maior de 18 anos e pai, mãe ou responsável legal pela criança que utilizará a Prancheta. Estou criando esta conta para administrar o acesso. Li os <a href="/termos.html">Termos de Uso</a> e a <a href="/privacidade.html">Política de Privacidade</a>, ainda em revisão no Preview.</span>
+            </label>
+          ) : null}
+
           {mode !== 'update' ? (
             <label>
               E-mail
@@ -154,6 +167,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
             {loading ? 'Aguarde…' : mode === 'signup' ? 'Criar conta' : mode === 'recovery' ? 'Enviar instruções' : mode === 'update' ? 'Salvar nova senha' : 'Entrar'}
           </button>
         </form>
+        <div className="auth-legal-links"><a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a> · <a href="/reembolso.html">Reembolso</a> · <a href="/suporte.html">Suporte</a></div>
 
         {!isRecovery ? (
           <div className="auth-mode-switch">
