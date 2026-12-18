@@ -14,7 +14,6 @@
 .checkout-brand { display:flex; align-items:center; gap:10px; margin-bottom:24px; color:#526d5b; font-size:15px; font-weight:850; }
 .checkout-brand-mark { width:36px; height:36px; display:grid; place-items:center; border-radius:13px; background:linear-gradient(140deg,#d8eddf,#f2d7e2); color:#53745d; font-weight:950; }
 .checkout-card h1 { margin:0; color:#40584a; font-size:clamp(25px,6vw,32px); line-height:1.12; letter-spacing:-.04em; }
-.checkout-intro { margin:10px 0 20px; color:#6a786e; font-size:14px; line-height:1.6; }
 .checkout-product { display:grid; grid-template-columns:1fr auto; gap:14px; align-items:center; padding:17px; border:1px solid #e8e9df; border-radius:18px; background:#fafbf7; }
 .checkout-product-name { margin:0; color:#40584a; font-size:15px; font-weight:900; }
 .checkout-product-description { margin:5px 0 0; color:#718077; font-size:11px; line-height:1.5; }
@@ -44,7 +43,4 @@
 .checkout-consent a,.checkout-footer a { color:#557b60; font-weight:800; text-decoration:underline; text-underline-offset:2px; }
 .checkout-footer p { margin:9px 0 0; color:#7a897f; font-size:10px; line-height:1.7; }
 
-
-.checkout-storage-note { margin:16px 0 18px; padding:13px 15px; border:1px solid #e5e6d9; border-radius:14px; background:#f8f8f1; }
-.checkout-storage-note strong { display:block; margin-bottom:5px; color:#4d6955; font-size:12px; }
-.checkout-storage-note p { margin:0; color:#68766d; font-size:11px; line-height:1.6; }
+.checkout-data-note { margin:10px 2px 0; color:#748078; font-size:10px; line-height:1.45; }
