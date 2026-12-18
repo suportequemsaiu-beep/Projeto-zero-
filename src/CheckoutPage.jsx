@@ -185,7 +185,7 @@ export default function CheckoutPage() {
         )}
 
         <p className="checkout-muted">Use o mesmo e-mail do pagamento ao criar a conta. O acesso é liberado somente depois da confirmação do Pix.</p>
-        <div className="checkout-footer"><a href="/landing.html">Voltar à apresentação do produto</a><p><a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a> · <a href="/reembolso.html">Reembolso</a> · <a href="/suporte.html">Suporte</a></p></div>
+        <div className="checkout-footer"><a href="/landing.html">Voltar à apresentação do produto</a><p><a href="/termos.html">Termos</a> · <a href="/privacidade.html">Privacidade</a> · <a href="/reembolso.html">Reembolso</a> · <a href="/suporte.html">Suporte</a></p><p className="checkout-muted">Atendimento: <a href="mailto:simplicioj960@gmail.com">simplicioj960@gmail.com</a></p></div>
       </section>
     </main>
   );
