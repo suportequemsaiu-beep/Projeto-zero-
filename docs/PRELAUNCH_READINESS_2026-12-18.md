@@ -102,3 +102,11 @@ O usuário informou que os itens de revisão de privacidade/documentos e os dire
 - Não há credenciais de produção nem projeto Supabase de produção.
 - Não houve cobrança real nem contratação de serviço pago.
 - Não mesclar a branch comercial nem publicar em produção até a implantação separada, validação ponta a ponta e aprovação do adulto titular.
+
+
+## Atualização — canal público de atendimento
+
+- E-mail de atendimento informado: simplicioj960@gmail.com.
+- E-mail inserido na apresentação, checkout, Termos, Privacidade, Reembolso e Suporte da branch comercial.
+- O endereço residencial não foi inserido nem publicado.
+- Os documentos continuam identificados como rascunhos enquanto os demais dados obrigatórios do fornecedor e a revisão final não estiverem resolvidos. O checkout continua desativado.
