@@ -104,3 +104,9 @@
 
 .auth-import-actions { display:grid; gap:10px; margin-top:18px; }
 .auth-import-actions .auth-secondary-button { min-height:44px; }
+
+
+.auth-consent { display:grid; grid-template-columns:20px minmax(0,1fr); align-items:start; gap:10px; color:#5f6f63; font-size:11px; line-height:1.55; font-weight:600; }
+.auth-consent input { width:18px; height:18px; min-height:18px; margin:1px 0 0; accent-color:#64836d; }
+.auth-consent a,.auth-legal-links a { color:#557b60; font-weight:800; text-decoration:underline; text-underline-offset:2px; }
+.auth-legal-links { margin-top:16px; color:#7a897f; text-align:center; font-size:10px; line-height:1.7; }
