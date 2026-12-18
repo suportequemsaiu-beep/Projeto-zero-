@@ -11,7 +11,10 @@ function allowed(origin: string) {
   const list = configured
     ? configured.split(",").map((value) => value.trim()).filter(Boolean)
     : DEFAULT_ORIGINS;
-  return list.includes(origin) || BRANCH_PREVIEW_ORIGIN.test(origin) || DEPLOYMENT_PREVIEW_ORIGIN.test(origin);
+  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "";
+  return list.includes(origin) || (mode === "test" && (
+    BRANCH_PREVIEW_ORIGIN.test(origin) || DEPLOYMENT_PREVIEW_ORIGIN.test(origin)
+  ));
 }
 
 function headers(origin: string) {
