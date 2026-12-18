@@ -52,7 +52,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN") ?? "";
-    if (!accessToken.startsWith("TEST-")) {
+    if (!accessToken.startsWith("APP_USR-")) {
       return reply({ error: "sandbox_not_configured", message: "As credenciais de teste ainda não foram configuradas." }, 503);
     }
 
