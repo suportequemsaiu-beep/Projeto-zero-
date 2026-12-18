@@ -122,7 +122,7 @@ export default function CheckoutPage() {
         <a className="checkout-back" href="/landing.html">← Voltar à apresentação</a>
         <div className="checkout-brand"><span className="checkout-brand-mark">P</span><span>Sua Prancheta Digital</span></div>
         <h1>Finalize sua compra</h1>
-        <p className="checkout-intro">Faça o pagamento primeiro. Depois que o Pix for confirmado, você cria sua conta e recebe acesso à Prancheta.</p>
+        <p className="checkout-intro">A compra e a conta são administradas por um adulto responsável. Depois da confirmação do Pix, ele cria a conta usando o mesmo e-mail informado na compra.</p>
 
         <div className="checkout-product">
           <div>
@@ -134,6 +134,7 @@ export default function CheckoutPage() {
             <p className="checkout-price-note">Pagamento único</p>
           </div>
         </div>
+        <div className="checkout-storage-note"><strong>Importante sobre seus registros</strong><p>As atividades, desenhos, agenda e diário ficam salvos somente neste aparelho e neste perfil do navegador. Não há sincronização entre aparelhos nem backup automático na nuvem. O adulto pode fazer cópias de segurança manuais na Área dos responsáveis. Limpar os dados do navegador ou trocar de aparelho sem backup pode causar perda dos registros.</p></div>
 
         {paymentStatus === 'paid' ? (
           <div className="checkout-status" role="status">
