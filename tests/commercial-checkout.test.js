@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const app = read('../src/App.jsx');
 const checkout = read('../src/CheckoutPage.jsx');
+const authScreen = read('../src/AuthScreen.jsx');
 const landing = read('../public/landing.html');
 const vercel = JSON.parse(read('../vercel.json'));
 const guestPayment = read('../supabase/functions/create-guest-pix-payment/index.ts');
@@ -114,4 +115,24 @@ test('the fixed-value sandbox webhook never enters the purchase entitlement proc
   );
   assert.match(smokeBranch, /return json\(/);
   assert.doesNotMatch(smokeBranch, /process_mercadopago_order_event|\.from\(/);
+});
+
+
+test('checkout and account creation require an adult guardian declaration', () => {
+  assert.match(checkout, /guardianConsent/);
+  assert.match(checkout, /guardian_consent: guardianConsent/);
+  assert.match(checkout, /Confirmo que sou maior de 18 anos/);
+  assert.match(authScreen, /guardianConfirmed/);
+  assert.match(authScreen, /guardian_confirmed: true/);
+  assert.match(guestPayment, /body\.guardian_consent !== true/);
+  assert.match(guestPayment, /buyer_guardian_attested_at: guardianConsentAt/);
+  assert.match(guestPayment, /buyer_terms_version: TERMS_VERSION/);
+  assert.match(guestPayment, /buyer_privacy_version: PRIVACY_VERSION/);
+});
+
+test('legal and customer-support pages are linked from the landing page and checkout', () => {
+  for (const page of ['termos.html', 'privacidade.html', 'reembolso.html', 'suporte.html']) {
+    assert.ok(landing.includes('/' + page));
+    assert.ok(checkout.includes('/' + page));
+  }
 });
