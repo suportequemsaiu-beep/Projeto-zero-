@@ -2,15 +2,9 @@
 
 **Status:** incompletos; não publicar como versão final.
 
-## Dados que o adulto titular precisa preencher
+## Dados comerciais pendentes para a versão final
 
-- Nome civil ou empresarial do fornecedor.
-- CPF ou CNPJ aplicável.
-- Endereço físico de contato e endereço eletrônico.
-- E-mail de suporte e e-mail para solicitações de privacidade.
-- Horário e prazo realista de atendimento.
-- Responsável pelo tratamento de dados e canal para exercício dos direitos LGPD.
-- Revisão do procedimento contábil de retenção de dados de compra.
+A identificação completa do fornecedor e os canais oficiais de atendimento e privacidade serão incluídos pelo titular adulto na versão final. Os campos individuais foram retirados temporariamente das páginas públicas; isso não significa que a identificação deixou de ser exigida para iniciar vendas. O titular também deverá definir o horário e prazo realista de atendimento, confirmar quem responde pelo tratamento de dados e validar o procedimento de retenção de registros de compra.
 
 O Decreto nº 7.962/2013 exige que a oferta eletrônica apresente, em local de fácil visualização, identificação e inscrição do fornecedor quando houver, endereços físico e eletrônico, características essenciais, preço e condições da oferta. Consulte: https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm
 
@@ -37,7 +31,7 @@ https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm
 
 ## Publicação
 
-As páginas HTML desta pasta pública estão marcadas em destaque como **RASCUNHO DE PRÉ-LANÇAMENTO**. Não remover esse aviso nem alterar as versões dos documentos até que todos os dados e revisões acima estejam concluídos e aprovados pelo adulto titular.
+As páginas HTML desta pasta pública continuam marcadas em destaque como **RASCUNHO DE PRÉ-LANÇAMENTO**. Os campos individuais de identificação foram retirados temporariamente a pedido do usuário, mas a identificação completa continua pendente e deve ser incluída pelo adulto titular na versão final. Não remover o aviso nem apresentar as páginas como documentos finais antes da conclusão e aprovação de todos os dados e revisões.
 
 
 ## Requisitos específicos para público infantil e informações da oferta
