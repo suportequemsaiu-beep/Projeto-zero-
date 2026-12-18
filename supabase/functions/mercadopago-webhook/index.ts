@@ -53,7 +53,7 @@ Deno.serve(async (request: Request) => {
     const webhookSecret = Deno.env.get("MERCADOPAGO_WEBHOOK_SECRET") ?? "";
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const secretKey = getSecretKey();
-    if (!accessToken.startsWith("TEST-") || !webhookSecret || !supabaseUrl || !secretKey) {
+    if (!accessToken.startsWith("APP_USR-") || !webhookSecret || !supabaseUrl || !secretKey) {
       return json({ error: "server_not_configured" }, 503);
     }
 
