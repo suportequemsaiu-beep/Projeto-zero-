@@ -135,10 +135,13 @@ Deno.serve(async (request: Request) => {
     }
 
     const order = await providerResponse.json();
+    const isSandboxSmokeTest =
+      String(order.external_reference ?? "") === "sua-prancheta-sandbox-smoke-v1";
+    const expectedAmountCents = isSandboxSmokeTest ? 5000 : 2300;
     if (
       String(order.id ?? "") !== dataId ||
       order.country_code !== "BRA" ||
-      cents(order.total_amount) !== 2300 ||
+      cents(order.total_amount) !== expectedAmountCents ||
       !order.external_reference
     ) {
       return json({ error: "order_validation_failed" }, 400);
@@ -153,13 +156,27 @@ Deno.serve(async (request: Request) => {
       if (
         payment.payment_method?.id !== "pix" ||
         payment.payment_method?.type !== "bank_transfer" ||
-        cents(payment.amount) !== 2300 ||
+        cents(payment.amount) !== expectedAmountCents ||
         !payment.id
       ) {
         return json({ error: "pix_payment_validation_failed" }, 400);
       }
     } else if (!["failed", "canceled", "expired"].includes(String(order.status))) {
       return json({ error: "order_payment_not_available" }, 409);
+    }
+
+    // The official Pix sandbox smoke test uses a fixed BRL 50 order.
+    // A matching signed webhook is acknowledged without writing purchase
+    // records, changing entitlements, or granting product access.
+    if (isSandboxSmokeTest) {
+      return json({
+        received: true,
+        sandbox_smoke_test: true,
+        order_id: String(order.id),
+        order_status: String(order.status ?? ""),
+        payment_status: payment?.status ? String(payment.status) : null,
+        validated: true,
+      });
     }
 
     const payloadHash = hex(
