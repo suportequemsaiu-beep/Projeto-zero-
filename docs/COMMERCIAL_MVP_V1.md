@@ -245,10 +245,28 @@ O status `draft` do produto e `VITE_CHECKOUT_ENABLED=false` são intencionais e 
 
 - Correção da auditoria do tema Carros (17/12/2026): a imagem ativa foi aberta e conferida, e o registro de risco referente ao McQueen foi retirado. A arte ativa corresponde ao carro próprio informado pelo usuário.
 
-## Correção de compatibilidade de credenciais e domínio (18/12/2026)
+## Integração Mercado Pago pela Orders API (18/12/2026)
 
-- A documentação atual do Mercado Pago para Checkout Transparente via API Payments informa que credenciais de teste são obtidas com o seletor no ambiente Teste e que o Access Token de teste começa com APP_USR. O código foi atualizado para aceitar esse formato, mantendo a exigência de MERCADOPAGO_MODE=test. Antes de copiar, conferir visualmente que o seletor mostra Teste; nunca usar credenciais do ambiente Produção nesta etapa.
-- As Edge Functions de checkout convidado e consulta de compra foram atualizadas para reconhecer o padrão de domínio Preview após a renomeação do projeto para sua-prancheta-digital, mantendo o padrão antigo apenas para compatibilidade com previews já existentes.
-- A URL pública exata deve ser confirmada em Vercel > Project > Settings > Domains. Não presumir que o domínio sugerido está disponível.
-- O teste automatizado agora verifica o formato de credencial, o gate de sandbox e o padrão de CORS do domínio renomeado.
-- Mesmo após configurar as credenciais, manter VITE_CHECKOUT_ENABLED=false até que o responsável conclua e revise a preparação do webhook, as variáveis secretas e o ambiente Preview. Nenhuma configuração de produção está autorizada.
+- A aplicação foi criada no Mercado Pago com **Checkout Transparente** e **API de Orders**. A integração do projeto foi alinhada à mesma API: criação por `POST /v1/orders`, consulta por `GET /v1/orders/{id}` e processamento de notificações do tipo `order`.
+- O fluxo de visitante cria uma ordem Pix com método `pix` / `bank_transfer`, valor fixo de R$ 23,00, e chave de idempotência. A retomada de uma tentativa usa a mesma ordem ou a mesma chave de idempotência para evitar duplicidade.
+- O webhook valida a assinatura HMAC, consulta novamente a ordem no Mercado Pago e confere referência, valor, país, moeda, e-mail e meio de pagamento antes de chamar a função de banco.
+- A migration `20261218160000_mercadopago_orders_api.sql` cria a função `process_mercadopago_order_event`, restrita a `service_role`, com processamento idempotente. O processamento só concede `planner_access` quando a ordem e a transação estão em `processed`; falhas, cancelamentos, reembolsos e chargebacks seguem estados separados.
+- O endpoint legado `create-pix-payment`, que usava a antiga Payments API, foi aposentado com resposta HTTP 410. O fluxo comercial usa a função de visitante `create-guest-pix-payment`.
+- Os padrões CORS do Preview foram atualizados para aceitar o hostname comercial novo e o hostname temporário anterior.
+
+### Configuração manual ainda necessária pela responsável
+
+1. No painel da aplicação Mercado Pago, selecionar o ambiente **Teste** e configurar Webhooks para o tópico **Order** (a interface pode apresentar o nome localizado “Order/Orders”).
+2. Usar como URL de notificação: `https://wgqndgogxmkfnfifmxdh.supabase.co/functions/v1/mercadopago-webhook`.
+3. Copiar a assinatura secreta gerada diretamente para **Supabase > Edge Functions > Secrets**, sem enviar o valor pelo chat.
+4. Na mesma área do Supabase, configurar `MERCADOPAGO_MODE=test`, o Access Token obtido no ambiente Teste como `MERCADOPAGO_ACCESS_TOKEN` e a assinatura do webhook como `MERCADOPAGO_WEBHOOK_SECRET`.
+
+O Access Token e a assinatura secreta devem ficar somente nos secrets do backend. Nunca devem ir para o GitHub, variáveis `VITE_*`, código do navegador, capturas de tela ou mensagens de chat.
+
+### Estado de segurança
+
+- `VITE_CHECKOUT_ENABLED=false` deve permanecer assim.
+- O produto permanece `draft`; a branch é somente Preview e não deve ser mesclada em `main` nem promovida para produção.
+- Nenhum pagamento real foi autorizado. Não usar credenciais de Produção, não ativar o checkout e não executar compras. A validação ponta a ponta em sandbox ainda está pendente.
+- A tela do Mercado Pago “Já fiz isso” só deve ser marcada depois de a implementação e a configuração de webhook terem sido verificadas; não é um botão que instala o SDK automaticamente.
+- Build, testes automatizados e teste de pagamento em sandbox são etapas distintas. O teste ponta a ponta ainda depende da responsável configurar os secrets e autorizar uma validação que não use dinheiro real.

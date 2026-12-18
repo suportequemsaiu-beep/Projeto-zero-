@@ -6,25 +6,36 @@ function json(body: Record<string, unknown>, status = 200) {
     headers: { "Content-Type": "application/json" },
   });
 }
-function getSecretKey(): string {
-  const direct = Deno.env.get("SUPABASE_SECRET_KEY")
-    ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+function getSecretKey() {
+  const direct = Deno.env.get("SUPABASE_SECRET_KEY") ??
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (direct) return direct;
   const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
   return keys.default ?? Object.values(keys)[0] ?? "";
 }
-function hex(bytes: ArrayBuffer): string {
-  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+function hex(bytes: ArrayBuffer) {
+  return Array.from(new Uint8Array(bytes), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
 }
-function constantTimeEqual(left: string, right: string): boolean {
+
+function constantTimeEqual(left: string, right: string) {
   if (left.length !== right.length) return false;
   let difference = 0;
-  for (let index = 0; index < left.length; index += 1) {
+  for (let index = 0; index < left.length; index++) {
     difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
   }
   return difference === 0;
 }
-async function verifySignature(signatureHeader: string, requestId: string, dataId: string, secret: string) {
+
+async function verifySignature(
+  signatureHeader: string,
+  requestId: string,
+  dataId: string,
+  secret: string,
+) {
   const parts = Object.fromEntries(signatureHeader.split(",").map((part) => {
     const [key, ...value] = part.trim().split("=");
     return [key, value.join("=")];
@@ -33,89 +44,172 @@ async function verifySignature(signatureHeader: string, requestId: string, dataI
   const receivedHash = parts.v1?.toLowerCase();
   if (!timestamp || !receivedHash) return false;
 
-  // Mercado Pago's documented HMAC-SHA256 manifest.
   const manifest = `id:${dataId.toLowerCase()};request-id:${requestId};ts:${timestamp};`;
   const key = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
   );
-  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(manifest));
+  const digest = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(manifest),
+  );
   return constantTimeEqual(hex(digest), receivedHash);
 }
 
+function cents(value: unknown) {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? Math.round(amount * 100) : Number.NaN;
+}
+
 Deno.serve(async (request: Request) => {
-  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (request.method !== "POST") {
+    return json({ error: "method_not_allowed" }, 405);
+  }
 
   try {
-    if (Deno.env.get("MERCADOPAGO_MODE") !== "test") return json({ error: "sandbox_only" }, 503);
+    if (Deno.env.get("MERCADOPAGO_MODE") !== "test") {
+      return json({ error: "sandbox_only" }, 503);
+    }
 
     const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN") ?? "";
     const webhookSecret = Deno.env.get("MERCADOPAGO_WEBHOOK_SECRET") ?? "";
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const secretKey = getSecretKey();
-    if (!accessToken.startsWith("APP_USR-") || !webhookSecret || !supabaseUrl || !secretKey) {
+    if (
+      !accessToken.startsWith("APP_USR-") ||
+      !webhookSecret ||
+      !supabaseUrl ||
+      !secretKey
+    ) {
       return json({ error: "server_not_configured" }, 503);
     }
 
     const rawBody = await request.text();
     let notification: Record<string, any>;
-    try { notification = JSON.parse(rawBody); }
-    catch { return json({ error: "invalid_json" }, 400); }
+    try {
+      notification = JSON.parse(rawBody);
+    } catch {
+      return json({ error: "invalid_json" }, 400);
+    }
 
     const notificationType = String(notification.type ?? notification.topic ?? "");
-    if (notificationType !== "payment" && notification.action?.startsWith("payment.") !== true) {
+    const action = String(notification.action ?? "");
+    if (notificationType !== "order" && !action.startsWith("order.")) {
       return json({ received: true, ignored: true });
     }
 
+    if (notification.live_mode !== false) {
+      return json({ error: "live_order_rejected" }, 400);
+    }
+
     const url = new URL(request.url);
-    const dataId = url.searchParams.get("data.id") ?? String(notification.data?.id ?? "");
+    const dataId = url.searchParams.get("data.id") ?? "";
+    const queryType = url.searchParams.get("type");
     const requestId = request.headers.get("x-request-id") ?? "";
     const signature = request.headers.get("x-signature") ?? "";
-    if (!dataId || !requestId || !signature) return json({ error: "missing_signature_fields" }, 401);
+
+    if (
+      !dataId ||
+      (queryType && queryType !== "order") ||
+      String(notification.data?.id ?? "") !== dataId ||
+      !requestId ||
+      !signature
+    ) {
+      return json({ error: "missing_or_mismatched_signature_fields" }, 401);
+    }
 
     if (!(await verifySignature(signature, requestId, dataId, webhookSecret))) {
       return json({ error: "invalid_signature" }, 401);
     }
 
     const providerResponse = await fetch(
-      `https://api.mercadopago.com/v1/payments/${encodeURIComponent(dataId)}`,
+      `https://api.mercadopago.com/v1/orders/${encodeURIComponent(dataId)}`,
       { headers: { Authorization: `Bearer ${accessToken}` } },
     );
-    if (!providerResponse.ok) return json({ error: "payment_lookup_failed" }, 502);
+    if (!providerResponse.ok) {
+      return json({ error: "order_lookup_failed" }, 502);
+    }
 
-    const payment = await providerResponse.json();
-    if (payment.live_mode !== false) return json({ error: "live_payment_rejected" }, 400);
+    const order = await providerResponse.json();
+    if (
+      String(order.id ?? "") !== dataId ||
+      order.country_code !== "BRA" ||
+      order.currency !== "BRL" ||
+      cents(order.total_amount) !== 2300 ||
+      typeof order.payer?.email !== "string" ||
+      !order.external_reference
+    ) {
+      return json({ error: "order_validation_failed" }, 400);
+    }
 
-    const payloadDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawBody));
-    const payloadHash = hex(payloadDigest);
+    const payments = order.transactions?.payments;
+    if (Array.isArray(payments) && payments.length > 1) {
+      return json({ error: "unexpected_payment_count" }, 400);
+    }
+    const payment = Array.isArray(payments) ? payments[0] ?? null : null;
+    if (payment) {
+      if (
+        payment.payment_method?.id !== "pix" ||
+        payment.payment_method?.type !== "bank_transfer" ||
+        cents(payment.amount) !== 2300 ||
+        !payment.id
+      ) {
+        return json({ error: "pix_payment_validation_failed" }, 400);
+      }
+    } else if (!["failed", "canceled", "expired"].includes(String(order.status))) {
+      return json({ error: "order_payment_not_available" }, 409);
+    }
+
+    const payloadHash = hex(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawBody)),
+    );
     const eventId = String(
-      notification.id ?? `payment:${payment.id}:${payment.status}:${payment.date_last_updated ?? ""}`,
+      notification.id ??
+        `order:${order.id}:${order.last_updated_date ?? ""}:${order.status}:${payment?.status ?? "none"}`,
     );
 
     const admin = createClient(supabaseUrl, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data: result, error } = await admin.rpc("process_mercadopago_payment_event", {
-      p_event_id: eventId,
-      p_event_type: String(notification.action ?? notification.type ?? "payment"),
-      p_payload_hash: payloadHash,
-      p_payment_id: String(payment.id),
-      p_payment_status: String(payment.status ?? ""),
-      p_transaction_amount: Number(payment.transaction_amount),
-      p_currency: String(payment.currency_id ?? ""),
-      p_payment_method_id: String(payment.payment_method_id ?? ""),
-      p_external_reference: String(payment.external_reference ?? ""),
-      p_payer_email: String(payment.payer?.email ?? ""),
-      p_live_mode: payment.live_mode,
-    });
+    const { data: result, error } = await admin.rpc(
+      "process_mercadopago_order_event",
+      {
+        p_event_id: eventId,
+        p_event_type: action || notificationType,
+        p_payload_hash: payloadHash,
+        p_order_id: String(order.id),
+        p_payment_id: payment?.id ? String(payment.id) : null,
+        p_order_status: String(order.status ?? ""),
+        p_payment_status: payment?.status ? String(payment.status) : null,
+        p_total_amount: Number(order.total_amount),
+        p_payment_amount: payment?.amount == null ? null : Number(payment.amount),
+        p_currency: String(order.currency ?? ""),
+        p_country_code: String(order.country_code ?? ""),
+        p_payment_method_id: payment?.payment_method?.id ?? null,
+        p_payment_method_type: payment?.payment_method?.type ?? null,
+        p_external_reference: String(order.external_reference ?? ""),
+        p_payer_email: String(order.payer.email ?? ""),
+        p_live_mode: notification.live_mode,
+      },
+    );
 
     if (error) {
-      console.error("mercadopago-webhook database processing failed:", error.code ?? "database_error");
-      return json({ error: "payment_event_processing_failed" }, 500);
+      console.error(
+        "mercadopago-webhook database processing failed:",
+        error.code ?? "database_error",
+      );
+      return json({ error: "order_event_processing_failed" }, 500);
     }
     return json({ received: true, result });
   } catch (error) {
-    console.error("mercadopago-webhook failed:", error instanceof Error ? error.message : "unknown_error");
+    console.error(
+      "mercadopago-webhook failed:",
+      error instanceof Error ? error.message : "unknown_error",
+    );
     return json({ error: "internal_error" }, 500);
   }
 });

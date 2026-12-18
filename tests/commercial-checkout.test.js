@@ -7,6 +7,11 @@ const app = read('../src/App.jsx');
 const checkout = read('../src/CheckoutPage.jsx');
 const landing = read('../public/landing.html');
 const vercel = JSON.parse(read('../vercel.json'));
+const guestPayment = read('../supabase/functions/create-guest-pix-payment/index.ts');
+const paymentWebhook = read('../supabase/functions/mercadopago-webhook/index.ts');
+const legacyPayment = read('../supabase/functions/create-pix-payment/index.ts');
+const guestStatus = read('../supabase/functions/get-guest-purchase-status/index.ts');
+const ordersMigration = read('../supabase/migrations/20261218160000_mercadopago_orders_api.sql');
 
 test('the /checkout route renders CheckoutPage without an undefined flag', () => {
   assert.match(
@@ -24,6 +29,7 @@ test('Pix checkout remains disabled unless explicitly enabled', () => {
   assert.match(checkout, /disabled=\{!CHECKOUT_ENABLED \|\| loading\}/);
   assert.match(checkout, /Pix em preparação/);
   assert.match(checkout, /if \(!CHECKOUT_ENABLED \|\| !supabase \|\| loading\) return;/);
+  assert.match(guestPayment, /mode !== "test"/);
 });
 
 test('all three landing-page CTAs point to the same checkout route', () => {
@@ -39,21 +45,39 @@ test('Vercel rewrites /checkout to the React app entry point', () => {
   );
 });
 
-const guestPayment = read('../supabase/functions/create-guest-pix-payment/index.ts');
-const paymentWebhook = read('../supabase/functions/mercadopago-webhook/index.ts');
-const legacyPayment = read('../supabase/functions/create-pix-payment/index.ts');
-const guestStatus = read('../supabase/functions/get-guest-purchase-status/index.ts');
-
-test('Mercado Pago functions accept the current Test credential format only in test mode', () => {
-  assert.match(guestPayment, /mode!=="test"\|\|!mpToken\.startsWith\("APP_USR-"\)/);
-  assert.match(paymentWebhook, /Deno\.env\.get\("MERCADOPAGO_MODE"\) !== "test"/);
-  assert.match(paymentWebhook, /accessToken\.startsWith\("APP_USR-"\)/);
-  assert.match(legacyPayment, /accessToken\.startsWith\("APP_USR-"\)/);
-  assert.match(guestPayment, /mode!=="test"/);
-  assert.match(paymentWebhook, /payment\.live_mode !== false/);
+test('guest Pix creation uses the current Checkout Transparente Orders API', () => {
+  assert.match(guestPayment, /https:\/\/api\.mercadopago\.com\/v1\/orders/);
+  assert.match(guestPayment, /processing_mode:\s*"automatic"/);
+  assert.match(guestPayment, /payment_method:\s*\{\s*id:\s*"pix",\s*type:\s*"bank_transfer"/);
+  assert.match(guestPayment, /expiration_time:\s*"PT30M"/);
+  assert.match(guestPayment, /X-Idempotency-Key/);
+  assert.doesNotMatch(guestPayment, /api\.mercadopago\.com\/v1\/payments/);
 });
 
-test('guest checkout CORS recognizes the renamed Vercel preview hostname', () => {
-  assert.match(guestPayment, /sua-prancheta-digital\)-git-commerc/);
-  assert.match(guestStatus, /sua-prancheta-digital\)-git-commerc/);
+test('Orders webhook verifies the signed order and fetches its authoritative state', () => {
+  assert.match(paymentWebhook, /notificationType !== "order"/);
+  assert.match(paymentWebhook, /verifySignature\(signature, requestId, dataId, webhookSecret\)/);
+  assert.match(paymentWebhook, /api\.mercadopago\.com\/v1\/orders\//);
+  assert.match(paymentWebhook, /notification\.live_mode !== false/);
+  assert.match(paymentWebhook, /process_mercadopago_order_event/);
+  assert.doesNotMatch(paymentWebhook, /api\.mercadopago\.com\/v1\/payments\//);
+});
+
+test('order processing validates Pix, value, buyer, BRL and Brazilian account', () => {
+  assert.match(ordersMigration, /p_payment_method_id is distinct from 'pix'/);
+  assert.match(ordersMigration, /p_payment_method_type is distinct from 'bank_transfer'/);
+  assert.match(ordersMigration, /p_currency is distinct from 'BRL'/);
+  assert.match(ordersMigration, /p_country_code is distinct from 'BRA'/);
+  assert.match(ordersMigration, /p_live_mode is distinct from false/);
+  assert.match(ordersMigration, /on conflict do nothing/);
+});
+
+test('the retired legacy payment function cannot create a Payments API charge', () => {
+  assert.match(legacyPayment, /legacy_endpoint_retired/);
+  assert.doesNotMatch(legacyPayment, /api\.mercadopago\.com\/v1\/payments/);
+});
+
+test('guest checkout CORS recognizes both Vercel commercial preview aliases', () => {
+  assert.match(guestPayment, /git-comm/);
+  assert.match(guestStatus, /git-comm/);
 });

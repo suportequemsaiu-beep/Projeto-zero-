@@ -10,11 +10,11 @@ Esta é a branch de preparação comercial: `commercial/login-pix-v1`.
 - Preço planejado: **R$ 23,00**, pagamento único via Pix.
 - Autenticação: Supabase Auth.
 - Persistência do planner: local no navegador/aparelho, separada por identificador de conta.
-- Pagamento: integração Mercado Pago preparada para sandbox; checkout permanece desligado.
+- Pagamento: Mercado Pago Checkout Transparente pela Orders API, preparada para ambiente de teste; checkout permanece desligado.
 - Produto no Supabase: `draft`; nenhuma venda ou cobrança deve ser criada nesta etapa.
 - A branch é um Preview de validação. Não promover para produção nem mesclar em `main` sem revisão e autorização da responsável.
 
-Consulte [o documento de escopo comercial e prontidão](docs/COMMERCIAL_MVP_V1.md) para ver decisões, verificações concluídas e bloqueios antes da venda.
+Consulte [o documento de escopo comercial e prontidão](docs/COMMERCIAL_MVP_V1.md) e o [guia da integração Mercado Pago Orders API](docs/MERCADOPAGO_ORDERS_API.md) para ver decisões, configuração e bloqueios antes da venda.
 
 ## Executar localmente
 
@@ -52,6 +52,7 @@ Essas verificações não substituem os testes manuais de cadastro, recuperaçã
 ## Documentação
 
 - [Escopo comercial, estado técnico e checklist de prontidão](docs/COMMERCIAL_MVP_V1.md)
+- [Guia da integração Mercado Pago Orders API](docs/MERCADOPAGO_ORDERS_API.md)
 - [Histórico e reconciliação do banco de desenvolvimento](docs/source/DB_STATE_RECONCILIATION_2026-12-01.md)
 - [Documentação histórica do Projeto Zero](docs/source/PROJECT_MASTER_V1.md)
 
