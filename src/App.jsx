@@ -6,6 +6,20 @@ import { CARS_CHARACTER_DATA_URL } from './car-character-data.js';
 import { DINOSAUR_WORLD_IMAGE_DATA_URL } from './dinosaur-world-image.js';
 import { PRINCESS_KINGDOM_IMAGE_DATA_URL } from './princess-kingdom-image.js';
 
+// Captura o convite do navegador desde o carregamento inicial, inclusive antes do login.
+let pendingPwaInstallPrompt = null;
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    pendingPwaInstallPrompt = event;
+    window.dispatchEvent(new Event('prancheta-install-available'));
+  });
+  window.addEventListener('appinstalled', () => {
+    pendingPwaInstallPrompt = null;
+    window.dispatchEvent(new Event('prancheta-app-installed'));
+  });
+}
+
 const STORAGE_KEY_PREFIX = 'projeto-zero:personal-beta:v1';
 const LEGACY_STORAGE_KEY = STORAGE_KEY_PREFIX;
 const getStorageKey = (userId) => `${STORAGE_KEY_PREFIX}:${userId}`;
@@ -1252,7 +1266,7 @@ function PlannerApp({ user, onSignOut }) {
   const [diaryDate, setDiaryDate] = useState(TODAY);
   const [selectedNotebookId, setSelectedNotebookId] = useState(null);
   const [selectedNotebookPageId, setSelectedNotebookPageId] = useState(null);
-  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installPrompt, setInstallPrompt] = useState(() => pendingPwaInstallPrompt);
   const [isInstalled, setIsInstalled] = useState(
     typeof window !== 'undefined' && (
       window.matchMedia('(display-mode: standalone)').matches
@@ -1352,19 +1366,17 @@ function PlannerApp({ user, onSignOut }) {
   }, [data.events]);
 
   useEffect(() => {
-    const handleInstallPrompt = (event) => {
-      event.preventDefault();
-      setInstallPrompt(event);
-    };
+    const handleInstallAvailable = () => setInstallPrompt(pendingPwaInstallPrompt);
     const handleInstalled = () => {
+      pendingPwaInstallPrompt = null;
       setIsInstalled(true);
       setInstallPrompt(null);
     };
-    window.addEventListener('beforeinstallprompt', handleInstallPrompt);
-    window.addEventListener('appinstalled', handleInstalled);
+    window.addEventListener('prancheta-install-available', handleInstallAvailable);
+    window.addEventListener('prancheta-app-installed', handleInstalled);
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleInstallPrompt);
-      window.removeEventListener('appinstalled', handleInstalled);
+      window.removeEventListener('prancheta-install-available', handleInstallAvailable);
+      window.removeEventListener('prancheta-app-installed', handleInstalled);
     };
   }, []);
 
@@ -1934,13 +1946,29 @@ function PlannerApp({ user, onSignOut }) {
   };
 
   const installApp = async () => {
-    if (!installPrompt) {
-      alert('No celular, abra o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”, caso essa opção esteja disponível.');
+    const promptEvent = installPrompt || pendingPwaInstallPrompt;
+    if (promptEvent) {
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice?.outcome === 'accepted') setIsInstalled(true);
+      } catch (error) {
+        console.warn('O navegador não conseguiu abrir a instalação:', error);
+      } finally {
+        pendingPwaInstallPrompt = null;
+        setInstallPrompt(null);
+      }
       return;
     }
-    installPrompt.prompt();
-    await installPrompt.userChoice;
-    setInstallPrompt(null);
+
+    // Alguns navegadores não expõem beforeinstallprompt; abrir o fluxo nativo suportado.
+    const isAndroid = /android/i.test(navigator.userAgent);
+    const isChrome = /chrome|chromium/i.test(navigator.userAgent) && !/edg|opr/i.test(navigator.userAgent);
+    if (isAndroid && isChrome) {
+      alert('O Chrome não disponibilizou a instalação automática nesta abertura. Toque em ⋮ no Chrome e escolha “Instalar app”. Se essa opção não aparecer, atualize a página e tente novamente.');
+      return;
+    }
+    alert('Este navegador não disponibilizou a instalação automática. Use a opção “Adicionar à tela inicial” no menu do navegador.');
   };
 
   const renderOverview = () => (
