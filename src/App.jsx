@@ -1254,8 +1254,13 @@ function PlannerApp({ user, onSignOut }) {
   const [selectedNotebookPageId, setSelectedNotebookPageId] = useState(null);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(
-    typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches
+    typeof window !== 'undefined' && (
+      window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone === true
+    )
   );
+  // O aviso reaparece em uma nova abertura do site; o X só o fecha nesta sessão.
+  const [installBannerDismissed, setInstallBannerDismissed] = useState(false);
   const [parentPinRecord, setParentPinRecord] = useState(readParentPinRecord);
   const [parentUnlocked, setParentUnlocked] = useState(false);
   const [parentPinInput, setParentPinInput] = useState('');
@@ -3365,7 +3370,7 @@ function PlannerApp({ user, onSignOut }) {
   ), [data.theme]);
 
   return (
-    <div className={'app-shell kids-experience theme-' + data.theme + ' mobile-designed-screen'}>
+    <div className={'app-shell kids-experience theme-' + data.theme + ' mobile-designed-screen' + (!isInstalled && !installBannerDismissed ? ' has-install-banner' : '')}>
       <div className="christmas-screen-snowfall" aria-hidden="true" />
       <aside className="sidebar">
         <div className="brand">
@@ -3420,7 +3425,6 @@ function PlannerApp({ user, onSignOut }) {
           <div className="breadcrumbs"><span>Meu espaço</span><span className="crumb-separator">/</span><strong>{currentNav.label}</strong></div>
           <div className="topbar-actions">
             <span className="save-status"><i></i>{savedLabel}</span>
-            <button className="install-top-button" onClick={installApp} disabled={isInstalled}>{isInstalled ? 'Instalado' : 'Instalar app'}</button>
           </div>
         </header>
         <div className="page-content">
@@ -3452,6 +3456,19 @@ function PlannerApp({ user, onSignOut }) {
           <button type="button" className={activeView === 'habits' ? 'active' : ''} onClick={() => { setActiveView('habits'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Hábitos"><span>❧</span><small>Rotinas</small></button>
           <button type="button" className={activeView === 'goals' ? 'active' : ''} onClick={() => { setActiveView('goals'); setMobileMenuOpen(false); setMobileRadialOpen(false); }} aria-label="Metas"><span>↗</span><small>Conquistas</small></button>
         </nav>
+        {!isInstalled && !installBannerDismissed && (
+          <aside className="install-bottom-banner" aria-label="Instalar a Prancheta">
+            <div className="install-bottom-copy">
+              <span className="install-bottom-icon" aria-hidden="true">P</span>
+              <span className="install-bottom-message">
+                <strong>Leve sua Prancheta com você</strong>
+                <small>Instale no aparelho para abrir mais rápido.</small>
+              </span>
+            </div>
+            <button type="button" className="install-bottom-action" onClick={installApp}>Instalar</button>
+            <button type="button" className="install-bottom-close" aria-label="Fechar aviso de instalação" onClick={() => setInstallBannerDismissed(true)}>×</button>
+          </aside>
+        )}
     </div>
   );
 }
