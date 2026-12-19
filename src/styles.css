@@ -11147,3 +11147,126 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .sidebar-account-email { min-width:0; overflow:hidden; color:#77877c; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
 .sidebar-account-logout { flex:none; padding:5px 9px; border:1px solid rgba(110,130,110,.2); border-radius:999px; background:rgba(255,255,255,.7); color:#64786a; font:inherit; font-size:10px; font-weight:800; cursor:pointer; }
 @media (max-width:760px) { .sidebar-account { display:none; } .mobile-account-logout { margin-left:-4px; } }
+
+
+/* Persistent install invitation: fixed to the viewport while the planner scrolls. */
+.install-bottom-banner {
+  position: fixed;
+  z-index: 1200;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(500px, calc(100vw - 24px));
+  min-height: 68px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  color: var(--text);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--text) 18%, transparent);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+}
+.install-bottom-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.install-bottom-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--soft-accent);
+  color: var(--accent);
+  font: 700 22px var(--font-display);
+}
+.install-bottom-message {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.install-bottom-message strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.install-bottom-message small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.25;
+}
+.install-bottom-action {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 12px;
+  font-weight: 700;
+}
+.install-bottom-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+}
+.install-bottom-close:hover {
+  background: var(--soft-accent);
+  color: var(--text);
+}
+.install-bottom-action:focus-visible,
+.install-bottom-close:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .app-shell.mobile-designed-screen.has-install-banner nav.mobile-app-bottom-nav {
+    inset-block-end: calc(86px + env(safe-area-inset-bottom)) !important;
+  }
+  .app-shell.mobile-designed-screen.has-install-banner .page-content {
+    padding-bottom: calc(190px + env(safe-area-inset-bottom)) !important;
+  }
+  .install-bottom-banner {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    min-height: 66px;
+    padding: 9px 10px;
+    border-radius: 17px;
+  }
+  .install-bottom-message strong { font-size: 11px; }
+  .install-bottom-message small { font-size: 9px; }
+  .install-bottom-action { min-height: 38px; padding: 0 14px; }
+}
+
+@media (min-width: 761px) {
+  .app-shell.has-install-banner .page-content {
+    padding-bottom: 112px;
+  }
+}
+
+@media (max-width: 360px) {
+  .install-bottom-banner { gap: 7px; padding-inline: 8px; }
+  .install-bottom-icon { flex-basis: 34px; width: 34px; height: 34px; }
+  .install-bottom-message strong { font-size: 10px; }
+  .install-bottom-message small { font-size: 8px; }
+  .install-bottom-action { padding-inline: 11px; font-size: 11px; }
+}
