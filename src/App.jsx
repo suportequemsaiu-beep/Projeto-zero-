@@ -3540,6 +3540,9 @@ function App() {
   const [accessState, setAccessState] = useState({ status: 'loading', error: '', userId: null });
   const [accessCheck, setAccessCheck] = useState(0);
   const [legacyImportDecision, setLegacyImportDecision] = useState(null);
+  const [confirmationReturn, setConfirmationReturn] = useState(() => new URLSearchParams(window.location.search).get('email-confirmed') === '1');
+  const [confirmationNotice, setConfirmationNotice] = useState(false);
+  const confirmationHandledRef = useRef(false);
 
   useEffect(() => {
     if (!supabase) {
@@ -3576,6 +3579,23 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!confirmationReturn || !authState.ready || confirmationHandledRef.current) return;
+    confirmationHandledRef.current = true;
+
+    const finishConfirmation = async () => {
+      if (authState.session) {
+        const { error } = await supabase.auth.signOut();
+        if (error) console.warn('Não foi possível encerrar a sessão temporária de confirmação:', error);
+      }
+      window.history.replaceState(null, document.title, window.location.pathname);
+      setConfirmationReturn(false);
+      setConfirmationNotice(true);
+    };
+
+    void finishConfirmation();
+  }, [confirmationReturn, authState.ready, authState.session]);
+
   const userId = authState.session?.user?.id;
   const emailConfirmedAt = authState.session?.user?.email_confirmed_at;
 
@@ -3584,7 +3604,7 @@ function App() {
   }, [userId]);
 
   useEffect(() => {
-    if (!supabase || !userId) {
+    if (!supabase || !userId || confirmationReturn) {
       setAccessState({ status: 'loading', error: '', userId: null });
       return undefined;
     }
@@ -3641,6 +3661,14 @@ function App() {
   if (!supabase) return <AuthConfigurationNotice />;
   if (!authState.ready) {
     return <main className="auth-shell"><section className="auth-card auth-loading">Carregando sua conta…</section></main>;
+  }
+
+  if (confirmationReturn) {
+    return <main className="auth-shell"><section className="auth-card auth-loading">Finalizando a confirmação do e-mail…</section></main>;
+  }
+
+  if (confirmationNotice && !authState.session) {
+    return <AuthScreen initialMessage="E-mail confirmado! Agora entre com seu e-mail e senha para acessar sua Prancheta." />;
   }
 
   if (authState.event === 'PASSWORD_RECOVERY' && authState.session) {

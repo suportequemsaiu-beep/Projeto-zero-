@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { supabase } from './supabaseClient.js';
 import './auth.css';
 
-export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, initialMode = 'login', allowSignup = false }) {
+const PRODUCTION_APP_URL = 'https://sua-prancheta-digital.vercel.app';
+
+export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, initialMode = 'login', allowSignup = false, initialMessage = '' }) {
   const [mode, setMode] = useState(recoveryMode ? 'update' : (allowSignup && initialMode === 'signup' ? 'signup' : 'login'));
   const [displayName, setDisplayName] = useState('');
   const [guardianConfirmed, setGuardianConfirmed] = useState(false);
@@ -10,7 +12,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(initialMessage);
 
   useEffect(() => {
     if (recoveryMode) setMode('update');
@@ -50,7 +52,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
           password,
           options: {
             data: { display_name: displayName.trim() || null, guardian_confirmed: true, legal_documents_version: 'draft-2026-12-18' },
-            emailRedirectTo: window.location.origin + window.location.pathname
+            emailRedirectTo: `${PRODUCTION_APP_URL}/?email-confirmed=1`
           }
         });
 
@@ -71,7 +73,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
         if (signInError) throw signInError;
       } else if (mode === 'recovery') {
         const { error: recoveryError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-          redirectTo: window.location.origin + window.location.pathname
+          redirectTo: `${PRODUCTION_APP_URL}/`
         });
         if (recoveryError) throw recoveryError;
         setMessage('Se esse e-mail estiver cadastrado, você receberá as instruções para redefinir a senha.');
