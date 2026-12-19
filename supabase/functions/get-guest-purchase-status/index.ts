@@ -11,8 +11,9 @@ function allowed(origin: string) {
   const list = configured
     ? configured.split(",").map((value) => value.trim()).filter(Boolean)
     : DEFAULT_ORIGINS;
-  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "production";
-  return list.includes(origin) || (mode === "test" && (
+  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "disabled";
+  const canonicalProductionOrigin = origin === "https://sua-prancheta-digital.vercel.app";
+  return list.includes(origin) || canonicalProductionOrigin || (mode === "test" && (
     BRANCH_PREVIEW_ORIGIN.test(origin) || DEPLOYMENT_PREVIEW_ORIGIN.test(origin)
   ));
 }
