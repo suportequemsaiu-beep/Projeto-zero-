@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projeto-zero-shell-v15';
+const CACHE_NAME = 'projeto-zero-shell-v16';
 const APP_SHELL = ['/', '/checkout.html', '/manifest.webmanifest', '/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/coloring-pages/dino-friends.svg', '/coloring-pages/kitty-and-yarn.svg', '/coloring-pages/butterfly-garden.svg', '/coloring-pages/sea-friends.svg', '/coloring-pages/unicorn-clouds.svg', '/coloring-pages/princess-castle.svg', '/coloring-pages/friendly-dragon.svg', '/coloring-pages/cute-car.svg', '/coloring-pages/rocket-journey.svg', '/coloring-pages/solar-system.svg', '/coloring-pages/flower-garden.svg', '/coloring-pages/balloon-day.svg'];
 
 self.addEventListener('install', (event) => {
