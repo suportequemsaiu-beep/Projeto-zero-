@@ -55,7 +55,11 @@ function validateOrder(
   order: Record<string, any>,
   expectedOrderId: string | null,
   purchaseId: string,
+  mode: string,
 ) {
+  if (mode === "production" && /^ORDTST/i.test(String(order.id ?? ""))) {
+    return "O Mercado Pago retornou uma ordem de teste em produção. Nenhum Pix será disponibilizado.";
+  }
   if (expectedOrderId && String(order.id ?? "") !== expectedOrderId) {
     return "O Mercado Pago retornou uma ordem diferente da solicitada.";
   }
@@ -185,8 +189,9 @@ async function finishOrder(
   admin: any,
   attemptId: string,
   origin: string,
+  mode: string,
 ) {
-  const mismatch = validateOrder(order, expectedOrderId, purchaseId);
+  const mismatch = validateOrder(order, expectedOrderId, purchaseId, mode);
   if (mismatch) return response({ error: "order_validation_failed", message: mismatch }, 409, origin);
 
   const payment = findPixPayment(order);
@@ -257,13 +262,14 @@ async function finishOrder(
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") ?? "";
-  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "production";
+  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "disabled";
   const origins = allowedOrigins();
   // Production accepts only explicitly configured canonical origins.
   // Flexible Vercel preview patterns are allowed only in test mode.
   const previewOriginAllowed = mode === "test" &&
     (BRANCH_PREVIEW_ORIGIN.test(origin) || DEPLOYMENT_PREVIEW_ORIGIN.test(origin));
-  const originAllowed = Boolean(origin) && (origins.includes(origin) || previewOriginAllowed);
+  const canonicalProductionOrigin = origin === "https://sua-prancheta-digital.vercel.app";
+  const originAllowed = Boolean(origin) && (origins.includes(origin) || canonicalProductionOrigin || previewOriginAllowed);
 
   if (req.method === "OPTIONS") {
     return originAllowed
@@ -278,10 +284,14 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const checkoutEnabled = Deno.env.get("CHECKOUT_ENABLED") === "true" || mode === "production";
-    const livePaymentsEnabled = Deno.env.get("MERCADOPAGO_LIVE_ENABLED") === "true" || mode === "production";
+    const checkoutEnabled = Deno.env.get("CHECKOUT_ENABLED") === "true";
+    const livePaymentsEnabled = Deno.env.get("MERCADOPAGO_LIVE_ENABLED") === "true";
     const supportedMode = mode === "test" || mode === "production";
     const productionReady = mode !== "production" || (livePaymentsEnabled && checkoutEnabled);
+    const productionDomain = origin === "https://sua-prancheta-digital.vercel.app";
+    if (productionDomain && mode !== "production") {
+      return response({ error: "production_mode_required", message: "O checkout do domínio oficial exige configuração explícita de produção." }, 503, origin);
+    }
     if (!supportedMode || !checkoutEnabled || !productionReady) {
       return response({
         error: "checkout_not_configured",
@@ -499,6 +509,7 @@ Deno.serve(async (req: Request) => {
         admin,
         attemptId,
         origin,
+        mode,
       );
     }
 
@@ -617,6 +628,7 @@ Deno.serve(async (req: Request) => {
       admin,
       attemptId,
       origin,
+      mode,
     );
   } catch (error) {
     console.error(
