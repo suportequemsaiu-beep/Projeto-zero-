@@ -208,7 +208,7 @@ begin
   if p_currency is distinct from 'BRL'
      or p_amount is distinct from 23
      or p_payment_method is null
-     or p_payment_method not in ('pix', 'credit_card', 'debit_card', 'threeDs') then
+     or p_payment_method not in ('pix', 'credit_card', 'debit_card', 'threeDs', 'picpay') then
     raise exception 'Moeda, valor ou método de pagamento não correspondem à oferta.' using errcode = '23514';
   end if;
 
