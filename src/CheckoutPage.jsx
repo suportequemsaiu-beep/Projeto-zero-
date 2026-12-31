@@ -131,7 +131,9 @@ export default function CheckoutPage() {
       if (data.status === 'paid') {
         checkoutWindow?.close();
         setPaymentStatus('paid');
-        setMessage('Encontramos uma compra aprovada para este e-mail. Crie sua conta com o mesmo endereço.');
+        setMessage(data.account_linked
+          ? 'Esta compra já está vinculada a uma conta. Entre usando o mesmo e-mail informado no pagamento.'
+          : 'Encontramos uma compra aprovada para este e-mail. Crie sua conta com o mesmo endereço.');
       } else {
         if (!data.checkout_url) {
           checkoutWindow?.close();
@@ -194,17 +196,25 @@ export default function CheckoutPage() {
 
         {paymentStatus === 'paid' ? (
           <div className="checkout-status" role="status">
-            <strong>Pagamento confirmado!</strong>
+            <strong>{payment?.account_linked ? 'Compra já vinculada!' : 'Pagamento confirmado!'}</strong>
             <p>{message}</p>
-            <button
-              className="checkout-primary"
-              type="button"
-              style={{ marginTop: 14 }}
-              onClick={createAccount}
-            >
-              Criar minha conta
-            </button>
-            <a className="checkout-login-link" href="/?mode=login">Já tenho uma conta? Entrar</a>
+            {payment?.account_linked ? (
+              <a className="checkout-primary checkout-open-link" href="/?mode=login">
+                Entrar na minha conta
+              </a>
+            ) : (
+              <button
+                className="checkout-primary"
+                type="button"
+                style={{ marginTop: 14 }}
+                onClick={createAccount}
+              >
+                Criar minha conta
+              </button>
+            )}
+            {!payment?.account_linked ? (
+              <a className="checkout-login-link" href="/?mode=login">Já tenho uma conta? Entrar</a>
+            ) : null}
           </div>
         ) : paymentStatus === 'pending' ? (
           <div className="checkout-pix">
