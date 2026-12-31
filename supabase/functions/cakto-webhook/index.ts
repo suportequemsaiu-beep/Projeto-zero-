@@ -112,6 +112,9 @@ Deno.serve(async (request: Request) => {
       "chargeback",
       "pix_gerado",
       "pix_expirado",
+      "boleto_gerado",
+      "picpay_gerado",
+      "openfinance_nubank_gerado",
     ]);
     if (!acceptedEvents.has(event)) {
       return json({ received: true, ignored: true, reason: "event_not_used_for_access" });
@@ -155,7 +158,8 @@ Deno.serve(async (request: Request) => {
         callback.length > 100 ||
         !email ||
         !Number.isFinite(baseAmount) ||
-        !["pix", "credit_card", "debit_card", "threeDs", "picpay"].includes(paymentMethod)
+        !paymentMethod ||
+        paymentMethod.length > 64
       ) {
         ignored += 1;
         continue;
