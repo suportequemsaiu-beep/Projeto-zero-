@@ -89,7 +89,9 @@ test('Cakto SQL functions are restricted and support paid-purchase claiming', ()
 
 test('Cakto migration accepts the payment methods and payment-created events it documents', () => {
   assert.match(caktoMethodsMigration, /pg_catalog\.length\(p_payment_method\) > 64/);
-  assert.match(caktoMethodsMigration, /'pix_auto'/);
+  assert.match(caktoMethodsMigration, /nullif\\(pg_catalog\\.btrim\\(p_payment_method\\), ''\\) is null/);
+  assert.doesNotMatch(caktoMethodsMigration, /p_payment_method not in/);
+  // Payment-method identifiers are intentionally open-ended, including pix_auto.
   assert.match(caktoMethodsMigration, /'boleto_gerado'/);
   assert.match(caktoMethodsMigration, /'picpay_gerado'/);
   assert.match(caktoMethodsMigration, /'openfinance_nubank_gerado'/);
