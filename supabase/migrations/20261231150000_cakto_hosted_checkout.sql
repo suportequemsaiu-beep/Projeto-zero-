@@ -6,7 +6,9 @@ create unique index if not exists purchases_one_active_cakto_per_email
   where provider = 'cakto'
     and status in ('created', 'pending');
 
-create or replace function public.create_cakto_guest_purchase(
+drop function if exists public.create_cakto_guest_purchase(text, text, text, timestamptz);
+
+create function public.create_cakto_guest_purchase(
   p_email text,
   p_checkout_token_hash text,
   p_email_hash text,
@@ -16,7 +18,8 @@ returns table (
   purchase_id uuid,
   status text,
   amount numeric,
-  currency text
+  currency text,
+  account_linked boolean
 )
 language plpgsql
 security definer
@@ -26,6 +29,7 @@ declare
   v_email text := pg_catalog.lower(pg_catalog.btrim(p_email));
   v_product public.products%rowtype;
   v_purchase_id uuid;
+  v_existing_user_id uuid;
 begin
   if v_email is null
      or pg_catalog.length(v_email) < 3
@@ -43,27 +47,28 @@ begin
     raise exception 'Limite de tentativas atingido. Tente novamente mais tarde.' using errcode = 'P0001';
   end if;
 
-  -- Recover an already-paid guest purchase without creating another charge.
-  select p.id
-    into v_purchase_id
+  -- Avoid charging an email that already owns the product through either provider.
+  select p.id, p.user_id
+    into v_purchase_id, v_existing_user_id
   from public.purchases p
-  where p.provider = 'cakto'
+  where p.provider in ('mercado_pago', 'cakto')
     and p.status = 'paid'
-    and p.user_id is null
     and pg_catalog.lower(p.buyer_email) = v_email
   order by p.created_at desc
   limit 1
   for update;
 
   if found then
-    update public.purchases p
-      set checkout_token_hash = p_checkout_token_hash,
-          buyer_guardian_attested_at = p_guardian_attested_at,
-          updated_at = pg_catalog.now()
-    where p.id = v_purchase_id;
+    if v_existing_user_id is null then
+      update public.purchases p
+        set checkout_token_hash = p_checkout_token_hash,
+            buyer_guardian_attested_at = p_guardian_attested_at,
+            updated_at = pg_catalog.now()
+      where p.id = v_purchase_id;
+    end if;
 
     return query
-      select p.id, p.status, p.total_amount, p.currency
+      select p.id, p.status, p.total_amount, p.currency, (p.user_id is not null)
       from public.purchases p
       where p.id = v_purchase_id;
     return;
@@ -72,7 +77,7 @@ begin
   if exists (
     select 1
     from public.purchases p
-    where p.provider = 'cakto'
+    where p.provider in ('mercado_pago', 'cakto')
       and p.status in ('created', 'pending')
       and pg_catalog.lower(p.buyer_email) = v_email
   ) then
@@ -128,7 +133,7 @@ begin
   values (v_purchase_id, null, 'cakto', null, 23, 'BRL', 'pending');
 
   return query
-    select p.id, p.status, p.total_amount, p.currency
+    select p.id, p.status, p.total_amount, p.currency, false
     from public.purchases p
     where p.id = v_purchase_id;
 end;
@@ -188,6 +193,7 @@ begin
 
   if p_currency is distinct from 'BRL'
      or p_amount is distinct from 23
+     or p_payment_method is null
      or p_payment_method not in ('pix', 'credit_card', 'threeDs') then
     raise exception 'Moeda, valor ou método de pagamento não correspondem à oferta.' using errcode = '23514';
   end if;
