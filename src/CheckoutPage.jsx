@@ -299,6 +299,15 @@ export default function CheckoutPage() {
           Use o mesmo e-mail do pagamento ao criar a conta. O acesso é liberado somente depois da confirmação do Pix ou cartão.
         </p>
         <div className="checkout-footer">
+          <p className="checkout-muted">
+            Seus registros ficam no seu aparelho. Não há sincronização entre aparelhos nem backup automático na nuvem.
+          </p>
+          <nav className="checkout-legal-links" aria-label="Informações legais">
+            <a href="/termos.html">Termos de uso</a>
+            <a href="/privacidade.html">Privacidade</a>
+            <a href="/reembolso.html">Reembolso</a>
+            <a href="/suporte.html">Suporte</a>
+          </nav>
           <a href="/landing.html">Voltar à apresentação do produto</a>
           <p className="checkout-muted">
             Atendimento: <a href="mailto:simplicioj960@gmail.com">simplicioj960@gmail.com</a>
