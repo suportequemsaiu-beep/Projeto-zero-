@@ -141,6 +141,8 @@ Deno.serve(async (request: Request) => {
       const callback = String(item.callback ?? "");
       const email = String(item.customer?.email ?? "").trim().toLowerCase();
       const baseAmount = Number(item.baseAmount);
+      const chargedAmount = item.amount == null ? null : Number(item.amount);
+      const discount = Number(item.discount ?? 0);
       const currency = String(item.currency ?? "");
       const paymentMethod = String(item.paymentMethod ?? "");
       const orderStatus = String(item.status ?? "");
@@ -162,6 +164,21 @@ Deno.serve(async (request: Request) => {
       // baseAmount is the configured offer price before discounts and payment
       // fees. The checkout product is fixed at R$ 23,00.
       if (baseAmount !== 23 || currency !== "BRL") {
+        ignored += 1;
+        continue;
+      }
+
+      // A aprovação precisa corresponder ao preço integral da oferta.
+      // Não liberamos acesso quando houve desconto ou valor final abaixo de R$ 23.
+      if (
+        event === "purchase_approved" &&
+        (
+          !Number.isFinite(chargedAmount) ||
+          chargedAmount < 23 ||
+          !Number.isFinite(discount) ||
+          discount !== 0
+        )
+      ) {
         ignored += 1;
         continue;
       }
