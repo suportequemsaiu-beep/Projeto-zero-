@@ -155,7 +155,7 @@ Deno.serve(async (request: Request) => {
         callback.length > 100 ||
         !email ||
         !Number.isFinite(baseAmount) ||
-        !["pix", "credit_card", "debit_card", "threeDs"].includes(paymentMethod)
+        !["pix", "credit_card", "debit_card", "threeDs", "picpay"].includes(paymentMethod)
       ) {
         ignored += 1;
         continue;
