@@ -7,10 +7,7 @@ const app = read('../src/App.jsx');
 const checkout = read('../src/CheckoutPage.jsx');
 const authScreen = read('../src/AuthScreen.jsx');
 const landing = read('../public/landing.html');
-const terms = read('../public/termos.html');
-const privacy = read('../public/privacidade.html');
-const refunds = read('../public/reembolso.html');
-const support = read('../public/suporte.html');
+const legalDocs = read('../docs/legal/README.md');
 const vercel = JSON.parse(read('../vercel.json'));
 const guestPayment = read('../supabase/functions/create-guest-pix-payment/index.ts');
 const paymentWebhook = read('../supabase/functions/mercadopago-webhook/index.ts');
@@ -148,11 +145,12 @@ test('checkout and account creation require an adult guardian declaration', () =
   assert.match(guestPayment, /buyer_privacy_version: PRIVACY_VERSION/);
 });
 
-test('legal and customer-support pages are linked from the landing page and checkout', () => {
-  for (const page of ['termos.html', 'privacidade.html', 'reembolso.html', 'suporte.html']) {
-    assert.ok(landing.includes('/' + page));
-    assert.ok(checkout.includes('/' + page));
-  }
+test('legal documents remain marked as pre-launch drafts until adult review is complete', () => {
+  assert.match(legalDocs, /rascunhos de pré-lançamento/i);
+  assert.match(legalDocs, /não publicar como versão final/i);
+  assert.match(legalDocs, /O titular também deverá definir/i);
+  assert.match(checkout, /documentos legais precisam estar publicados antes da ativação das compras/i);
+  assert.doesNotMatch(checkout, /href="\/(?:termos|privacidade|reembolso|suporte)\.html"/);
 });
 
 
@@ -205,9 +203,9 @@ test('paid Cakto status tells the checkout whether the purchase is already linke
 
 test('the public customer-support email appears on buyer-facing pages', () => {
   const email = 'simplicioj960@gmail.com';
-  for (const page of [landing, terms, privacy, refunds, support, checkout]) {
+  for (const page of [landing, checkout]) {
     assert.ok(page.includes(email), 'missing public support email');
     assert.ok(page.includes('mailto:' + email), 'missing clickable mailto link');
   }
-  assert.doesNotMatch(support, /\\[PREENCHER DIAS E HORÁRIOS\\]|\\[DEFINIR PRAZO REALISTA\\]/);
+  assert.match(legalDocs, /horário e prazo realista de atendimento/i);
 });
