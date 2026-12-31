@@ -16,6 +16,9 @@ const guestPayment = read('../supabase/functions/create-guest-pix-payment/index.
 const paymentWebhook = read('../supabase/functions/mercadopago-webhook/index.ts');
 const legacyPayment = read('../supabase/functions/create-pix-payment/index.ts');
 const guestStatus = read('../supabase/functions/get-guest-purchase-status/index.ts');
+const caktoCheckout = read('../supabase/functions/create-cakto-guest-checkout/index.ts');
+const caktoWebhook = read('../supabase/functions/cakto-webhook/index.ts');
+const caktoMigration = read('../supabase/migrations/20261231150000_cakto_hosted_checkout.sql');
 const ordersMigration = read('../supabase/migrations/20261218202025_mercadopago_orders_api.sql');
 const ordersResponseContractMigration = read('../supabase/migrations/20261218202922_mercadopago_orders_response_contract.sql');
 const ordersStatusReferenceMigration = read('../supabase/migrations/20261218203030_mercadopago_orders_preserve_status_reference.sql');
@@ -28,16 +31,17 @@ test('the /checkout route renders CheckoutPage without an undefined flag', () =>
   assert.doesNotMatch(app, /<CheckoutPage\s+enabled=/);
 });
 
-test('Pix checkout remains disabled unless explicitly enabled', () => {
+test('Cakto hosted checkout stays disabled until its feature flag is enabled', () => {
   assert.match(
     checkout,
-    /const CHECKOUT_ENABLED = import\.meta\.env\.VITE_CHECKOUT_ENABLED === 'true';/
+    /const CHECKOUT_ENABLED = import\.meta\.env\.VITE_CAKTO_CHECKOUT_ENABLED === 'true';/
   );
   assert.match(checkout, /disabled=\{!CHECKOUT_ENABLED \|\| loading\}/);
-  assert.match(checkout, /Pix em preparação/);
+  assert.match(checkout, /Checkout em preparação/);
   assert.match(checkout, /if \(!CHECKOUT_ENABLED \|\| !supabase \|\| loading\) return;/);
-  assert.match(guestPayment, /mode === "test" \|\| mode === "production"/);
-  assert.match(guestPayment, /CHECKOUT_ENABLED/);
+  assert.match(caktoCheckout, /CAKTO_CHECKOUT_ENABLED/);
+  assert.match(caktoCheckout, /mode !== "production"/);
+  assert.match(caktoCheckout, /checkoutUrl\.hostname !== "pay\.cakto\.com\.br"/);
   assert.match(guestPayment, /MERCADOPAGO_LIVE_ENABLED/);
   assert.match(guestPayment, /TERMS_VERSION\.startsWith\("draft-"/);
 });
@@ -161,6 +165,43 @@ test('buyer-facing offer discloses local-only storage and uses a generic racing 
   assert.doesNotMatch(app, /name: 'Fórmula 1'/);
 });
 
+
+
+test('Cakto checkout creates an opaque callback and requires the adult declaration', () => {
+  assert.match(caktoCheckout, /crypto\.getRandomValues/);
+  assert.match(caktoCheckout, /checkout_token_hash/);
+  assert.match(caktoCheckout, /body\.guardian_consent !== true/);
+  assert.match(caktoCheckout, /target\.searchParams\.set\("callback", checkoutToken\)/);
+  assert.match(caktoCheckout, /CAKTO_MODE/);
+});
+
+test('Cakto webhook verifies the signed raw request and known product callback', () => {
+  assert.match(caktoWebhook, /request\.text\(\)/);
+  assert.match(caktoWebhook, /x-cakto-timestamp/);
+  assert.match(caktoWebhook, /x-cakto-signature/);
+  assert.match(caktoWebhook, /crypto\.subtle\.sign/);
+  assert.match(caktoWebhook, /payload\.secret/);
+  assert.match(caktoWebhook, /item\.product\?\.id/);
+  assert.match(caktoWebhook, /item\.callback/);
+  assert.match(caktoWebhook, /chargedAmount/);
+  assert.match(caktoWebhook, /discount !== 0/);
+});
+
+test('Cakto SQL functions are restricted and claim already-paid purchases by verified account email', () => {
+  assert.match(caktoMigration, /revoke all on function public\.create_cakto_guest_purchase[\s\S]*from public, anon, authenticated/);
+  assert.match(caktoMigration, /grant execute on function public\.create_cakto_guest_purchase[\s\S]*to service_role/);
+  assert.match(caktoMigration, /revoke all on function public\.process_cakto_order_event[\s\S]*from public, anon, authenticated/);
+  assert.match(caktoMigration, /grant execute on function public\.process_cakto_order_event[\s\S]*to service_role/);
+  assert.match(caktoMigration, /v_email_confirmed_at is null/);
+  assert.match(caktoMigration, /p\.provider in \('mercado_pago', 'cakto'\)/);
+});
+
+test('paid Cakto status tells the checkout whether the purchase is already linked to an account', () => {
+  assert.match(guestStatus, /user_id\)/);
+  assert.match(guestStatus, /account_linked: data\.user_id !== null/);
+  assert.match(checkout, /accountLinked \? 'Pagamento confirmado e compra vinculada à conta/);
+  assert.match(checkout, /href="\/?mode=login"/);
+});
 
 test('the public customer-support email appears on buyer-facing pages', () => {
   const email = 'simplicioj960@gmail.com';
