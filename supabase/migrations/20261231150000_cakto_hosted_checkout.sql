@@ -54,6 +54,13 @@ begin
   where p.provider in ('mercado_pago', 'cakto')
     and p.status = 'paid'
     and pg_catalog.lower(p.buyer_email) = v_email
+    and exists (
+      select 1
+      from public.purchase_items pi
+      join public.products pr on pr.id = pi.product_id
+      where pi.purchase_id = p.id
+        and pr.sku = 'SUA-PRANCHETA-DIGITAL-001'
+    )
   order by p.created_at desc
   limit 1
   for update;
@@ -80,6 +87,13 @@ begin
     where p.provider in ('mercado_pago', 'cakto')
       and p.status in ('created', 'pending')
       and pg_catalog.lower(p.buyer_email) = v_email
+      and exists (
+        select 1
+        from public.purchase_items pi
+        join public.products pr on pr.id = pi.product_id
+        where pi.purchase_id = p.id
+          and pr.sku = 'SUA-PRANCHETA-DIGITAL-001'
+      )
   ) then
     raise exception 'Já existe um pagamento em andamento para este e-mail. Retome a tentativa anterior.' using errcode = '23505';
   end if;
@@ -194,7 +208,7 @@ begin
   if p_currency is distinct from 'BRL'
      or p_amount is distinct from 23
      or p_payment_method is null
-     or p_payment_method not in ('pix', 'credit_card', 'threeDs') then
+     or p_payment_method not in ('pix', 'credit_card', 'debit_card', 'threeDs') then
     raise exception 'Moeda, valor ou método de pagamento não correspondem à oferta.' using errcode = '23514';
   end if;
 
