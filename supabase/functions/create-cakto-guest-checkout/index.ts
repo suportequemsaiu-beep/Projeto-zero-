@@ -163,7 +163,10 @@ Deno.serve(async (req: Request) => {
       status: purchase.status,
       amount: Number(purchase.amount),
       currency: purchase.currency,
-      next_step: purchase.status === "paid" ? "create_account_with_same_email" : "complete_cakto_checkout",
+      account_linked: purchase.account_linked === true,
+      next_step: purchase.status === "paid"
+        ? (purchase.account_linked === true ? "sign_in_with_same_email" : "create_account_with_same_email")
+        : "complete_cakto_checkout",
     };
 
     if (purchase.status !== "paid") {
