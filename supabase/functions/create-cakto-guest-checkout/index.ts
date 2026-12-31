@@ -5,8 +5,10 @@ const DEFAULT_ORIGINS = [
   "https://projeto-zero-beta-pessoal.vercel.app",
 ];
 
-const VERCEL_PREVIEW_ORIGIN =
+const VERCEL_BRANCH_PREVIEW_ORIGIN =
   /^https:\/\/sua-prancheta-digital-git-[a-z0-9-]+-simplicioj960-3121\.vercel\.app$/i;
+const VERCEL_DEPLOYMENT_PREVIEW_ORIGIN =
+  /^https:\/\/sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 
 function response(body: Record<string, unknown>, status: number, origin: string) {
   return new Response(JSON.stringify(body), {
@@ -31,7 +33,10 @@ function allowedOrigins() {
 function allowedOrigin(origin: string) {
   if (allowedOrigins().includes(origin)) return true;
   // Preview deployments are allowed only for non-production diagnostics.
-  return Deno.env.get("CAKTO_MODE") === "test" && VERCEL_PREVIEW_ORIGIN.test(origin);
+  return Deno.env.get("CAKTO_MODE") === "test" && (
+    VERCEL_BRANCH_PREVIEW_ORIGIN.test(origin) ||
+    VERCEL_DEPLOYMENT_PREVIEW_ORIGIN.test(origin)
+  );
 }
 
 function getSecretKey() {
