@@ -60,10 +60,18 @@ export default function CheckoutPage() {
         if (invokeError || data?.error || !active) return;
 
         if (data.status === 'paid') {
+          const accountLinked = data.account_linked === true;
+          setPayment((current) => ({ ...current, account_linked: accountLinked }));
           setPaymentStatus('paid');
-          setMessage('Pagamento confirmado. Agora crie sua conta usando o mesmo e-mail informado na compra.');
+          setMessage(accountLinked
+            ? 'Pagamento confirmado e compra vinculada à conta. Entre usando o mesmo e-mail informado na compra.'
+            : 'Pagamento confirmado. Agora crie sua conta usando o mesmo e-mail informado na compra.');
           try {
-            sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...payment, status: 'paid' }));
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+              ...payment,
+              status: 'paid',
+              account_linked: accountLinked
+            }));
           } catch {}
         } else if (['cancelled', 'refunded', 'chargeback', 'disputed'].includes(data.status)) {
           setPaymentStatus('closed');
