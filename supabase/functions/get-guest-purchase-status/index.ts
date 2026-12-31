@@ -88,7 +88,7 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { data, error } = await admin.from("purchases")
-      .select("id,status,total_amount,currency,updated_at")
+      .select("id,status,total_amount,currency,updated_at,user_id")
       .eq("id", purchaseId)
       .eq("checkout_token_hash", await hash(checkoutToken))
       .maybeSingle();
@@ -102,7 +102,10 @@ Deno.serve(async (req: Request) => {
       amount: Number(data.total_amount),
       currency: data.currency,
       updated_at: data.updated_at,
-      next_step: data.status === "paid" ? "create_account_with_same_email" : null,
+      account_linked: data.user_id !== null,
+      next_step: data.status === "paid"
+        ? (data.user_id !== null ? "sign_in_with_same_email" : "create_account_with_same_email")
+        : null,
     }, 200, origin);
   } catch (error) {
     console.error(
