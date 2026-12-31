@@ -282,10 +282,8 @@ export default function CheckoutPage() {
         )}
 
         {error ? <p className="checkout-error" role="alert">{error}</p> : null}
-        {paymentStatus === 'closed' ? (
-          <button className="auth-secondary-button" type="button" onClick={startNewCheckout}>
-            Iniciar uma nova compra
-          </button>
+        {paymentStatus === 'closed' && message ? (
+          <p className="checkout-status" role="status">{message}</p>
         ) : null}
 
         <p className="checkout-muted">
