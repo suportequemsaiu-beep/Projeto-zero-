@@ -97,7 +97,7 @@ test('Cakto migration accepts the payment methods and payment-created events it 
 
 test('a paid purchase routes the customer to create an account or sign in with the same email', () => {
   assert.match(checkout, /accountLinked[\s\S]*?Pagamento confirmado e compra vinculada à conta/);
-  assert.match(checkout, /href="\/?mode=login"/);
+  assert.ok(checkout.includes('href="/?mode=login"'));
   assert.match(checkout, /\/\?mode=signup/);
 });
 
