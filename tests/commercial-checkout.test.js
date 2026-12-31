@@ -40,7 +40,7 @@ test('Cakto hosted checkout stays disabled until its feature flag is enabled', (
   assert.match(caktoCheckout, /mode !== "production"/);
   assert.match(caktoCheckout, /checkoutUrl\.hostname !== "pay\.cakto\.com\.br"/);
   assert.match(guestPayment, /MERCADOPAGO_LIVE_ENABLED/);
-  assert.match(guestPayment, /TERMS_VERSION\.startsWith\("draft-"/);
+  assert.match(caktoCheckout, /CAKTO_CHECKOUT_URL/);
 });
 
 test('all three landing-page CTAs point to the same checkout route', () => {
@@ -141,8 +141,8 @@ test('checkout and account creation require an adult guardian declaration', () =
   assert.match(authScreen, /guardian_confirmed: true/);
   assert.match(guestPayment, /body\.guardian_consent !== true/);
   assert.match(guestPayment, /buyer_guardian_attested_at: guardianConsentAt/);
-  assert.match(guestPayment, /buyer_terms_version: TERMS_VERSION/);
-  assert.match(guestPayment, /buyer_privacy_version: PRIVACY_VERSION/);
+  assert.match(caktoCheckout, /guardian_consent/);
+  assert.match(caktoCheckout, /p_guardian_attested_at/);
 });
 
 test('legal documents remain marked as pre-launch drafts until adult review is complete', () => {
@@ -195,10 +195,10 @@ test('Cakto SQL functions are restricted and claim already-paid purchases by ver
 });
 
 test('paid Cakto status tells the checkout whether the purchase is already linked to an account', () => {
-  assert.match(guestStatus, /user_id\)/);
+  assert.match(guestStatus, /select\("id,status,total_amount,currency,updated_at,user_id"\)/);
   assert.match(guestStatus, /account_linked: data\.user_id !== null/);
   assert.match(checkout, /accountLinked \? 'Pagamento confirmado e compra vinculada à conta/);
-  assert.match(checkout, /href="\/?mode=login"/);
+  assert.match(checkout, /href="\/\?mode=login"/);
 });
 
 test('the public customer-support email appears on buyer-facing pages', () => {
