@@ -302,12 +302,9 @@ export default function CheckoutPage() {
           <p className="checkout-muted">
             Seus registros ficam no seu aparelho. Não há sincronização entre aparelhos nem backup automático na nuvem.
           </p>
-          <nav className="checkout-legal-links" aria-label="Informações legais">
-            <a href="/termos.html">Termos de uso</a>
-            <a href="/privacidade.html">Privacidade</a>
-            <a href="/reembolso.html">Reembolso</a>
-            <a href="/suporte.html">Suporte</a>
-          </nav>
+          <p className="checkout-muted">
+            As condições finais da oferta e os documentos legais precisam estar publicados antes da ativação das compras.
+          </p>
           <a href="/landing.html">Voltar à apresentação do produto</a>
           <p className="checkout-muted">
             Atendimento: <a href="mailto:simplicioj960@gmail.com">simplicioj960@gmail.com</a>
