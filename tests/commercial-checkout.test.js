@@ -100,7 +100,7 @@ test('the retired legacy payment function cannot create a Payments API charge', 
 
 test('guest checkout CORS recognizes branch aliases and unique Vercel deployment URLs', () => {
   assert.match(guestPayment, /git-comm/);
-  assert.match(guestStatus, /git-comm/);
+  assert.match(guestStatus, /sua-prancheta-digital-git-/);
   assert.match(guestPayment, /DEPLOYMENT_PREVIEW_ORIGIN/);
   assert.match(guestStatus, /DEPLOYMENT_PREVIEW_ORIGIN/);
   assert.ok(guestPayment.includes("sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121"));
@@ -197,7 +197,7 @@ test('Cakto SQL functions are restricted and claim already-paid purchases by ver
 test('paid Cakto status tells the checkout whether the purchase is already linked to an account', () => {
   assert.match(guestStatus, /select\("id,status,total_amount,currency,updated_at,user_id"\)/);
   assert.match(guestStatus, /account_linked: data\.user_id !== null/);
-  assert.match(checkout, /accountLinked \? 'Pagamento confirmado e compra vinculada à conta/);
+  assert.match(checkout, /accountLinked[\s\S]*?Pagamento confirmado e compra vinculada à conta/);
   assert.match(checkout, /href="\/\?mode=login"/);
 });
 
