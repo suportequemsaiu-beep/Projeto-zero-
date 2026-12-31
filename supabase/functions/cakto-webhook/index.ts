@@ -173,6 +173,7 @@ Deno.serve(async (request: Request) => {
       if (
         event === "purchase_approved" &&
         (
+          chargedAmount === null ||
           !Number.isFinite(chargedAmount) ||
           chargedAmount < 23 ||
           !Number.isFinite(discount) ||
