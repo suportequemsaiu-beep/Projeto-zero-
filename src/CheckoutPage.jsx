@@ -296,7 +296,7 @@ export default function CheckoutPage() {
         ) : null}
 
         <p className="checkout-muted">
-          Use o mesmo e-mail do pagamento ao criar a conta. O acesso é liberado somente depois da confirmação do Pix ou cartão.
+          Use o mesmo e-mail do pagamento ao criar a conta. O acesso é liberado somente depois da confirmação do pagamento pela Cakto.
         </p>
         <div className="checkout-footer">
           <p className="checkout-muted">
