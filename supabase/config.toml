@@ -11,3 +11,10 @@ verify_jwt = false
 
 [functions.get-guest-purchase-status]
 verify_jwt = false
+
+[functions.create-cakto-guest-checkout]
+verify_jwt = false
+
+[functions.cakto-webhook]
+verify_jwt = false
+
