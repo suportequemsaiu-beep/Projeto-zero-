@@ -1,4 +1,5 @@
-project_id = "wgqndgogxmkfnfifmxdh"
+# Project ref pinned to the production project; use explicit --project-ref for remote CLI operations.
+project_id = "pdlvtnumhdsxymuyycli"
 
 [functions.get-guest-purchase-status]
 verify_jwt = false
