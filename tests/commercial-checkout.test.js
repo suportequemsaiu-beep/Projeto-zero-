@@ -15,7 +15,7 @@ const guestStatus = read('../supabase/functions/get-guest-purchase-status/index.
 const caktoCheckout = read('../supabase/functions/create-cakto-guest-checkout/index.ts');
 const caktoWebhook = read('../supabase/functions/cakto-webhook/index.ts');
 const caktoMigration = read('../supabase/migrations/20261231150000_cakto_hosted_checkout.sql');
-const caktoMethodsMigration = read('../supabase/migrations/20261231190000_cakto_payment_methods.sql');
+const caktoMethodsMigration = read('../supabase/migrations/20261231200000_cakto_accept_all_payment_methods.sql');
 const supabaseConfig = read('../supabase/config.toml');
 const workflow = read('../.github/workflows/commercial-build.yml');
 
