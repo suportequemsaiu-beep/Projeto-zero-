@@ -1,4 +1,6 @@
 -- Expand the Cakto webhook contract to all payment methods exposed by Cakto.
+-- The method name is intentionally open-ended (pix, pix_auto, cards, PicPay,
+-- smart_installment, Apple Pay, Google Pay and future Cakto methods).
 -- This keeps Mercado Pago purchase rows intact; only future checkout operations use Cakto.
 create or replace function public.process_cakto_order_event(
   p_event_id text,
