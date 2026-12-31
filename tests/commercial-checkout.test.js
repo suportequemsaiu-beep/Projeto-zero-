@@ -183,6 +183,8 @@ test('Cakto webhook verifies the signed raw request and known product callback',
   assert.match(caktoWebhook, /item\.callback/);
   assert.match(caktoWebhook, /chargedAmount/);
   assert.match(caktoWebhook, /discount !== 0/);
+  assert.match(caktoWebhook, /debit_card/);
+  assert.match(caktoMigration, /and pr\.sku = 'SUA-PRANCHETA-DIGITAL-001'/);
 });
 
 test('Cakto SQL functions are restricted and claim already-paid purchases by verified account email', () => {
