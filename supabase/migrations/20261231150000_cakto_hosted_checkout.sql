@@ -32,7 +32,10 @@ begin
      or pg_catalog.length(v_email) > 320
      or v_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
      or p_checkout_token_hash is null
-     or p_checkout_token_hash !~ '^[a-f0-9]{64}
+     or p_checkout_token_hash !~ '^[a-f0-9]{64}$'
+     or p_email_hash is null
+     or p_email_hash !~ '^[a-f0-9]{64}$'
+     or p_guardian_attested_at is null then
     raise exception 'Dados do checkout inválidos.' using errcode = '22023';
   end if;
 
@@ -40,8 +43,7 @@ begin
     raise exception 'Limite de tentativas atingido. Tente novamente mais tarde.' using errcode = 'P0001';
   end if;
 
-  -- If this email already paid but has not yet claimed the purchase, let it
-  -- recover the account-claim flow without creating a duplicate charge.
+  -- Recover a previously paid guest purchase without creating another charge.
   select p.id
     into v_purchase_id
   from public.purchases p
@@ -92,53 +94,23 @@ begin
   end if;
 
   insert into public.purchases (
-    user_id,
-    buyer_email,
-    provider,
-    provider_order_id,
-    idempotency_key,
-    status,
-    currency,
-    subtotal_amount,
-    discount_amount,
-    total_amount,
-    checkout_token_hash,
-    buyer_guardian_attested_at,
-    updated_at
+    user_id, buyer_email, provider, provider_order_id, idempotency_key,
+    status, currency, subtotal_amount, discount_amount, total_amount,
+    checkout_token_hash, buyer_guardian_attested_at, updated_at
   )
   values (
-    null,
-    v_email,
-    'cakto',
-    null,
-    gen_random_uuid()::text,
-    'created',
-    'BRL',
-    23,
-    0,
-    23,
-    p_checkout_token_hash,
-    p_guardian_attested_at,
-    pg_catalog.now()
+    null, v_email, 'cakto', null, gen_random_uuid()::text,
+    'created', 'BRL', 23, 0, 23,
+    p_checkout_token_hash, p_guardian_attested_at, pg_catalog.now()
   )
   returning id into v_purchase_id;
 
   insert into public.purchase_items (
-    purchase_id,
-    product_id,
-    quantity,
-    unit_amount,
-    line_total,
-    currency,
-    product_snapshot
+    purchase_id, product_id, quantity, unit_amount, line_total,
+    currency, product_snapshot
   )
   values (
-    v_purchase_id,
-    v_product.id,
-    1,
-    23,
-    23,
-    'BRL',
+    v_purchase_id, v_product.id, 1, 23, 23, 'BRL',
     pg_catalog.jsonb_build_object(
       'sku', v_product.sku,
       'slug', v_product.slug,
@@ -150,23 +122,10 @@ begin
   );
 
   insert into public.payment_attempts (
-    purchase_id,
-    user_id,
-    provider,
-    provider_payment_id,
-    amount,
-    currency,
-    status
+    purchase_id, user_id, provider, provider_payment_id,
+    amount, currency, status
   )
-  values (
-    v_purchase_id,
-    null,
-    'cakto',
-    null,
-    23,
-    'BRL',
-    'pending'
-  );
+  values (v_purchase_id, null, 'cakto', null, 23, 'BRL', 'pending');
 
   return query
     select p.id, p.status, p.total_amount, p.currency
@@ -768,7 +727,7 @@ begin
 
   if p_currency is distinct from 'BRL'
      or p_amount is distinct from 23
-     or p_payment_method not in ('pix', 'credit_card') then
+     or p_payment_method not in ('pix', 'credit_card', 'threeDs') then
     raise exception 'Moeda, valor ou método de pagamento não correspondem à oferta.' using errcode = '23514';
   end if;
 
