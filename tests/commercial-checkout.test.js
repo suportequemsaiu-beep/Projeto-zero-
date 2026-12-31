@@ -186,6 +186,7 @@ test('Cakto webhook verifies the signed raw request and known product callback',
   assert.match(caktoWebhook, /chargedAmount/);
   assert.match(caktoWebhook, /discount !== 0/);
   assert.match(caktoWebhook, /debit_card/);
+  assert.match(caktoWebhook, /picpay/);
   assert.match(caktoMigration, /and pr\.sku = 'SUA-PRANCHETA-DIGITAL-001'/);
 });
 
