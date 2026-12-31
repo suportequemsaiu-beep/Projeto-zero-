@@ -1,14 +1,5 @@
 project_id = "wgqndgogxmkfnfifmxdh"
 
-[functions.create-pix-payment]
-verify_jwt = true
-
-[functions.mercadopago-webhook]
-verify_jwt = false
-
-[functions.create-guest-pix-payment]
-verify_jwt = false
-
 [functions.get-guest-purchase-status]
 verify_jwt = false
 
@@ -17,4 +8,3 @@ verify_jwt = false
 
 [functions.cakto-webhook]
 verify_jwt = false
-
