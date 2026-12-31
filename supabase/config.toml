@@ -1,5 +1,6 @@
-# Project ref pinned to the production project; use explicit --project-ref for remote CLI operations.
-project_id = "pdlvtnumhdsxymuyycli"
+# Local Supabase CLI identifier only; it does not select a remote project.
+# Remote production commands must explicitly use --project-ref pdlvtnumhdsxymuyycli.
+project_id = "sua-prancheta-digital"
 
 [functions.get-guest-purchase-status]
 verify_jwt = false
