@@ -141,7 +141,7 @@ export default function CheckoutPage() {
         }
 
         setPaymentStatus('pending');
-        setMessage('Finalize o pagamento na aba do checkout. Esta página verificará a confirmação automaticamente.');
+        setMessage('Finalize o pagamento na aba do checkout. Use lá o mesmo e-mail digitado aqui; esta página verificará a confirmação automaticamente.');
 
         if (checkoutWindow) {
           checkoutWindow.opener = null;
@@ -272,6 +272,7 @@ export default function CheckoutPage() {
                   ? 'Continuar para o pagamento'
                   : 'Checkout em preparação'}
             </button>
+            <p className="checkout-muted">No checkout da Cakto, informe o mesmo e-mail digitado acima.</p>
 
             {!CHECKOUT_ENABLED ? (
               <div className="checkout-not-ready">
