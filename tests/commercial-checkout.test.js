@@ -14,8 +14,8 @@ const vercel = JSON.parse(read('../vercel.json'));
 const guestStatus = read('../supabase/functions/get-guest-purchase-status/index.ts');
 const caktoCheckout = read('../supabase/functions/create-cakto-guest-checkout/index.ts');
 const caktoWebhook = read('../supabase/functions/cakto-webhook/index.ts');
-const caktoMigration = read('../supabase/migrations/20261231150000_cakto_hosted_checkout.sql');
-const caktoMethodsMigration = read('../supabase/migrations/20261231200000_cakto_accept_all_payment_methods.sql');
+const caktoMigration = read('../supabase/migrations/20261231174401_cakto_hosted_checkout.sql');
+const caktoMethodsMigration = read('../supabase/migrations/20261231175432_cakto_accept_all_payment_methods.sql');
 const supabaseConfig = read('../supabase/config.toml');
 const workflow = read('../.github/workflows/commercial-build.yml');
 
