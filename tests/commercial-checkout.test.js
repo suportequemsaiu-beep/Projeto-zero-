@@ -41,6 +41,8 @@ test('Cakto hosted checkout stays disabled until its feature flag is enabled', (
   assert.match(caktoCheckout, /checkoutUrl\.hostname !== "pay\.cakto\.com\.br"/);
   assert.match(guestPayment, /MERCADOPAGO_LIVE_ENABLED/);
   assert.match(caktoCheckout, /CAKTO_CHECKOUT_URL/);
+  assert.match(caktoCheckout, /VERCEL_BRANCH_PREVIEW_ORIGIN/);
+  assert.match(caktoCheckout, /VERCEL_DEPLOYMENT_PREVIEW_ORIGIN/);
 });
 
 test('all three landing-page CTAs point to the same checkout route', () => {
