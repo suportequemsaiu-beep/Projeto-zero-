@@ -3,8 +3,8 @@ import { supabase } from './supabaseClient.js';
 import './auth.css';
 import './checkout.css';
 
-const CHECKOUT_ENABLED = import.meta.env.VITE_CHECKOUT_ENABLED === 'true';
-const SESSION_KEY = 'sua-prancheta:guest-checkout:v1';
+const CHECKOUT_ENABLED = import.meta.env.VITE_CAKTO_CHECKOUT_ENABLED === 'true';
+const SESSION_KEY = 'sua-prancheta:cakto-checkout:v1';
 const EMAIL_KEY = 'sua-prancheta-checkout-email';
 
 export default function CheckoutPage() {
@@ -15,18 +15,20 @@ export default function CheckoutPage() {
   const [paymentStatus, setPaymentStatus] = useState('idle');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [copyMessage, setCopyMessage] = useState('');
 
   useEffect(() => {
     try {
+      const savedEmail = sessionStorage.getItem(EMAIL_KEY);
+      if (savedEmail) setEmail(savedEmail);
+
       const saved = sessionStorage.getItem(SESSION_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.purchase_id && parsed?.checkout_token) {
-          setPayment(parsed);
-          if (parsed.buyer_email) setEmail(parsed.buyer_email);
-          setPaymentStatus(parsed.status === 'paid' ? 'paid' : 'pending');
-        }
+      if (!saved) return;
+
+      const parsed = JSON.parse(saved);
+      if (parsed?.purchase_id && parsed?.checkout_token) {
+        setPayment(parsed);
+        if (parsed.buyer_email) setEmail(parsed.buyer_email);
+        setPaymentStatus(parsed.status === 'paid' ? 'paid' : 'pending');
       }
     } catch {
       sessionStorage.removeItem(SESSION_KEY);
@@ -34,80 +36,123 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    if (!payment?.purchase_id || !payment?.checkout_token || paymentStatus !== 'pending' || !supabase) return undefined;
+    if (
+      !payment?.purchase_id ||
+      !payment?.checkout_token ||
+      paymentStatus !== 'pending' ||
+      !supabase
+    ) return undefined;
+
     let active = true;
-    const check = async () => {
+
+    async function checkPayment() {
       try {
-        const { data, error: invokeError } = await supabase.functions.invoke('get-guest-purchase-status', {
-          body: { purchase_id: payment.purchase_id, checkout_token: payment.checkout_token }
-        });
-        if (invokeError || data?.error) return;
-        if (!active) return;
+        const { data, error: invokeError } = await supabase.functions.invoke(
+          'get-guest-purchase-status',
+          {
+            body: {
+              purchase_id: payment.purchase_id,
+              checkout_token: payment.checkout_token
+            }
+          }
+        );
+
+        if (invokeError || data?.error || !active) return;
+
         if (data.status === 'paid') {
           setPaymentStatus('paid');
           setMessage('Pagamento confirmado. Agora crie sua conta usando o mesmo e-mail informado na compra.');
-          try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...payment, status: 'paid' })); } catch {}
-        } else if (['cancelled','refunded','chargeback','disputed'].includes(data.status)) {
+          try {
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...payment, status: 'paid' }));
+          } catch {}
+        } else if (['cancelled', 'refunded', 'chargeback', 'disputed'].includes(data.status)) {
           setPaymentStatus('closed');
-          setMessage('Esta tentativa de pagamento foi encerrada. Você pode iniciar uma nova solicitação.');
+          setMessage('Esta tentativa de pagamento foi encerrada. Você pode iniciar uma nova compra.');
+          sessionStorage.removeItem(SESSION_KEY);
         }
       } catch {
-        // Polling is best-effort; the QR code remains available while the provider is pending.
+        // Polling is best-effort; the checkout link remains available.
       }
+    }
+
+    checkPayment();
+    const timer = window.setInterval(checkPayment, 7000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
     };
-    check();
-    const timer = window.setInterval(check, 7000);
-    return () => { active = false; window.clearInterval(timer); };
   }, [payment?.purchase_id, payment?.checkout_token, paymentStatus]);
 
-  async function requestPix(event) {
+  async function requestCheckout(event) {
     event.preventDefault();
     if (!CHECKOUT_ENABLED || !supabase || loading) return;
+
     if (!guardianConsent) {
       setError('Confirme que você é o adulto responsável pela compra.');
       return;
     }
+
     const normalized = email.trim().toLowerCase();
     if (!normalized) {
       setError('Informe o e-mail do responsável pela compra.');
       return;
     }
+
+    // Open a tab synchronously from the button press to avoid popup blockers.
+    const checkoutWindow = window.open('about:blank', '_blank');
     setLoading(true);
     setError('');
     setMessage('');
-    setPayment(null);
-    setPaymentStatus('idle');
+
     try {
-      const { data, error: invokeError } = await supabase.functions.invoke('create-guest-pix-payment', {
-        body: { email: normalized, guardian_consent: guardianConsent }
-      });
-      if (invokeError) throw new Error('Não foi possível conectar ao pagamento. Tente novamente.');
-      if (data?.error) throw new Error(data.message || 'Não foi possível iniciar o pagamento.');
-      setPayment({ ...data, buyer_email: normalized });
+      const { data, error: invokeError } = await supabase.functions.invoke(
+        'create-cakto-guest-checkout',
+        {
+          body: {
+            email: normalized,
+            guardian_consent: guardianConsent
+          }
+        }
+      );
+
+      if (invokeError) {
+        throw new Error('Não foi possível conectar ao checkout. Tente novamente.');
+      }
+      if (data?.error) {
+        throw new Error(data.message || 'Não foi possível iniciar o pagamento.');
+      }
+
+      const nextPayment = { ...data, buyer_email: normalized };
+      setPayment(nextPayment);
       setEmail(normalized);
       sessionStorage.setItem(EMAIL_KEY, normalized);
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(nextPayment));
+
       if (data.status === 'paid') {
+        checkoutWindow?.close();
         setPaymentStatus('paid');
         setMessage('Encontramos uma compra aprovada para este e-mail. Crie sua conta com o mesmo endereço.');
       } else {
+        if (!data.checkout_url) {
+          checkoutWindow?.close();
+          throw new Error('O link de pagamento não foi retornado pela plataforma.');
+        }
+
         setPaymentStatus('pending');
-        setMessage('Pix criado. Pague usando o QR Code ou o código Copia e Cola. O acesso só será liberado após a confirmação.');
+        setMessage('Finalize o pagamento na aba do checkout. Esta página verificará a confirmação automaticamente.');
+
+        if (checkoutWindow) {
+          checkoutWindow.opener = null;
+          checkoutWindow.location.href = data.checkout_url;
+        } else {
+          window.location.assign(data.checkout_url);
+        }
       }
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...data, buyer_email: normalized }));
     } catch (err) {
+      checkoutWindow?.close();
       setError(err?.message || 'Não foi possível iniciar o pagamento.');
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function copyCode() {
-    if (!payment?.qr_code) return;
-    try {
-      await navigator.clipboard.writeText(payment.qr_code);
-      setCopyMessage('Código Pix copiado.');
-    } catch {
-      setCopyMessage('Selecione o código e copie manualmente.');
     }
   }
 
@@ -115,17 +160,31 @@ export default function CheckoutPage() {
     window.location.assign('/?mode=signup');
   }
 
+  function startNewCheckout() {
+    sessionStorage.removeItem(SESSION_KEY);
+    setPayment(null);
+    setPaymentStatus('idle');
+    setMessage('');
+    setError('');
+    setGuardianConsent(false);
+  }
+
   return (
     <main className="checkout-shell">
       <section className="checkout-card">
         <a className="checkout-back" href="/landing.html">← Voltar à apresentação</a>
-        <div className="checkout-brand"><span className="checkout-brand-mark">P</span><span>Sua Prancheta Digital</span></div>
+        <div className="checkout-brand">
+          <span className="checkout-brand-mark">P</span>
+          <span>Sua Prancheta Digital</span>
+        </div>
         <h1>Finalize sua compra</h1>
 
         <div className="checkout-product">
           <div>
             <p className="checkout-product-name">Sua Prancheta Digital</p>
-            <p className="checkout-product-description">Acesso ao planner, caderno criativo e coleção com 23 temas.</p>
+            <p className="checkout-product-description">
+              Acesso ao planner, caderno criativo e coleção com 23 temas.
+            </p>
           </div>
           <div>
             <div className="checkout-price">R$ 23,00</div>
@@ -135,54 +194,99 @@ export default function CheckoutPage() {
 
         {paymentStatus === 'paid' ? (
           <div className="checkout-status" role="status">
-            <strong>Pagamento confirmado!</strong><br />
-            {message}
-            <button className="checkout-primary" type="button" style={{marginTop:14}} onClick={createAccount}>Criar minha conta</button>
+            <strong>Pagamento confirmado!</strong>
+            <p>{message}</p>
+            <button
+              className="checkout-primary"
+              type="button"
+              style={{ marginTop: 14 }}
+              onClick={createAccount}
+            >
+              Criar minha conta
+            </button>
             <a className="checkout-login-link" href="/?mode=login">Já tenho uma conta? Entrar</a>
           </div>
+        ) : paymentStatus === 'pending' ? (
+          <div className="checkout-pix">
+            <strong>Pagamento aguardando confirmação</strong>
+            <p className="checkout-muted">{message}</p>
+            {payment?.checkout_url ? (
+              <a
+                className="checkout-primary checkout-open-link"
+                href={payment.checkout_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir checkout novamente
+              </a>
+            ) : null}
+            <p className="checkout-muted">
+              Depois de pagar, mantenha esta página aberta. O acesso é liberado após a confirmação enviada pela plataforma.
+            </p>
+          </div>
         ) : (
-          <>
-            <form className="checkout-form" onSubmit={requestPix}>
-              <label>
-                E-mail do responsável pela compra
-                <input type="email" value={email} onChange={(event) => setEmail(event.target.value)}
-                  autoComplete="email" autoCapitalize="none" inputMode="email" maxLength={320}
-                  placeholder="seuemail@exemplo.com" required disabled={!CHECKOUT_ENABLED || loading} />
-              </label>
-              <label className="checkout-consent">
-                <input type="checkbox" checked={guardianConsent} onChange={(event) => setGuardianConsent(event.target.checked)} disabled={!CHECKOUT_ENABLED || loading} required />
-                <span>Confirmo que sou maior de 18 anos e pai, mãe ou responsável legal pela criança que utilizará a Prancheta.</span>
-              </label>
-              <button className="checkout-primary" type="submit" disabled={!CHECKOUT_ENABLED || loading}>
-                {loading ? 'Preparando Pix…' : CHECKOUT_ENABLED ? 'Continuar para o Pix' : 'Pix em preparação'}
-              </button>
-            </form>
+          <form className="checkout-form" onSubmit={requestCheckout}>
+            <label>
+              E-mail do responsável pela compra
+              <input
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                autoCapitalize="none"
+                inputMode="email"
+                maxLength={320}
+                placeholder="seuemail@exemplo.com"
+                required
+                disabled={!CHECKOUT_ENABLED || loading}
+              />
+            </label>
+
+            <label className="checkout-consent">
+              <input
+                type="checkbox"
+                checked={guardianConsent}
+                onChange={(event) => setGuardianConsent(event.target.checked)}
+                disabled={!CHECKOUT_ENABLED || loading}
+                required
+              />
+              <span>
+                Confirmo que sou maior de 18 anos e pai, mãe ou responsável legal pela criança que utilizará a Prancheta.
+              </span>
+            </label>
+
+            <button className="checkout-primary" type="submit" disabled={!CHECKOUT_ENABLED || loading}>
+              {loading
+                ? 'Preparando pagamento…'
+                : CHECKOUT_ENABLED
+                  ? 'Continuar para o pagamento'
+                  : 'Checkout em preparação'}
+            </button>
 
             {!CHECKOUT_ENABLED ? (
               <div className="checkout-not-ready">
-                O pagamento via Pix está em fase de configuração. Nenhuma cobrança pode ser realizada nesta página ainda.
+                O checkout está em fase de configuração. Nenhuma cobrança pode ser realizada nesta página ainda.
               </div>
             ) : null}
-            {error ? <p className="checkout-error" role="alert">{error}</p> : null}
-            {message && paymentStatus === 'pending' ? <p className="checkout-status" role="status">{message}</p> : null}
-
-            {payment?.qr_code ? (
-              <div className="checkout-pix">
-                <strong>Pix aguardando pagamento</strong>
-                {payment.qr_code_base64 ? <img className="checkout-qr" src={'data:image/png;base64,' + payment.qr_code_base64} alt="QR Code Pix" /> : null}
-                <label className="checkout-copy-label" htmlFor="guest-pix-code">Pix Copia e Cola</label>
-                <textarea id="guest-pix-code" className="checkout-copy-code" readOnly rows={4} value={payment.qr_code} />
-                <button type="button" className="auth-secondary-button" onClick={copyCode}>Copiar código Pix</button>
-                {copyMessage ? <p className="auth-message" role="status">{copyMessage}</p> : null}
-                {payment.expires_at ? <p className="checkout-muted">Válido até {new Date(payment.expires_at).toLocaleString('pt-BR')}.</p> : null}
-                <p className="checkout-muted">Depois da confirmação, volte a esta página para criar sua conta com este mesmo e-mail.</p>
-              </div>
-            ) : null}
-          </>
+          </form>
         )}
 
-        <p className="checkout-muted">Use o mesmo e-mail do pagamento ao criar a conta. O acesso é liberado somente depois da confirmação do Pix.</p>
-        <div className="checkout-footer"><a href="/landing.html">Voltar à apresentação do produto</a><p className="checkout-muted">Atendimento: <a href="mailto:simplicioj960@gmail.com">simplicioj960@gmail.com</a></p></div>
+        {error ? <p className="checkout-error" role="alert">{error}</p> : null}
+        {paymentStatus === 'closed' ? (
+          <button className="auth-secondary-button" type="button" onClick={startNewCheckout}>
+            Iniciar uma nova compra
+          </button>
+        ) : null}
+
+        <p className="checkout-muted">
+          Use o mesmo e-mail do pagamento ao criar a conta. O acesso é liberado somente depois da confirmação do Pix ou cartão.
+        </p>
+        <div className="checkout-footer">
+          <a href="/landing.html">Voltar à apresentação do produto</a>
+          <p className="checkout-muted">
+            Atendimento: <a href="mailto:simplicioj960@gmail.com">simplicioj960@gmail.com</a>
+          </p>
+        </div>
       </section>
     </main>
   );
