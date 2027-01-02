@@ -6,9 +6,11 @@ import './checkout.css';
 const CHECKOUT_ENABLED = import.meta.env.VITE_CAKTO_CHECKOUT_ENABLED === 'true';
 const SESSION_KEY = 'sua-prancheta:cakto-checkout:v1';
 const EMAIL_KEY = 'sua-prancheta-checkout-email';
+const ACCESS_EMAIL_KEY = 'sua-prancheta-access-email';
 
 export default function CheckoutPage() {
   const [email, setEmail] = useState('');
+  const [accessEmail, setAccessEmail] = useState('');
   const [guardianConsent, setGuardianConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [payment, setPayment] = useState(null);
@@ -20,6 +22,8 @@ export default function CheckoutPage() {
     try {
       const savedEmail = sessionStorage.getItem(EMAIL_KEY);
       if (savedEmail) setEmail(savedEmail);
+      const savedAccessEmail = sessionStorage.getItem(ACCESS_EMAIL_KEY);
+      if (savedAccessEmail) setAccessEmail(savedAccessEmail);
 
       const saved = sessionStorage.getItem(SESSION_KEY);
       if (!saved) return;
@@ -28,6 +32,7 @@ export default function CheckoutPage() {
       if (parsed?.purchase_id && parsed?.checkout_token) {
         setPayment(parsed);
         if (parsed.buyer_email) setEmail(parsed.buyer_email);
+        if (parsed.access_email) setAccessEmail(parsed.access_email);
         setPaymentStatus(parsed.status === 'paid' ? 'paid' : 'pending');
       }
     } catch {
@@ -61,16 +66,17 @@ export default function CheckoutPage() {
 
         if (data.status === 'paid') {
           const accountLinked = data.account_linked === true;
-          setPayment((current) => ({ ...current, account_linked: accountLinked }));
+          setPayment((current) => ({ ...current, account_linked: accountLinked, access_email: data.access_email || current?.access_email }));
           setPaymentStatus('paid');
           setMessage(accountLinked
-            ? 'Pagamento confirmado e compra vinculada à conta. Entre usando o mesmo e-mail informado na compra.'
-            : 'Pagamento confirmado. Agora crie sua conta usando o mesmo e-mail informado na compra.');
+            ? 'Pagamento confirmado e compra vinculada à conta. Entre usando o e-mail de acesso escolhido na compra.'
+            : 'Pagamento confirmado. Crie sua conta usando o e-mail de acesso escolhido na compra. Ele pode ser diferente do e-mail do pagamento.');
           try {
             sessionStorage.setItem(SESSION_KEY, JSON.stringify({
               ...payment,
               status: 'paid',
-              account_linked: accountLinked
+              account_linked: accountLinked,
+              access_email: data.access_email || payment.access_email
             }));
           } catch {}
         } else if (['cancelled', 'refunded', 'chargeback', 'disputed'].includes(data.status)) {
@@ -101,8 +107,14 @@ export default function CheckoutPage() {
     }
 
     const normalized = email.trim().toLowerCase();
-    if (!normalized) {
-      setError('Informe o e-mail do responsável pela compra.');
+    const normalizedAccessEmail = (accessEmail.trim() || normalized).toLowerCase();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!normalized || !emailPattern.test(normalized) || normalized.length > 320) {
+      setError('Informe um e-mail válido do responsável pela compra.');
+      return;
+    }
+    if (!emailPattern.test(normalizedAccessEmail) || normalizedAccessEmail.length > 320) {
+      setError('Informe um e-mail válido para a conta que receberá o acesso.');
       return;
     }
 
@@ -118,6 +130,7 @@ export default function CheckoutPage() {
         {
           body: {
             email: normalized,
+            access_email: normalizedAccessEmail,
             guardian_consent: guardianConsent
           }
         }
@@ -130,18 +143,20 @@ export default function CheckoutPage() {
         throw new Error(data.message || 'Não foi possível iniciar o pagamento.');
       }
 
-      const nextPayment = { ...data, buyer_email: normalized };
+      const nextPayment = { ...data, buyer_email: normalized, access_email: data.access_email || normalizedAccessEmail };
       setPayment(nextPayment);
       setEmail(normalized);
+      setAccessEmail(nextPayment.access_email);
       sessionStorage.setItem(EMAIL_KEY, normalized);
+      sessionStorage.setItem(ACCESS_EMAIL_KEY, nextPayment.access_email);
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(nextPayment));
 
       if (data.status === 'paid') {
         checkoutWindow?.close();
         setPaymentStatus('paid');
         setMessage(data.account_linked
-          ? 'Esta compra já está vinculada a uma conta. Entre usando o mesmo e-mail informado no pagamento.'
-          : 'Encontramos uma compra aprovada para este e-mail. Crie sua conta com o mesmo endereço.');
+          ? 'Esta compra já está vinculada a uma conta. Entre usando o e-mail de acesso escolhido na compra.'
+          : 'Encontramos uma compra aprovada. Crie sua conta usando o e-mail de acesso escolhido na compra.');
       } else {
         if (!data.checkout_url) {
           checkoutWindow?.close();
@@ -149,7 +164,7 @@ export default function CheckoutPage() {
         }
 
         setPaymentStatus('pending');
-        setMessage('Finalize o pagamento na aba do checkout. Use lá o mesmo e-mail digitado aqui; esta página verificará a confirmação automaticamente.');
+        setMessage('Finalize o pagamento na Cakto usando o e-mail do responsável digitado acima. O e-mail da conta que receberá o acesso pode ser diferente. Esta página verificará a confirmação automaticamente.');
 
         if (checkoutWindow) {
           checkoutWindow.opener = null;
@@ -172,6 +187,8 @@ export default function CheckoutPage() {
 
   function startNewCheckout() {
     sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(ACCESS_EMAIL_KEY);
+    setAccessEmail('');
     setPayment(null);
     setPaymentStatus('idle');
     setMessage('');
@@ -206,6 +223,8 @@ export default function CheckoutPage() {
           <div className="checkout-status" role="status">
             <strong>{payment?.account_linked ? 'Compra já vinculada!' : 'Pagamento confirmado!'}</strong>
             <p>{message}</p>
+            {payment?.access_email ? <p className="checkout-muted">E-mail de acesso: <strong>{payment.access_email}</strong></p> : null}
+            {!payment?.account_linked && payment?.access_email && payment?.access_email !== payment?.buyer_email ? <p className="checkout-muted">Se a compra for para outra pessoa, encaminhe o link de acesso enviado pela Cakto e informe a ela o e-mail escolhido acima.</p> : null}
             {payment?.account_linked ? (
               <a className="checkout-primary checkout-open-link" href="/?mode=login">
                 Entrar na minha conta
@@ -260,6 +279,22 @@ export default function CheckoutPage() {
               />
             </label>
 
+            <label>
+              E-mail da conta que receberá o acesso
+              <input
+                type="email"
+                value={accessEmail}
+                onChange={(event) => setAccessEmail(event.target.value)}
+                autoComplete="email"
+                autoCapitalize="none"
+                inputMode="email"
+                maxLength={320}
+                placeholder="Pode ser diferente do e-mail do pagamento"
+                disabled={!CHECKOUT_ENABLED || loading}
+              />
+              <span className="checkout-muted">Escolha o e-mail que será usado para criar ou acessar a conta da Prancheta. Se a compra for um presente, informe um endereço administrado pelo responsável pela criança.</span>
+            </label>
+
             <label className="checkout-consent">
               <input
                 type="checkbox"
@@ -280,7 +315,7 @@ export default function CheckoutPage() {
                   ? 'Continuar para o pagamento'
                   : 'Checkout em preparação'}
             </button>
-            <p className="checkout-muted">No checkout da Cakto, informe o mesmo e-mail digitado acima.</p>
+            <p className="checkout-muted">No checkout da Cakto, informe o mesmo e-mail do responsável pela compra. O outro campo define qual conta receberá a licença.</p>
 
             {!CHECKOUT_ENABLED ? (
               <div className="checkout-not-ready">
@@ -296,7 +331,7 @@ export default function CheckoutPage() {
         ) : null}
 
         <p className="checkout-muted">
-          Use o mesmo e-mail do pagamento ao criar a conta. O acesso é liberado somente depois da confirmação do pagamento pela Cakto.
+          Para ativar a Prancheta, crie ou entre na conta usando o e-mail de acesso escolhido acima. Ele pode ser diferente do e-mail usado para pagar. A licença só é liberada depois da confirmação do pagamento pela Cakto.
         </p>
         <div className="checkout-footer">
           <p className="checkout-muted">

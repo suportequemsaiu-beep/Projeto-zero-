@@ -32,6 +32,16 @@ A Cakto usa dois identificadores diferentes:
 
 Não substituir um pelo outro. Copiar ambos diretamente do painel/entrega da própria conta; não inventar valores.
 
+## 2.1 Link de acesso enviado por e-mail
+
+O cadastro do produto Cakto oferece o campo `emailAccessLink`, descrito pela Cakto como o link enviado por e-mail para acesso ao conteúdo depois da compra. Configurar esse campo com o endereço público da tela de cadastro:
+
+`https://sua-prancheta-digital.vercel.app/?mode=signup`
+
+Esse endereço é fixo por produto, não é um token de compra e não confirma pagamento. A segurança continua no Supabase: o comprador informa separadamente o **e-mail de acesso** antes de pagar; o webhook confirma o pedido pelo e-mail do pagador e pelo callback; a licença só é vinculada depois que uma conta com o e-mail de acesso confirma o próprio endereço. Se a compra for um presente, o responsável encaminha o link da Cakto à pessoa que usará a Prancheta e informa qual e-mail foi escolhido para receber a licença.
+
+O e-mail digitado no checkout hospedado da Cakto deve continuar sendo igual ao **e-mail do responsável pela compra** informado na página da Prancheta. O **e-mail de acesso** pode ser diferente.
+
 ## 3. Configurações no Supabase
 
 No projeto de produção `pdlvtnumhdsxymuyycli`, acessar **Edge Functions → Secrets** e o titular adulto cadastrar:
@@ -46,6 +56,8 @@ No projeto de produção `pdlvtnumhdsxymuyycli`, acessar **Edge Functions → Se
 O segredo deve ser inserido diretamente no Dashboard pelo titular adulto. Não enviar por chat, e-mail comum, commit, arquivo, captura de tela ou variável `VITE_*`.
 
 O Supabase fornece suas variáveis de runtime padrão. Não copiar service-role keys para o frontend.
+
+A confirmação de e-mail do Supabase Auth precisa continuar ligada. Antes do lançamento, o titular adulto deve confirmar que o projeto tem um SMTP próprio ou Send Email Hook apto a enviar mensagens para endereços de clientes. O SMTP padrão do Supabase Free é restrito a endereços da equipe da organização e tem limite baixo; não é adequado para cadastro público.
 
 ## 4. Callback e confirmação
 
@@ -67,7 +79,8 @@ Antes de ativar qualquer cobrança, verificar:
 - recusa/expiração não libera acesso;
 - reembolso e chargeback revogam o acesso;
 - eventos duplicados não duplicam efeitos;
-- a compra pode ser vinculada à conta pelo mesmo e-mail.
+- a compra pode ser vinculada à conta usando o e-mail de acesso escolhido, mesmo quando for diferente do e-mail do pagador;
+- o e-mail de acesso foi confirmado pelo próprio Supabase Auth.
 
 A Cakto informa que respostas HTTP não-2xx não geram retentativa automática. O titular precisa acompanhar o histórico de entregas e reenviar manualmente eventos que falharem.
 
