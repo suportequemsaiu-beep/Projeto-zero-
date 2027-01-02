@@ -78,7 +78,7 @@ Deno.serve(async (request: Request) => {
   }
 
   try {
-    const webhookSecret = Deno.env.get("CAKTO_WEBHOOK_SECRET") ?? "";
+    const webhookSecret = (Deno.env.get("CAKTO_WEBHOOK_SECRET") ?? "").trim();
     const productId = Deno.env.get("CAKTO_PRODUCT_ID") ?? "";
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const secretKey = getSecretKey();
