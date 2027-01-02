@@ -104,8 +104,12 @@ Deno.serve(async (request: Request) => {
     // the HMAC signature headers OR the shared secret in the JSON body.
     // Prefer HMAC when it validates, but do not reject a valid body secret
     // merely because the optional signature headers are absent or differ.
+    const receivedBodySecret = typeof payload.secret === "string"
+      ? payload.secret
+      : "";
+    const bodySecretPresent = receivedBodySecret.length > 0;
     const bodySecretValid = constantTimeEqual(
-      String(payload.secret ?? ""),
+      receivedBodySecret,
       webhookSecret,
     );
     const signatureValid = hasTimestamp && hasSignature
@@ -113,6 +117,15 @@ Deno.serve(async (request: Request) => {
       : false;
 
     if (!bodySecretValid && !signatureValid) {
+      // Diagnostic booleans only: never log the secret, its length, or a hash.
+      console.warn("cakto-webhook authentication rejected", {
+        bodySecretIsString: typeof payload.secret === "string",
+        bodySecretPresent,
+        bodySecretMatchesConfigured: bodySecretValid,
+        timestampHeaderPresent: hasTimestamp,
+        signatureHeaderPresent: hasSignature,
+        configuredSecretPresent: webhookSecret.length > 0,
+      });
       if (hasTimestamp !== hasSignature) {
         return json({ error: "invalid_signature_headers" }, 401);
       }
