@@ -16,7 +16,6 @@ const caktoCheckout = read('../supabase/functions/create-cakto-guest-checkout/in
 const caktoWebhook = read('../supabase/functions/cakto-webhook/index.ts');
 const caktoMigration = read('../supabase/migrations/20261231174401_cakto_hosted_checkout.sql');
 const caktoMethodsMigration = read('../supabase/migrations/20261231175432_cakto_accept_all_payment_methods.sql');
-const caktoAccessEmailMigration = read('../supabase/migrations/20270102163000_cakto_access_email_activation.sql');
 const supabaseConfig = read('../supabase/config.toml');
 const workflow = read('../.github/workflows/commercial-build.yml');
 
@@ -84,8 +83,6 @@ test('Cakto SQL functions are restricted and support paid-purchase claiming', ()
   assert.match(caktoMigration, /revoke all on function public\.process_cakto_order_event[\s\S]*from public, anon, authenticated/);
   assert.match(caktoMigration, /grant execute on function public\.process_cakto_order_event[\s\S]*to service_role/);
   assert.match(caktoMigration, /v_email_confirmed_at is null/);
-  assert.match(caktoAccessEmailMigration, /create or replace function public\.claim_paid_planner_purchases_for_current_user/);
-  assert.match(caktoAccessEmailMigration, /grant execute on function public\.claim_paid_planner_purchases_for_current_user\(\) to authenticated/);
   // Keep already-paid historical purchases claimable; new checkouts use Cakto only.
   assert.match(caktoMigration, /p\.provider in \('mercado_pago', 'cakto'\)/);
 });
@@ -100,17 +97,15 @@ test('Cakto migration accepts the payment methods and payment-created events it 
   assert.match(caktoMethodsMigration, /'openfinance_nubank_gerado'/);
 });
 
-test('a paid purchase can grant access to a separately chosen account email', () => {
-  assert.match(checkout, /accessEmail/);
-  assert.match(checkout, /access_email: normalizedAccessEmail/);
-  assert.match(checkout, /e-mail de acesso escolhido na compra/);
+test('a paid purchase uses the same email for payment and account access', () => {
+  assert.doesNotMatch(checkout, /accessEmail|access_email/);
+  assert.match(checkout, /Use este mesmo e-mail no checkout da Cakto e ao criar sua conta na Prancheta/);
+  assert.match(authScreen, /Use o mesmo e-mail informado no pagamento/);
+  assert.match(caktoCheckout, /create_cakto_guest_purchase/);
+  assert.doesNotMatch(caktoCheckout, /create_cakto_guest_purchase_v2|access_email/);
+  assert.match(guestStatus, /sign_in_with_same_email/);
   assert.ok(checkout.includes('href="/?mode=login"'));
   assert.ok(checkout.includes('/?mode=signup'));
-  assert.match(authScreen, /pode ser diferente do e-mail usado no pagamento/);
-  assert.match(caktoCheckout, /p_access_email: accessEmail/);
-  assert.match(caktoCheckout, /create_cakto_guest_purchase_v2/);
-  assert.match(guestStatus, /access_email: data\.access_email/);
-  assert.match(caktoAccessEmailMigration, /lower\(coalesce\(p\.access_email, p\.buyer_email\)\)/);
 });
 
 test('checkout and account creation require the adult responsible declaration', () => {
@@ -127,7 +122,6 @@ test('legal documents remain marked as drafts until reviewed by the adult respon
   assert.match(legalDocs, /rascunhos de pré-lançamento/i);
   assert.match(legalDocs, /não publicar como versão final/i);
   assert.match(checkout, /documentos legais precisam estar publicados antes da ativação das compras/i);
-  assert.match(caktoAccessEmailMigration, /access_email text/);
 });
 
 test('buyer-facing pages disclose that app data is stored locally', () => {
