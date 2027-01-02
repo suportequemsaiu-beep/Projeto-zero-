@@ -97,7 +97,16 @@ Deno.serve(async (request: Request) => {
 
     const timestamp = request.headers.get("x-cakto-timestamp") ?? "";
     const signature = request.headers.get("x-cakto-signature") ?? "";
-    if (!(await verifySignature(rawBody, timestamp, signature, webhookSecret))) {
+    const hasTimestamp = timestamp.length > 0;
+    const hasSignature = signature.length > 0;
+
+    // Cakto's manual test sender may omit both signature headers. In that
+    // case, use the documented body-secret validation as a compatibility
+    // fallback. If either header is present, require the complete HMAC pair.
+    if (hasTimestamp !== hasSignature) {
+      return json({ error: "invalid_signature_headers" }, 401);
+    }
+    if (hasTimestamp && !(await verifySignature(rawBody, timestamp, signature, webhookSecret))) {
       return json({ error: "invalid_signature" }, 401);
     }
     if (!constantTimeEqual(String(payload.secret ?? ""), webhookSecret)) {
