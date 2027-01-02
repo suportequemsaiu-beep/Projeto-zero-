@@ -38,9 +38,7 @@ O cadastro do produto Cakto oferece o campo `emailAccessLink`, descrito pela Cak
 
 `https://sua-prancheta-digital.vercel.app/?mode=signup`
 
-Esse endereço é fixo por produto, não é um token de compra e não confirma pagamento. A segurança continua no Supabase: o comprador informa separadamente o **e-mail de acesso** antes de pagar; o webhook confirma o pedido pelo e-mail do pagador e pelo callback; a licença só é vinculada depois que uma conta com o e-mail de acesso confirma o próprio endereço. Se a compra for um presente, o responsável encaminha o link da Cakto à pessoa que usará a Prancheta e informa qual e-mail foi escolhido para receber a licença.
-
-O e-mail digitado no checkout hospedado da Cakto deve continuar sendo igual ao **e-mail do responsável pela compra** informado na página da Prancheta. O **e-mail de acesso** pode ser diferente.
+Esse endereço é fixo por produto, não é um token de compra e não confirma pagamento. Ele apenas leva o cliente à tela de cadastro. Na primeira versão, use o mesmo e-mail no pagamento e na criação da conta. A licença só é vinculada depois que esse endereço é confirmado pelo Supabase Auth.
 
 ## 3. Configurações no Supabase
 
@@ -79,8 +77,8 @@ Antes de ativar qualquer cobrança, verificar:
 - recusa/expiração não libera acesso;
 - reembolso e chargeback revogam o acesso;
 - eventos duplicados não duplicam efeitos;
-- a compra pode ser vinculada à conta usando o e-mail de acesso escolhido, mesmo quando for diferente do e-mail do pagador;
-- o e-mail de acesso foi confirmado pelo próprio Supabase Auth.
+- a compra pode ser vinculada à conta usando o mesmo e-mail da compra;
+- o e-mail usado na conta foi confirmado pelo próprio Supabase Auth.
 
 A Cakto informa que respostas HTTP não-2xx não geram retentativa automática. O titular precisa acompanhar o histórico de entregas e reenviar manualmente eventos que falharem.
 
