@@ -8,7 +8,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
   const [mode, setMode] = useState(recoveryMode ? 'update' : (allowSignup && initialMode === 'signup' ? 'signup' : 'login'));
   const [displayName, setDisplayName] = useState('');
   const [guardianConfirmed, setGuardianConfirmed] = useState(false);
-  const [email, setEmail] = useState(() => { try { return sessionStorage.getItem('sua-prancheta-access-email') || sessionStorage.getItem('sua-prancheta-checkout-email') || ''; } catch { return ''; } });
+  const [email, setEmail] = useState(() => { try { return sessionStorage.getItem('sua-prancheta-checkout-email') || ''; } catch { return ''; } });
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -59,9 +59,9 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
         if (signUpError) throw signUpError;
 
         if (data.session) {
-          setMessage('Conta criada. Conferindo se existe uma compra aprovada para este e-mail de acesso.');
+          setMessage('Conta criada. Conferindo se existe uma compra aprovada para este e-mail.');
         } else {
-          setMessage('Conta criada. Confira o e-mail informado para confirmar o cadastro e depois entre para ativar a licença da Prancheta.');
+          setMessage('Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre para ativar a licença da Prancheta.');
           setMode('login');
           setPassword('');
         }
@@ -119,7 +119,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
         <h1 id="auth-title">{title}</h1>
         <p className="auth-intro">
           {mode === 'signup'
-            ? 'Use o e-mail escolhido para receber o acesso no checkout. Ele pode ser diferente do e-mail usado no pagamento. Depois de confirmar o endereço, sua conta receberá a licença.'
+            ? 'Use o mesmo e-mail informado no pagamento. Depois de confirmar o endereço, sua conta receberá a licença.'
             : mode === 'recovery'
               ? 'Informe o e-mail usado na sua conta.'
               : mode === 'update'
