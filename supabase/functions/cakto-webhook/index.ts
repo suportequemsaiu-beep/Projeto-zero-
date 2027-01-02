@@ -100,16 +100,25 @@ Deno.serve(async (request: Request) => {
     const hasTimestamp = timestamp.length > 0;
     const hasSignature = signature.length > 0;
 
-    // Cakto's manual test sender may omit both signature headers. In that
-    // case, use the documented body-secret validation as a compatibility
-    // fallback. If either header is present, require the complete HMAC pair.
-    if (hasTimestamp !== hasSignature) {
-      return json({ error: "invalid_signature_headers" }, 401);
-    }
-    if (hasTimestamp && !(await verifySignature(rawBody, timestamp, signature, webhookSecret))) {
-      return json({ error: "invalid_signature" }, 401);
-    }
-    if (!constantTimeEqual(String(payload.secret ?? ""), webhookSecret)) {
+    // Cakto documents two supported ways to authenticate a delivery:
+    // the HMAC signature headers OR the shared secret in the JSON body.
+    // Prefer HMAC when it validates, but do not reject a valid body secret
+    // merely because the optional signature headers are absent or differ.
+    const bodySecretValid = constantTimeEqual(
+      String(payload.secret ?? ""),
+      webhookSecret,
+    );
+    const signatureValid = hasTimestamp && hasSignature
+      ? await verifySignature(rawBody, timestamp, signature, webhookSecret)
+      : false;
+
+    if (!bodySecretValid && !signatureValid) {
+      if (hasTimestamp !== hasSignature) {
+        return json({ error: "invalid_signature_headers" }, 401);
+      }
+      if (hasTimestamp && hasSignature) {
+        return json({ error: "invalid_signature" }, 401);
+      }
       return json({ error: "invalid_webhook_secret" }, 401);
     }
 
