@@ -84,8 +84,8 @@ test('Cakto SQL functions are restricted and support paid-purchase claiming', ()
   assert.match(caktoMigration, /revoke all on function public\.process_cakto_order_event[\s\S]*from public, anon, authenticated/);
   assert.match(caktoMigration, /grant execute on function public\.process_cakto_order_event[\s\S]*to service_role/);
   assert.match(caktoMigration, /v_email_confirmed_at is null/);
-  assert.match(caktoAccessEmailMigration, /create or replace function public\\.claim_paid_planner_purchases_for_current_user/);
-  assert.match(caktoAccessEmailMigration, /grant execute on function public\\.claim_paid_planner_purchases_for_current_user\\(\\) to authenticated/);
+  assert.match(caktoAccessEmailMigration, /create or replace function public\.claim_paid_planner_purchases_for_current_user/);
+  assert.match(caktoAccessEmailMigration, /grant execute on function public\.claim_paid_planner_purchases_for_current_user\(\) to authenticated/);
   // Keep already-paid historical purchases claimable; new checkouts use Cakto only.
   assert.match(caktoMigration, /p\.provider in \('mercado_pago', 'cakto'\)/);
 });
