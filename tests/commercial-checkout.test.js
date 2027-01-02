@@ -66,6 +66,8 @@ test('the webhook verifies the signed raw request and scopes every event to the 
   assert.match(caktoWebhook, /x-cakto-timestamp/);
   assert.match(caktoWebhook, /x-cakto-signature/);
   assert.match(caktoWebhook, /crypto\.subtle\.sign/);
+  assert.match(caktoWebhook, /hasTimestamp !== hasSignature/);
+  assert.match(caktoWebhook, /if \(hasTimestamp && !\(await verifySignature/);
   assert.match(caktoWebhook, /payload\.secret/);
   assert.match(caktoWebhook, /item\.product\?\.id/);
   assert.match(caktoWebhook, /item\.callback/);
