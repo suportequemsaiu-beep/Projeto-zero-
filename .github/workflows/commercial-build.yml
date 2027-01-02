@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - commercial/login-pix-v1
+      - feature/cakto-hosted-checkout
   pull_request:
     branches:
       - main
@@ -46,4 +47,4 @@ jobs:
       - name: Install Node dependencies for npm specifiers
         run: npm install
       - name: Check functions
-        run: deno check supabase/functions/create-pix-payment/index.ts supabase/functions/mercadopago-webhook/index.ts supabase/functions/create-guest-pix-payment/index.ts supabase/functions/get-guest-purchase-status/index.ts
+        run: deno check supabase/functions/get-guest-purchase-status/index.ts supabase/functions/create-cakto-guest-checkout/index.ts supabase/functions/cakto-webhook/index.ts

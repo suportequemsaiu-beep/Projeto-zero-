@@ -43,3 +43,22 @@
 .checkout-consent a,.checkout-footer a { color:#557b60; font-weight:800; text-decoration:underline; text-underline-offset:2px; }
 .checkout-footer p { margin:9px 0 0; color:#7a897f; font-size:10px; line-height:1.7; }
 
+
+.checkout-open-link {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:12px;
+  text-align:center;
+  text-decoration:none;
+}
+.checkout-login-link {
+  display:block;
+  margin-top:14px;
+  color:#69816e;
+  text-align:center;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:850;
+}
+.checkout-login-link:hover { text-decoration:underline; }

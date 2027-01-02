@@ -59,9 +59,9 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
         if (signUpError) throw signUpError;
 
         if (data.session) {
-          setMessage('Conta criada. Conferindo se existe uma compra aprovada.');
+          setMessage('Conta criada. Conferindo se existe uma compra aprovada para este e-mail.');
         } else {
-          setMessage('Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre na sua conta.');
+          setMessage('Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre para ativar a licença da Prancheta.');
           setMode('login');
           setPassword('');
         }
@@ -119,7 +119,7 @@ export default function AuthScreen({ recoveryMode = false, onRecoveryComplete, i
         <h1 id="auth-title">{title}</h1>
         <p className="auth-intro">
           {mode === 'signup'
-            ? 'Use o mesmo e-mail informado na compra. Depois de confirmar o endereço, sua conta receberá o acesso.'
+            ? 'Use o mesmo e-mail informado no pagamento. Depois de confirmar o endereço, sua conta receberá a licença.'
             : mode === 'recovery'
               ? 'Informe o e-mail usado na sua conta.'
               : mode === 'update'

@@ -1,8 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
-const DEFAULT_ORIGINS = ["http://localhost:5173","https://projeto-zero-beta-pessoal.vercel.app"];
+const DEFAULT_ORIGINS = [
+  "http://localhost:5173",
+  "https://sua-prancheta-digital.vercel.app",
+];
 const BRANCH_PREVIEW_ORIGIN =
-  /^https:\/\/(?:projeto-zero-beta-pessoal|sua-prancheta-digital)-git-comm(?:ercial|erc)-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
+  /^https:\/\/sua-prancheta-digital-git-[a-z0-9-]+-simplicioj960-3121\.vercel\.app$/i;
 const DEPLOYMENT_PREVIEW_ORIGIN =
   /^https:\/\/sua-prancheta-digital-[a-z0-9]+-simplicioj960-3121\.vercel\.app$/i;
 
@@ -11,9 +14,10 @@ function allowed(origin: string) {
   const list = configured
     ? configured.split(",").map((value) => value.trim()).filter(Boolean)
     : DEFAULT_ORIGINS;
-  const mode = Deno.env.get("MERCADOPAGO_MODE") ?? "disabled";
+  const caktoMode = Deno.env.get("CAKTO_MODE") ?? "disabled";
   const canonicalProductionOrigin = origin === "https://sua-prancheta-digital.vercel.app";
-  return list.includes(origin) || canonicalProductionOrigin || (mode === "test" && (
+  const previewMode = caktoMode === "test";
+  return list.includes(origin) || canonicalProductionOrigin || (previewMode && (
     BRANCH_PREVIEW_ORIGIN.test(origin) || DEPLOYMENT_PREVIEW_ORIGIN.test(origin)
   ));
 }
@@ -86,7 +90,7 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { data, error } = await admin.from("purchases")
-      .select("id,status,total_amount,currency,updated_at")
+      .select("id,status,total_amount,currency,updated_at,user_id")
       .eq("id", purchaseId)
       .eq("checkout_token_hash", await hash(checkoutToken))
       .maybeSingle();
@@ -100,7 +104,10 @@ Deno.serve(async (req: Request) => {
       amount: Number(data.total_amount),
       currency: data.currency,
       updated_at: data.updated_at,
-      next_step: data.status === "paid" ? "create_account_with_same_email" : null,
+      account_linked: data.user_id !== null,
+      next_step: data.status === "paid"
+        ? (data.user_id !== null ? "sign_in_with_same_email" : "create_account_with_same_email")
+        : null,
     }, 200, origin);
   } catch (error) {
     console.error(
