@@ -123,13 +123,12 @@ Deno.serve(async (req: Request) => {
     }
 
     const email = String(body.email ?? "").trim().toLowerCase();
-    const accessEmail = String(body.access_email ?? email).trim().toLowerCase();
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (email.length < 3 || email.length > 320 || !emailPattern.test(email)) {
+    if (
+      email.length < 3 ||
+      email.length > 320 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
       return response({ error: "invalid_email" }, 400, origin);
-    }
-    if (accessEmail.length < 3 || accessEmail.length > 320 || !emailPattern.test(accessEmail)) {
-      return response({ error: "invalid_access_email" }, 400, origin);
     }
 
     const checkoutToken = randomToken();
@@ -140,9 +139,8 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const { data, error } = await admin.rpc("create_cakto_guest_purchase_v2", {
+    const { data, error } = await admin.rpc("create_cakto_guest_purchase", {
       p_email: email,
-      p_access_email: accessEmail,
       p_checkout_token_hash: tokenHash,
       p_guardian_attested_at: new Date().toISOString(),
       p_email_hash: emailHash,
@@ -167,13 +165,12 @@ Deno.serve(async (req: Request) => {
       purchase_id: purchase.purchase_id,
       checkout_token: checkoutToken,
       buyer_email: email,
-      access_email: purchase.access_email ?? accessEmail,
       status: purchase.status,
       amount: Number(purchase.amount),
       currency: purchase.currency,
       account_linked: purchase.account_linked === true,
       next_step: purchase.status === "paid"
-        ? (purchase.account_linked === true ? "sign_in_with_access_email" : "create_account_with_access_email")
+        ? (purchase.account_linked === true ? "sign_in_with_same_email" : "create_account_with_same_email")
         : "complete_cakto_checkout",
     };
 
